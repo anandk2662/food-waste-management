@@ -1,29 +1,47 @@
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.routes import auth, bookings, menu, users
+from core.config import settings
 from db.connection import pool
 
+
 @asynccontextmanager
-async def lifespan(app:FastAPI):
-    print("database open")
+async def lifespan(_app: FastAPI):
     pool.open()
     yield
     pool.close()
-    print('database closed')
 
-app= FastAPI(lifespan=lifespan)
+
+app = FastAPI(
+    title="Demand-Aware Food Service & Waste Management API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(menu.router)
+app.include_router(bookings.router)
+app.include_router(users.router)
+
 
 @app.get("/health")
 def status():
-    return "ok"
+    return {"status": "ok"}
+
 
 @app.get("/health/db")
 def database_health():
     with pool.connection() as conn:
         result = conn.execute("SELECT 1").fetchone()
-    
-    return {"database":result[0]}
-
-@app.get("/items/{item}")
-def get_item(id:int,item:int):
-    print(type(id),type(item))
-    return {"item":item,"id":id}
+    return {"database": result}

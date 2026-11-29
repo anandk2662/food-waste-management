@@ -1,0 +1,439 @@
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+
+BACKEND_APP_DIR = Path(__file__).resolve().parents[1] / "app"
+sys.path.insert(0, str(BACKEND_APP_DIR))
+
+from core.security import hash_password  # noqa: E402
+from main import app  # noqa: E402
+
+
+STUDENT_ID = uuid4()
+OTHER_USER_ID = uuid4()
+KITCHEN_ID = uuid4()
+COUNTER_ID = uuid4()
+ADMIN_ID = uuid4()
+MENU_ID = uuid4()
+ITEM_ID = uuid4()
+SLOT_ID = uuid4()
+BOOKING_ID = uuid4()
+
+DEMO_HASH = hash_password("password123")
+
+FAKE_USERS = {
+    "STU-2026-0418": {
+        "id": STUDENT_ID,
+        "institutional_id": "STU-2026-0418",
+        "name": "Emma Clarke",
+        "email": "emma.clarke@campus.edu",
+        "password_hash": DEMO_HASH,
+        "role": "student",
+        "department": "CS",
+        "is_active": True,
+    },
+    "KTN-CHEF-04": {
+        "id": KITCHEN_ID,
+        "institutional_id": "KTN-CHEF-04",
+        "name": "Chef Marco",
+        "email": "marco@campus.edu",
+        "password_hash": DEMO_HASH,
+        "role": "kitchen",
+        "department": "Kitchen",
+        "is_active": True,
+    },
+    "CNT-POS-01": {
+        "id": COUNTER_ID,
+        "institutional_id": "CNT-POS-01",
+        "name": "Samir Patel",
+        "email": "samir@campus.edu",
+        "password_hash": DEMO_HASH,
+        "role": "counter",
+        "department": "Counter A",
+        "is_active": True,
+    },
+    "ADM-OPS-01": {
+        "id": ADMIN_ID,
+        "institutional_id": "ADM-OPS-01",
+        "name": "Priya Kapoor",
+        "email": "priya@campus.edu",
+        "password_hash": DEMO_HASH,
+        "role": "admin",
+        "department": "Admin",
+        "is_active": True,
+    },
+}
+
+FAKE_USERS_BY_ID = {str(u["id"]): u for u in FAKE_USERS.values()}
+
+
+def _fake_get_by_identifier(identifier: str):
+    return FAKE_USERS.get(identifier)
+
+
+def _fake_get_by_id(user_id: str):
+    return FAKE_USERS_BY_ID.get(str(user_id))
+
+
+class AuthMenusBookingsTests(unittest.TestCase):
+    def setUp(self):
+        # Avoid opening live Postgres pool during unit tests
+        self.pool_open_patch = patch("main.pool.open", return_value=None)
+        self.pool_close_patch = patch("main.pool.close", return_value=None)
+        self.pool_open_patch.start()
+        self.pool_close_patch.start()
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        self.pool_open_patch.stop()
+        self.pool_close_patch.stop()
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    def test_unified_auth_portal_states_and_session(self, _mock_id, _mock_ident):
+        # 1. Student signs in on user portal -> 200 + cookie + /me + /logout
+        res = self.client.post(
+            "/api/v1/auth/login",
+            json={
+                "identifier": "STU-2026-0418",
+                "password": "password123",
+                "portal_state": "user",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["user"]["portal_state"], "user")
+        self.assertIn("access_token", res.cookies)
+
+        me = self.client.get("/api/v1/auth/me")
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()["institutional_id"], "STU-2026-0418")
+
+        out = self.client.post("/api/v1/auth/logout")
+        self.assertEqual(out.status_code, 200)
+
+        # 2. Student rejected from kitchen portal -> 403
+        res_forbidden = self.client.post(
+            "/api/v1/auth/login",
+            json={
+                "identifier": "STU-2026-0418",
+                "password": "password123",
+                "portal_state": "kitchen",
+            },
+        )
+        self.assertEqual(res_forbidden.status_code, 403)
+
+        # 3. Counter person signs in on counter portal -> 200, rejected on user portal -> 403
+        res_cnt = self.client.post(
+            "/api/v1/auth/login",
+            json={
+                "identifier": "CNT-POS-01",
+                "password": "password123",
+                "portal_state": "counter",
+            },
+        )
+        self.assertEqual(res_cnt.status_code, 200)
+        self.assertEqual(res_cnt.json()["user"]["portal_state"], "counter")
+
+        res_cnt_user = self.client.post(
+            "/api/v1/auth/login",
+            json={
+                "identifier": "CNT-POS-01",
+                "password": "password123",
+                "portal_state": "user",
+            },
+        )
+        self.assertEqual(res_cnt_user.status_code, 403)
+
+        # 4. Wrong password -> 401
+        res_bad = self.client.post(
+            "/api/v1/auth/login",
+            json={
+                "identifier": "KTN-CHEF-04",
+                "password": "wrong",
+                "portal_state": "kitchen",
+            },
+        )
+        self.assertEqual(res_bad.status_code, 401)
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("services.menus.list_menus_raw")
+    def test_menus_requires_auth_and_computes_window_status(
+        self, mock_list_menus, _mock_id, _mock_ident
+    ):
+        # Unauthenticated rejected
+        self.assertEqual(self.client.get("/api/v1/menus").status_code, 401)
+
+        now = datetime.now(timezone.utc)
+        mock_list_menus.return_value = [
+            {
+                "id": MENU_ID,
+                "menu_date": date.today(),
+                "meal_type": "lunch",
+                "title": "Midday Harvest Lunch",
+                "pre_order_open_at": now - timedelta(hours=1),
+                "pre_order_close_at": now + timedelta(minutes=25),
+                "status": "open",
+                "items": [
+                    {
+                        "id": ITEM_ID,
+                        "menu_id": MENU_ID,
+                        "name": "Garden Grain Thali",
+                        "watermark": "Thali",
+                        "subtitle": "Chef's Choice",
+                        "description": "Fresh meal",
+                        "category": "Bowls",
+                        "artwork": "thali",
+                        "card_bg": "#C9D89D",
+                        "portions": ["Half", "Regular", "Large"],
+                        "unit": "plate",
+                        "price": 75.0,
+                        "counter_price": 95.0,
+                        "calories": 540,
+                        "dietary_tag": "Veg",
+                        "prep_tag": "Smart Pick",
+                        "remaining_preorder_quota": 20,
+                        "orderable_in_advance": True,
+                        "rating": 4.9,
+                        "review_count": 312,
+                        "waste_saved_pct": 94,
+                        "meal_period": "lunch",
+                    }
+                ],
+                "pickup_slots": [
+                    {
+                        "id": SLOT_ID,
+                        "menu_id": MENU_ID,
+                        "label": "12:30 – 12:45 PM",
+                        "window_start": now + timedelta(hours=2),
+                        "window_end": now + timedelta(hours=2, minutes=15),
+                        "counter": "Counter A",
+                        "capacity": 60,
+                        "booked": 10,
+                    }
+                ],
+            }
+        ]
+
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "STU-2026-0418", "password": "password123", "portal_state": "user"},
+        )
+        res = self.client.get("/api/v1/menus")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["window_status"], "closing_soon")
+        self.assertEqual(data[0]["items"][0]["name"], "Garden Grain Thali")
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("services.booking.create_booking_with_token")
+    @patch("services.booking.get_booking_detail_raw")
+    @patch("services.booking.cancel_booking_with_token")
+    def test_bookings_lifecycle_and_ownership(
+        self,
+        mock_cancel,
+        mock_detail,
+        mock_create,
+        _mock_id,
+        _mock_ident,
+    ):
+        now = datetime.now(timezone.utc)
+        booking_row = {
+            "id": BOOKING_ID,
+            "user_id": STUDENT_ID,
+            "menu_id": MENU_ID,
+            "menu_title": "Midday Harvest Lunch",
+            "meal_type": "lunch",
+            "menu_date": date.today(),
+            "meal_item_id": ITEM_ID,
+            "item_name": "Garden Grain Thali",
+            "artwork": "thali",
+            "portion": "Regular",
+            "quantity": 1,
+            "total_price": 75.0,
+            "choice_notes": "",
+            "status": "ordered",
+            "token_code": "FWR-LCH-4829",
+            "token_status": "active",
+            "issued_at": now,
+            "redeemed_at": None,
+            "pickup_slot_id": SLOT_ID,
+            "pickup_slot_label": "12:30 – 12:45 PM",
+            "counter": "Counter A",
+            "queue_position": 2,
+            "cutoff_at": now + timedelta(hours=1),
+            "created_at": now,
+        }
+        mock_create.return_value = booking_row
+        mock_detail.return_value = booking_row
+        mock_cancel.return_value = {
+            **booking_row,
+            "status": "cancelled",
+            "token_status": "invalidated",
+        }
+
+        # Kitchen staff cannot create student pre-orders
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "KTN-CHEF-04", "password": "password123", "portal_state": "kitchen"},
+        )
+        res_ktn = self.client.post(
+            "/api/v1/bookings",
+            json={
+                "menu_id": str(MENU_ID),
+                "meal_item_id": str(ITEM_ID),
+                "pickup_slot_id": str(SLOT_ID),
+                "portion": "Regular",
+                "quantity": 1,
+            },
+        )
+        self.assertEqual(res_ktn.status_code, 403)
+
+        # Student creates booking, retrieves token, and cancels
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "STU-2026-0418", "password": "password123", "portal_state": "user"},
+        )
+        res_create = self.client.post(
+            "/api/v1/bookings",
+            json={
+                "menu_id": str(MENU_ID),
+                "meal_item_id": str(ITEM_ID),
+                "pickup_slot_id": str(SLOT_ID),
+                "portion": "Regular",
+                "quantity": 1,
+            },
+        )
+        self.assertEqual(res_create.status_code, 201)
+        self.assertEqual(res_create.json()["token_code"], "FWR-LCH-4829")
+        self.assertTrue(res_create.json()["can_cancel"])
+
+        res_tok = self.client.get(f"/api/v1/bookings/{BOOKING_ID}/token")
+        self.assertEqual(res_tok.status_code, 200)
+        self.assertEqual(res_tok.json()["token_status"], "active")
+
+        res_cancel = self.client.patch(f"/api/v1/bookings/{BOOKING_ID}/cancel")
+        self.assertEqual(res_cancel.status_code, 200)
+        self.assertEqual(res_cancel.json()["status"], "cancelled")
+
+        # Ownership check: another user's booking returns 403
+        mock_detail.return_value = {**booking_row, "user_id": OTHER_USER_ID}
+        res_other = self.client.get(f"/api/v1/bookings/{BOOKING_ID}/token")
+        self.assertEqual(res_other.status_code, 403)
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("services.auth.create_user_record")
+    @patch("services.auth.list_users_raw")
+    @patch("services.auth.update_user_status_raw")
+    def test_user_register_and_admin_user_staff_provisioning(
+        self,
+        mock_update_status,
+        mock_list_users,
+        mock_create_user,
+        _mock_id,
+        _mock_ident,
+    ):
+        now = datetime.now(timezone.utc)
+        new_student = {
+            "id": uuid4(),
+            "institutional_id": "STU-2026-0999",
+            "name": "Alex Rivera",
+            "email": "alex.rivera@campus.edu",
+            "role": "student",
+            "department": "CS",
+            "is_active": True,
+            "created_at": now,
+        }
+        mock_create_user.return_value = new_student
+
+        # 1. Public registration succeeds for student and sets auth cookie
+        res_reg = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "institutional_id": "STU-2026-0999",
+                "name": "Alex Rivera",
+                "email": "alex.rivera@campus.edu",
+                "password": "password123",
+                "role": "student",
+                "department": "CS",
+            },
+        )
+        self.assertEqual(res_reg.status_code, 201)
+        self.assertEqual(res_reg.json()["user"]["portal_state"], "user")
+        self.assertIn("access_token", res_reg.cookies)
+
+        # 2. Public registration rejects kitchen/admin roles via validation (422)
+        res_bad_role = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "institutional_id": "KTN-NEW-99",
+                "name": "Fake Chef",
+                "email": "fake@campus.edu",
+                "password": "password123",
+                "role": "kitchen",
+            },
+        )
+        self.assertEqual(res_bad_role.status_code, 422)
+
+        # 3. Non-admin kitchen staff cannot access /api/v1/admin/users (403)
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "KTN-CHEF-04", "password": "password123", "portal_state": "kitchen"},
+        )
+        self.assertEqual(self.client.get("/api/v1/admin/users").status_code, 403)
+
+        # 4. Admin can list, create staff & users, and toggle status
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "ADM-OPS-01", "password": "password123", "portal_state": "admin"},
+        )
+        new_kitchen_staff = {
+            "id": uuid4(),
+            "institutional_id": "KTN-CHEF-08",
+            "name": "Chef Elena",
+            "email": "elena@campus.edu",
+            "role": "kitchen",
+            "department": "Main Kitchen",
+            "is_active": True,
+            "created_at": now,
+        }
+        mock_create_user.return_value = new_kitchen_staff
+        mock_list_users.return_value = [new_student, new_kitchen_staff]
+        mock_update_status.return_value = {**new_kitchen_staff, "is_active": False}
+
+        res_list = self.client.get("/api/v1/admin/users")
+        self.assertEqual(res_list.status_code, 200)
+        self.assertEqual(len(res_list.json()), 2)
+
+        res_add = self.client.post(
+            "/api/v1/admin/users",
+            json={
+                "institutional_id": "KTN-CHEF-08",
+                "name": "Chef Elena",
+                "email": "elena@campus.edu",
+                "password": "password123",
+                "role": "kitchen",
+                "department": "Main Kitchen",
+            },
+        )
+        self.assertEqual(res_add.status_code, 201)
+        self.assertEqual(res_add.json()["role"], "kitchen")
+
+        res_status = self.client.patch(
+            f"/api/v1/admin/users/{new_kitchen_staff['id']}/status",
+            json={"is_active": False},
+        )
+        self.assertEqual(res_status.status_code, 200)
+        self.assertFalse(res_status.json()["is_active"])
+
+
+if __name__ == "__main__":
+    unittest.main()

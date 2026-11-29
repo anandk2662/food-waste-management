@@ -1,11 +1,27 @@
-import { LoginForm } from "@/components/login-form"
+"use client";
 
-export default function Page() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { LoginForm } from "@/components/login-form";
+import { useKitchenAuth } from "@/lib/auth/auth-context";
+
+export default function KitchenLoginPage() {
+  const router = useRouter();
+  const { user, isAuthenticated, isLoading } = useKitchenAuth();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace(
+        user?.portal_state === "counter" ? "/counter-orders" : "/dashboard"
+      );
+    }
+  }, [isAuthenticated, isLoading, router, user]);
+
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen bg-[#0D1B0E] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md">
         <LoginForm />
       </div>
     </div>
-  )
+  );
 }

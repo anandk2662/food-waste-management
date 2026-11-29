@@ -1,23 +1,29 @@
-
+import type { Metadata } from "next";
 import "./globals.css";
-import { Geist } from "next/font/google";
-import { cn } from "@/lib/utils";
+import { AuthProvider } from "@/lib/auth/auth-context";
+import { StudentStoreProvider } from "@/lib/student-store";
+import { ToastProvider } from "@/components/toast-provider";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+export const metadata: Metadata = {
+  title: "Verdant Canteen — Demand-Aware Campus Dining",
+  description:
+    "Pre-order campus meals, skip pickup queues with instant QR tokens, and help cut food waste.",
+};
 
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html
-      lang="en"
-      className={cn("h-full", "antialiased", "font-sans", geist.variable)}
-    >
-      <body className="min-h-full flex flex-col">{children}
-        <nav className="w-full h-8 bg-green-950 top-0 ">
-            
-        </nav>
+    <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased">
+      <body className="min-h-full bg-[#0D1B0E] text-[#F4F7EF] font-sans flex flex-col">
+        <ToastProvider>
+          <AuthProvider>
+            <StudentStoreProvider>{children}</StudentStoreProvider>
+          </AuthProvider>
+        </ToastProvider>
       </body>
-      
     </html>
   );
 }

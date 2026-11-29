@@ -1,0 +1,262 @@
+"use client";
+
+import React from "react";
+import { BarChart3, MessageSquareHeart, Star, TrendingDown } from "lucide-react";
+import { KitchenShell } from "@/components/kitchen-shell";
+import { getTotalPreorders, useKitchenStore } from "@/lib/kitchen-store";
+
+const WEEKLY_WASTE_TREND = [
+  { day: "Mon", prepared: 560, wasted: 36 },
+  { day: "Tue", prepared: 580, wasted: 29 },
+  { day: "Wed", prepared: 610, wasted: 24 },
+  { day: "Thu", prepared: 590, wasted: 19 },
+  { day: "Fri", prepared: 620, wasted: 14 },
+  { day: "Sat", prepared: 440, wasted: 9 },
+];
+
+export default function AnalyticsPage() {
+  const { production, wasteRecords, feedback } = useKitchenStore();
+
+  const totalPreorders = production.reduce(
+    (s, p) => s + getTotalPreorders(p),
+    0
+  );
+  const totalPrepared = production.reduce(
+    (s, p) => s + p.actualPreparedQty,
+    0
+  );
+  const totalPreServed = production.reduce((s, p) => s + p.servedPreorder, 0);
+  const totalCounterServed = production.reduce(
+    (s, p) => s + p.servedCounter,
+    0
+  );
+  const totalWasted = production.reduce((s, p) => s + p.wastedQty, 0);
+  const totalRedistributed = production.reduce(
+    (s, p) => s + p.redistributedQty,
+    0
+  );
+
+  const collectionRate =
+    totalPreorders > 0
+      ? Math.round((totalPreServed / totalPreorders) * 100)
+      : 0;
+  const counterShare =
+    totalPreServed + totalCounterServed > 0
+      ? Math.round(
+          (totalCounterServed / (totalPreServed + totalCounterServed)) * 100
+        )
+      : 0;
+
+  // Group waste by reason
+  const wasteByReason = wasteRecords.reduce<Record<string, number>>(
+    (acc, w) => {
+      acc[w.reason] = (acc[w.reason] ?? 0) + w.quantity;
+      return acc;
+    },
+    {}
+  );
+
+  return (
+    <KitchenShell>
+      <div className="space-y-6">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
+            <BarChart3 className="w-3.5 h-3.5" />
+            Operational Efficiency & Analytics
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
+            Demand, Waste & Feedback Insights
+          </h2>
+        </div>
+
+        {/* Operations Efficiency KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-3xl bg-[#E9F4A3] text-[#132613] p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+              Pre-Order Collection
+            </p>
+            <p className="font-display text-4xl font-bold mt-2">
+              {collectionRate}%
+            </p>
+            <p className="text-xs font-medium text-[#233F21]/80 mt-1">
+              {totalPreServed} collected of {totalPreorders} pre-ordered
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-[#C9D89D] text-[#132613] p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+              Counter vs Pre-Order
+            </p>
+            <p className="font-display text-4xl font-bold mt-2">
+              {counterShare}% / {100 - counterShare}%
+            </p>
+            <p className="text-xs font-medium text-[#233F21]/80 mt-1">
+              {totalCounterServed} walk-in counter orders
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/25 p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
+              Prepared vs Served
+            </p>
+            <p className="font-display text-4xl font-bold text-white mt-2">
+              {totalPrepared > 0
+                ? Math.round(
+                    ((totalPreServed + totalCounterServed) / totalPrepared) *
+                      100
+                  )
+                : 0}
+              %
+            </p>
+            <p className="text-xs text-[#9CB092] mt-1">
+              {totalPreServed + totalCounterServed} served of {totalPrepared}{" "}
+              prepared
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/25 p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#E87A64]">
+              Wasted vs Redistributed
+            </p>
+            <p className="font-display text-4xl font-bold text-white mt-2">
+              {totalWasted} / {totalRedistributed}
+            </p>
+            <p className="text-xs text-[#9CB092] mt-1">
+              Units reconciled from remaining food
+            </p>
+          </div>
+        </div>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Weekly Waste Reduction Trend Chart */}
+          <div className="lg:col-span-7 rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-2xl font-bold text-white">
+                  6-Day Waste Reduction Trend
+                </h3>
+                <p className="text-xs text-[#9CB092]">
+                  Wasted portions dropping as pre-order adoption grows
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#90A955]/20 text-[#E9F4A3] px-3 py-1 text-xs font-bold">
+                <TrendingDown className="w-3.5 h-3.5" />
+                -68% vs Mon
+              </span>
+            </div>
+
+            <div className="grid grid-cols-6 gap-3 items-end h-52 pt-4">
+              {WEEKLY_WASTE_TREND.map((row) => {
+                const heightPct = Math.round((row.wasted / 40) * 100);
+                return (
+                  <div
+                    key={row.day}
+                    className="flex flex-col items-center gap-2 h-full justify-end"
+                  >
+                    <span className="text-xs font-bold text-[#E9F4A3]">
+                      {row.wasted}
+                    </span>
+                    <div className="w-full max-w-[44px] h-36 rounded-2xl bg-[#0D1B0E] p-1 flex items-end">
+                      <div
+                        className="w-full rounded-xl bg-gradient-to-t from-[#4C762D] via-[#90A955] to-[#E9F4A3] transition-all"
+                        style={{ height: `${heightPct}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-semibold text-[#9CB092]">
+                      {row.day}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Waste by Reason Breakdown */}
+          <div className="lg:col-span-5 rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 className="font-display text-2xl font-bold text-white">
+                Waste by Reason
+              </h3>
+              <p className="text-xs text-[#9CB092]">
+                Root causes logged by kitchen staff
+              </p>
+            </div>
+
+            <div className="space-y-3.5 pt-2">
+              {Object.entries(wasteByReason).map(([reason, qty]) => {
+                const pct =
+                  totalWasted > 0
+                    ? Math.min(100, Math.round((qty / totalWasted) * 100))
+                    : 0;
+                return (
+                  <div key={reason} className="space-y-1.5">
+                    <div className="flex justify-between text-xs">
+                      <span className="font-semibold text-white capitalize">
+                        {reason.replace("_", " ")}
+                      </span>
+                      <span className="font-mono text-[#E87A64] font-bold">
+                        {qty} units ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-[#0D1B0E] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#E87A64]"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Aggregated Student & Faculty Feedback */}
+        <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <MessageSquareHeart className="w-5 h-5 text-[#90A955]" />
+            <div>
+              <h3 className="font-display text-2xl font-bold text-white">
+                Recent Meal & Portion Feedback
+              </h3>
+              <p className="text-xs text-[#9CB092]">
+                Student & faculty reviews tied to collected bookings
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {feedback.map((fb) => (
+              <div
+                key={fb.id}
+                className="rounded-3xl bg-[#0D1B0E] border border-[#90A955]/15 p-4 space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#90A955]">
+                    {fb.itemName}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#233F21] px-2.5 py-0.5 text-[11px] font-bold text-[#E9F4A3]">
+                    <Star className="w-3 h-3 fill-[#E9F4A3]" />
+                    {fb.rating}/5
+                  </span>
+                </div>
+                <p className="text-xs text-[#D6E2CF] leading-relaxed">
+                  &ldquo;{fb.comment}&rdquo;
+                </p>
+                <div className="flex items-center justify-between text-[11px] text-[#9CB092] pt-1 border-t border-[#90A955]/10">
+                  <span className="capitalize">
+                    {fb.userName} ({fb.userRole})
+                  </span>
+                  <span className="font-semibold text-[#E9F4A3]">
+                    {fb.portionFit}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </KitchenShell>
+  );
+}

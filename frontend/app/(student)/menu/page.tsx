@@ -1,9 +1,237 @@
-import React from 'react'
+"use client";
 
-const Menu = () => {
+import React, { useMemo, useState } from "react";
+import { Clock, Leaf, RefreshCw, Search, ShoppingBag, Star } from "lucide-react";
+import { StudentShell } from "@/components/student-shell";
+import { DishArtwork } from "@/components/dish-artwork";
+import { type MealPeriod, useStudentStore } from "@/lib/student-store";
+
+const PERIOD_TABS: { id: MealPeriod | "all"; label: string }[] = [
+  { id: "all", label: "All Periods" },
+  { id: "lunch", label: "Lunch" },
+  { id: "snacks", label: "Snacks & Brews" },
+  { id: "dinner", label: "Dinner" },
+  { id: "breakfast", label: "Breakfast" },
+];
+
+export default function StudentMenuPage() {
+  const { menus, menuItems, setSelectedItem, refreshLiveData, loadingData } =
+    useStudentStore();
+  const [selectedDay, setSelectedDay] = useState<"today" | "tomorrow">("today");
+  const [period, setPeriod] = useState<MealPeriod | "all">("all");
+  const [query, setQuery] = useState("");
+
+  const visibleMenus = useMemo(() => {
+    const dayFiltered = menus.filter((m) =>
+      selectedDay === "today" ? m.dateLabel === "Today" : m.dateLabel !== "Today"
+    );
+    return dayFiltered.length > 0 ? dayFiltered : menus;
+  }, [menus, selectedDay]);
+
+  const visibleMenuIds = useMemo(
+    () => new Set(visibleMenus.map((m) => m.id)),
+    [visibleMenus]
+  );
+
+  const filteredItems = useMemo(() => {
+    return menuItems.filter((item) => {
+      const matchDay =
+        visibleMenuIds.size === 0 || visibleMenuIds.has(item.menuId);
+      const matchPeriod = period === "all" || item.mealPeriod === period;
+      const matchQuery =
+        query.trim() === "" ||
+        item.name.toLowerCase().includes(query.toLowerCase()) ||
+        item.dietaryTag.toLowerCase().includes(query.toLowerCase());
+      return matchDay && matchPeriod && matchQuery;
+    });
+  }, [menuItems, visibleMenuIds, period, query]);
+
   return (
-    <div>Menu</div>
-  )
-}
+    <StudentShell>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
+              <Leaf className="w-3.5 h-3.5" />
+              Pre-Order Menu
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
+              {selectedDay === "today"
+                ? "Today's Kitchen Menu"
+                : "Tomorrow's Menu"}
+            </h2>
+          </div>
 
-export default Menu
+          <div className="flex items-center gap-2 self-start">
+            <button
+              type="button"
+              onClick={() => void refreshLiveData()}
+              className="w-9 h-9 rounded-full bg-[#162A17] border border-[#90A955]/20 flex items-center justify-center text-[#90A955] hover:bg-[#233F21] cursor-pointer"
+              title="Refresh menus"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loadingData ? "animate-spin" : ""}`}
+              />
+            </button>
+            <div className="inline-flex rounded-full bg-[#162A17] border border-[#90A955]/20 p-1">
+              {(["today", "tomorrow"] as const).map((day) => (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => setSelectedDay(day)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-colors cursor-pointer ${
+                    selectedDay === day
+                      ? "bg-[#90A955] text-[#0D1B0E]"
+                      : "text-[#9CB092] hover:text-white"
+                  }`}
+                >
+                  {day}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Meal Window Status Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {visibleMenus.map((m) => {
+            const isClosed = m.status === "closed";
+            const isClosing = m.status === "closing_soon";
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setPeriod(m.mealType)}
+                className={`rounded-2xl p-3.5 text-left border transition-all cursor-pointer ${
+                  period === m.mealType
+                    ? "bg-[#233F21] border-[#90A955]"
+                    : "bg-[#162A17] border-[#90A955]/15 hover:border-[#90A955]/40"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-white capitalize">
+                    {m.mealType}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      isClosed
+                        ? "bg-[#E87A64]/20 text-[#E87A64]"
+                        : isClosing
+                        ? "bg-[#E9F4A3] text-[#132613]"
+                        : "bg-[#90A955]/25 text-[#C6DC76]"
+                    }`}
+                  >
+                    {isClosed ? "Closed" : isClosing ? "Closing Soon" : "Open"}
+                  </span>
+                </div>
+                <p className="text-xs text-[#9CB092] mt-1.5 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#90A955]" />
+                  Cutoff {m.closeTime}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search & Period Filter */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex-1 flex items-center gap-2 rounded-full bg-[#162A17] border border-[#90A955]/20 px-4 h-11">
+            <Search className="w-4 h-4 text-[#9CB092]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter dishes, vegan, gluten-free..."
+              className="flex-1 bg-transparent text-sm text-white placeholder:text-[#7E9275] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {PERIOD_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setPeriod(tab.id)}
+                className={`shrink-0 h-11 px-4 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  period === tab.id
+                    ? "bg-white text-[#132613]"
+                    : "bg-[#162A17] text-[#B5C6AC] hover:bg-[#233F21]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Menu Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredItems.map((item) => {
+            const isClosed = item.remainingPreorderQuota === 0;
+            return (
+              <div
+                key={item.id}
+                onClick={() => setSelectedItem(item)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    setSelectedItem(item);
+                  }
+                }}
+                className="group rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/20 hover:border-[#90A955]/60 p-4 flex flex-col justify-between gap-4 transition-all cursor-pointer"
+              >
+                <div className="flex gap-4 items-center">
+                  <div
+                    style={{ backgroundColor: item.cardBg }}
+                    className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0"
+                  >
+                    <DishArtwork
+                      artwork={item.artwork}
+                      className="w-20 h-20 group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#233F21] text-[#E9F4A3]">
+                        {item.mealPeriod}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E9F4A3]">
+                        <Star className="w-3 h-3 fill-[#E9F4A3]" />
+                        {item.rating}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-white mt-1 truncate">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs text-[#9CB092] mt-0.5">
+                      {item.dietaryTag} • {item.calories} kcal
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-[#90A955]/15">
+                  <div>
+                    <span className="font-display text-xl font-bold text-[#90A955]">
+                      ₹{item.price}
+                    </span>
+                    <span className="text-xs text-[#9CB092] ml-2">
+                      {isClosed
+                        ? "Pre-order closed"
+                        : `${item.portions.join(" / ")}`}
+                    </span>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#132613] px-3.5 py-2 text-xs font-bold group-hover:bg-[#E9F4A3] transition-colors">
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    {isClosed ? "Details" : "Pre-Order"}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </StudentShell>
+  );
+}

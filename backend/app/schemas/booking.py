@@ -1,0 +1,61 @@
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+PortionSize = Literal["Half", "Regular", "Large"]
+BookingStatus = Literal["ordered", "preparing", "ready", "collected", "cancelled"]
+MealPeriod = Literal["breakfast", "lunch", "snacks", "dinner"]
+
+
+class BookingCreateRequest(BaseModel):
+    menu_id: UUID
+    meal_item_id: UUID
+    pickup_slot_id: UUID
+    portion: PortionSize = "Regular"
+    quantity: int = Field(default=1, ge=1, le=5)
+    choice_notes: str = Field(default="", max_length=250)
+
+
+class BookingOut(BaseModel):
+    id: UUID
+    user_id: UUID
+    menu_id: UUID
+    menu_title: str
+    meal_type: MealPeriod
+    menu_date: date
+    meal_item_id: UUID
+    item_name: str
+    artwork: str
+    portion: PortionSize
+    quantity: int
+    total_price: float
+    choice_notes: str
+    status: BookingStatus
+    token_code: str
+    issued_at: datetime
+    redeemed_at: datetime | None = None
+    pickup_slot_id: UUID
+    pickup_slot_label: str
+    counter: str
+    queue_position: int | None = None
+    est_wait_mins: int | None = None
+    cutoff_at: datetime
+    can_cancel: bool
+    created_at: datetime
+
+
+class BookingTokenOut(BaseModel):
+    booking_id: UUID
+    token_code: str
+    token_status: Literal["active", "redeemed", "invalidated"]
+    booking_status: BookingStatus
+    issued_at: datetime
+    redeemed_at: datetime | None = None
+    pickup_slot_label: str
+    counter: str
+    item_name: str
+    portion: PortionSize
+    quantity: int
+    qr_payload: str
