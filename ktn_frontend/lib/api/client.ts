@@ -16,6 +16,8 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${path}`;
   const headers = new Headers(options.headers);
+  // Tells the backend to use the staff session cookie.
+  headers.set("X-Portal", "staff");
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }

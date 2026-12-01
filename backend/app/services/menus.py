@@ -1,9 +1,14 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi import HTTPException, status
 
-from repository.menu import get_menu_by_id_raw, list_menus_raw
-from schemas.menu import WindowStatus
+from repository.menu import (
+    create_menu_from_template,
+    get_menu_by_id_raw,
+    list_menus_raw,
+    set_menu_status,
+)
+from schemas.menu import MenuCreateRequest, WindowStatus
 
 
 def _compute_window_status(menu: dict, now: datetime) -> tuple[WindowStatus, str]:
@@ -53,6 +58,58 @@ def list_menus(
     now = datetime.now(timezone.utc)
     menus = list_menus_raw(menu_date=menu_date, meal_type=meal_type)
     return [_hydrate_menu(m, now) for m in menus]
+
+
+def _parse_clock(value: str) -> time:
+    cleaned = value.strip().upper()
+    for fmt in ("%I:%M %p", "%I:%M%p", "%H:%M"):
+        try:
+            return datetime.strptime(cleaned, fmt).time()
+        except ValueError:
+            continue
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=f"Invalid time '{value}'. Use e.g. 08:00 AM or 20:30.",
+    )
+
+
+def create_menu(data: MenuCreateRequest) -> dict:
+    """Pre-orders open today at open_time and close on the menu date at close_time
+    (server local time)."""
+    local_tz = datetime.now().astimezone().tzinfo
+    today = date.today()
+    menu_date = data.menu_date or today + timedelta(days=1)
+    if menu_date < today:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Menu date cannot be in the past",
+        )
+
+    open_at = datetime.combine(today, _parse_clock(data.open_time), tzinfo=local_tz)
+    close_at = datetime.combine(menu_date, _parse_clock(data.close_time), tzinfo=local_tz)
+    if close_at <= open_at:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Pre-order close time must be after the open time",
+        )
+
+    menu_id = create_menu_from_template(
+        menu_date=menu_date,
+        meal_type=data.meal_type,
+        title=data.title,
+        open_at=open_at,
+        close_at=close_at,
+    )
+    return get_menu_detail(menu_id)
+
+
+def change_menu_status(menu_id: str, new_status: str) -> dict:
+    if not set_menu_status(menu_id, new_status):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Menu not found",
+        )
+    return get_menu_detail(menu_id)
 
 
 def get_menu_detail(menu_id: str) -> dict:

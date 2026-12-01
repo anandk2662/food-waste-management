@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 MealPeriod = Literal["breakfast", "lunch", "snacks", "dinner"]
 WindowStatus = Literal["open", "closing_soon", "closed"]
@@ -42,6 +42,19 @@ class PickupSlotOut(BaseModel):
     counter: str
     capacity: int
     booked: int
+
+
+class MenuCreateRequest(BaseModel):
+    title: str = Field(min_length=2, max_length=150)
+    meal_type: MealPeriod
+    # Defaults to tomorrow. Times accept "08:00", "8:00 AM" or "20:30".
+    menu_date: date | None = None
+    open_time: str = Field(min_length=3, max_length=10)
+    close_time: str = Field(min_length=3, max_length=10)
+
+
+class MenuStatusRequest(BaseModel):
+    status: Literal["open", "closed"]
 
 
 class MenuSummaryOut(BaseModel):

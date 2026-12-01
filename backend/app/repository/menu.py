@@ -1,6 +1,95 @@
-from datetime import date
+from datetime import date, datetime
 
-from db.connection import get_connection
+from fastapi import HTTPException, status
+import psycopg.errors
+
+from db.connection import get_connection, get_transaction
+
+
+def set_menu_status(menu_id: str, new_status: str) -> bool:
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE menus SET status = %s, updated_at = NOW() WHERE id = %s RETURNING id;",
+                (new_status, menu_id),
+            )
+            return cur.fetchone() is not None
+
+
+def create_menu_from_template(
+    *,
+    menu_date: date,
+    meal_type: str,
+    title: str,
+    open_at: datetime,
+    close_at: datetime,
+) -> str:
+    """Create a menu and copy dishes + pickup slots from the latest earlier menu of
+    the same meal type (there is no per-dish editor in the UI yet)."""
+    try:
+        with get_transaction() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO menus (menu_date, meal_type, title, pre_order_open_at, pre_order_close_at, status)
+                    VALUES (%s, %s, %s, %s, %s, 'open')
+                    RETURNING id;
+                    """,
+                    (menu_date, meal_type, title.strip(), open_at, close_at),
+                )
+                new_id = cur.fetchone()["id"]
+
+                cur.execute(
+                    """
+                    SELECT m.id, m.menu_date
+                    FROM menus m
+                    WHERE m.meal_type = %s AND m.id <> %s
+                      AND EXISTS (SELECT 1 FROM meal_items mi WHERE mi.menu_id = m.id)
+                    ORDER BY m.menu_date DESC
+                    LIMIT 1;
+                    """,
+                    (meal_type, new_id),
+                )
+                source = cur.fetchone()
+                if source:
+                    cur.execute(
+                        """
+                        INSERT INTO meal_items (
+                            menu_id, name, watermark, subtitle, description, category, artwork,
+                            card_bg, portion_options, unit, base_price, counter_price, calories,
+                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
+                            review_count, waste_saved_pct
+                        )
+                        SELECT
+                            %s, name, watermark, subtitle, description, category, artwork,
+                            card_bg, portion_options, unit, base_price, counter_price, calories,
+                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
+                            review_count, waste_saved_pct
+                        FROM meal_items
+                        WHERE menu_id = %s
+                        ORDER BY created_at;
+                        """,
+                        (new_id, source["id"]),
+                    )
+                    day_shift = (menu_date - source["menu_date"]).days
+                    cur.execute(
+                        """
+                        INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
+                        SELECT %s, label,
+                               window_start + make_interval(days => %s::int),
+                               window_end + make_interval(days => %s::int),
+                               counter, capacity
+                        FROM pickup_slots
+                        WHERE menu_id = %s;
+                        """,
+                        (new_id, day_shift, day_shift, source["id"]),
+                    )
+                return str(new_id)
+    except psycopg.errors.UniqueViolation as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"A {meal_type} menu already exists for {menu_date.isoformat()}",
+        ) from exc
 
 
 def list_menus_raw(

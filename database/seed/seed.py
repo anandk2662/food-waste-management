@@ -304,6 +304,20 @@ def seed() -> None:
                             (menu_id, label, w_start, w_end, counter, 60),
                         )
 
+            # Starting production numbers for today's dishes so kitchen screens
+            # (demand, counter POS, waste) have stock to work with.
+            cur.execute(
+                """
+                INSERT INTO production_records (meal_item_id, planned_qty, prepared_qty)
+                SELECT mi.id, mi.preorder_quota + 10, mi.preorder_quota + 10
+                FROM meal_items mi
+                JOIN menus m ON m.id = mi.menu_id
+                WHERE m.menu_date = %s
+                ON CONFLICT (meal_item_id) DO NOTHING;
+                """,
+                (today,),
+            )
+
         conn.commit()
     print("Seed completed successfully.")
 

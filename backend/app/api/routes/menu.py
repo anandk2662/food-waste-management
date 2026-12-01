@@ -1,11 +1,11 @@
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
-from core.dependencies import get_current_user
-from schemas.menu import MealPeriod, MenuSummaryOut
-from services.menus import get_menu_detail, list_menus
+from core.dependencies import KITCHEN_ROLES, get_current_user, require_roles
+from schemas.menu import MealPeriod, MenuCreateRequest, MenuStatusRequest, MenuSummaryOut
+from services.menus import change_menu_status, create_menu, get_menu_detail, list_menus
 
 router = APIRouter(
     prefix="/api/v1/menus",
@@ -28,3 +28,20 @@ def get_menu(
     _current_user: dict = Depends(get_current_user),
 ):
     return get_menu_detail(str(menu_id))
+
+
+@router.post("", response_model=MenuSummaryOut, status_code=status.HTTP_201_CREATED)
+def create_new_menu(
+    data: MenuCreateRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return create_menu(data)
+
+
+@router.patch("/{menu_id}/status", response_model=MenuSummaryOut)
+def update_menu_status(
+    menu_id: UUID,
+    data: MenuStatusRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return change_menu_status(str(menu_id), data.status)

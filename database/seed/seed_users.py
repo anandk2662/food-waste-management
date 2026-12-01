@@ -10,7 +10,7 @@ import psycopg  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.security import hash_password  # noqa: E402
 
-MIGRATION_PATH = Path(__file__).resolve().parents[1] / "migrations" / "001_init_schema.sql"
+MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
 DEFAULT_SEED_PASSWORD = "password123"
 
@@ -27,8 +27,9 @@ SEED_USERS = [
 
 def seed_users(cur: psycopg.Cursor, password: str = DEFAULT_SEED_PASSWORD) -> list[tuple[str, str, str]]:
     """Ensure schema exists and upsert user & kitchen staff accounts."""
-    schema_sql = MIGRATION_PATH.read_text(encoding="utf-8")
-    cur.execute(schema_sql)
+    # Apply every migration in filename order (each one is idempotent).
+    for migration in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        cur.execute(migration.read_text(encoding="utf-8"))
 
     pw_hash = hash_password(password)
     seeded: list[tuple[str, str, str]] = []

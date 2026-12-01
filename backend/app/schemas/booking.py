@@ -43,6 +43,7 @@ class BookingOut(BaseModel):
     est_wait_mins: int | None = None
     cutoff_at: datetime
     can_cancel: bool
+    feedback_submitted: bool = False
     created_at: datetime
 
 

@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
 
+from core.tokens import build_qr_payload
 from repository.booking import (
     cancel_booking_with_token,
     create_booking_with_token,
@@ -98,5 +99,5 @@ def get_booking_token(booking_id: str, current_user: dict) -> dict:
         "item_name": row["item_name"],
         "portion": row["portion"],
         "quantity": row["quantity"],
-        "qr_payload": f"VERDANT:{row['token_code']}:{row['id']}",
+        "qr_payload": build_qr_payload(row["token_code"], str(row["id"])),
     }
