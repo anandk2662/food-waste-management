@@ -3,10 +3,12 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 
 from repository.booking import (
+    assign_booking_rack,
     cancel_booking_with_token,
     create_booking_with_token,
     get_booking_detail_raw,
     list_bookings_raw,
+    verify_booking_qr,
 )
 from schemas.booking import BookingCreateRequest
 
@@ -95,8 +97,17 @@ def get_booking_token(booking_id: str, current_user: dict) -> dict:
         "redeemed_at": row["redeemed_at"],
         "pickup_slot_label": row["pickup_slot_label"],
         "counter": row["counter"],
+        "rack_slot": row["rack_slot"],
         "item_name": row["item_name"],
         "portion": row["portion"],
         "quantity": row["quantity"],
         "qr_payload": f"VERDANT:{row['token_code']}:{row['id']}",
     }
+
+
+def assign_rack(booking_id: str, rack_slot: str) -> dict:
+    return assign_booking_rack(booking_id, rack_slot)
+
+
+def verify_qr(qr_payload: str) -> dict:
+    return verify_booking_qr(qr_payload)

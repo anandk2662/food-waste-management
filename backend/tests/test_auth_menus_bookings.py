@@ -267,6 +267,7 @@ class AuthMenusBookingsTests(unittest.TestCase):
             "pickup_slot_id": SLOT_ID,
             "pickup_slot_label": "12:30 – 12:45 PM",
             "counter": "Counter A",
+            "rack_slot": "Rack B - Shelf 3",
             "queue_position": 2,
             "cutoff_at": now + timedelta(hours=1),
             "created_at": now,
@@ -327,6 +328,104 @@ class AuthMenusBookingsTests(unittest.TestCase):
         mock_detail.return_value = {**booking_row, "user_id": OTHER_USER_ID}
         res_other = self.client.get(f"/api/v1/bookings/{BOOKING_ID}/token")
         self.assertEqual(res_other.status_code, 403)
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("api.routes.bookings.assign_rack")
+    def test_rack_assignment_requires_staff_role(
+        self,
+        mock_assign,
+        _mock_id,
+        _mock_ident,
+    ):
+        mock_assign.return_value = {
+            "id": BOOKING_ID,
+            "user_id": STUDENT_ID,
+            "menu_id": MENU_ID,
+            "menu_title": "Midday Harvest Lunch",
+            "meal_type": "lunch",
+            "menu_date": date.today(),
+            "meal_item_id": ITEM_ID,
+            "item_name": "Garden Grain Thali",
+            "artwork": "thali",
+            "portion": "Regular",
+            "quantity": 1,
+            "total_price": 75.0,
+            "choice_notes": "",
+            "status": "ready",
+            "token_code": "FWR-LCH-4829",
+            "issued_at": datetime.now(timezone.utc),
+            "redeemed_at": None,
+            "pickup_slot_id": SLOT_ID,
+            "pickup_slot_label": "12:30 – 12:45 PM",
+            "counter": "Counter A",
+            "rack_slot": "Rack B - Shelf 3",
+            "queue_position": 1,
+            "cutoff_at": datetime.now(timezone.utc) + timedelta(hours=1),
+            "can_cancel": False,
+            "created_at": datetime.now(timezone.utc),
+        }
+
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "STU-2026-0418", "password": "password123", "portal_state": "user"},
+        )
+        student_result = self.client.patch(
+            f"/api/v1/bookings/{BOOKING_ID}/rack",
+            json={"rack_slot": "Rack B - Shelf 3"},
+        )
+        self.assertEqual(student_result.status_code, 403)
+
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "KTN-CHEF-04", "password": "password123", "portal_state": "kitchen"},
+        )
+        staff_result = self.client.patch(
+            f"/api/v1/bookings/{BOOKING_ID}/rack",
+            json={"rack_slot": "Rack B - Shelf 3"},
+        )
+        self.assertEqual(staff_result.status_code, 200)
+        self.assertEqual(staff_result.json()["rack_slot"], "Rack B - Shelf 3")
+        self.assertEqual(staff_result.json()["status"], "ready")
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("api.routes.bookings.verify_qr")
+    def test_qr_verification_payload_and_duplicate_result(
+        self,
+        mock_verify,
+        _mock_id,
+        _mock_ident,
+    ):
+        now = datetime.now(timezone.utc)
+        mock_verify.return_value = {
+            "booking_id": BOOKING_ID,
+            "token_code": "FWR-LCH-4829",
+            "student_name": "Emma Clarke",
+            "institutional_id": "STU-2026-0418",
+            "role": "student",
+            "item_name": "Garden Grain Thali",
+            "portion": "Regular",
+            "quantity": 1,
+            "choice_notes": "No onions",
+            "counter": "Counter A",
+            "rack_slot": "Rack B - Shelf 3",
+            "redeemed_at": now,
+        }
+
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "CNT-POS-01", "password": "password123", "portal_state": "counter"},
+        )
+        result = self.client.post(
+            "/api/v1/bookings/verify-qr",
+            json={"qr_payload": "VERDANT:FWR-LCH-4829:" + str(BOOKING_ID)},
+        )
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["rack_slot"], "Rack B - Shelf 3")
+        mock_verify.assert_called_once_with(
+            "VERDANT:FWR-LCH-4829:" + str(BOOKING_ID)
+        )
 
     @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
     @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)

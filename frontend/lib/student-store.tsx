@@ -96,6 +96,7 @@ export interface Booking {
   redeemedAt?: string;
   pickupSlotLabel: string;
   counter: string;
+  rackSlot: string;
   queuePosition?: number;
   estWaitMins?: number;
   cutoffAt: string;
@@ -112,6 +113,7 @@ export interface BookingTokenDetail {
   redeemed_at: string | null;
   pickup_slot_label: string;
   counter: string;
+  rack_slot: string;
   item_name: string;
   portion: PortionSize;
   quantity: number;
@@ -219,6 +221,7 @@ interface ApiBookingOut {
   pickup_slot_id: string;
   pickup_slot_label: string;
   counter: string;
+  rack_slot: string;
   queue_position: number | null;
   est_wait_mins: number | null;
   cutoff_at: string;
@@ -600,6 +603,7 @@ const INITIAL_BOOKINGS: Booking[] = [
     issuedAt: "09:42 AM",
     pickupSlotLabel: "12:30 – 12:45 PM",
     counter: "Counter A",
+    rackSlot: "Rack B - Shelf 3",
     queuePosition: 2,
     estWaitMins: 2,
     cutoffAt: "11:15 AM",
@@ -624,6 +628,7 @@ const INITIAL_BOOKINGS: Booking[] = [
     redeemedAt: "08:22 AM",
     pickupSlotLabel: "08:15 – 08:30 AM",
     counter: "Counter B",
+    rackSlot: "Unassigned",
     cutoffAt: "07:30 AM",
     canCancel: false,
     feedbackSubmitted: false,
@@ -727,6 +732,7 @@ function mapApiBooking(b: ApiBookingOut): Booking {
     redeemedAt: b.redeemed_at ? formatTimeShort(b.redeemed_at) : undefined,
     pickupSlotLabel: b.pickup_slot_label,
     counter: b.counter,
+    rackSlot: b.rack_slot,
     queuePosition: b.queue_position ?? undefined,
     estWaitMins: b.est_wait_mins ?? undefined,
     cutoffAt: formatTimeShort(b.cutoff_at),
@@ -995,6 +1001,7 @@ export function StudentStoreProvider({
       issuedAt: "Just now",
       pickupSlotLabel: slot.label,
       counter: slot.counter,
+      rackSlot: "Unassigned",
       queuePosition: 5,
       estWaitMins: 4,
       cutoffAt: menu?.closeTime ?? "11:15 AM",

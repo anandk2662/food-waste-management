@@ -18,6 +18,31 @@ class BookingCreateRequest(BaseModel):
     choice_notes: str = Field(default="", max_length=250)
 
 
+class RackSlotUpdateRequest(BaseModel):
+    # Keep rack names short and predictable; database constraints enforce the
+    # same upper bound in SQL.
+    rack_slot: str = Field(min_length=1, max_length=60)
+
+
+class QrVerifyRequest(BaseModel):
+    qr_payload: str = Field(min_length=1, max_length=200)
+
+
+class QrVerifyOut(BaseModel):
+    booking_id: UUID
+    token_code: str
+    student_name: str
+    institutional_id: str
+    role: Literal["student", "faculty"]
+    item_name: str
+    portion: PortionSize
+    quantity: int
+    choice_notes: str
+    counter: str
+    rack_slot: str
+    redeemed_at: datetime
+
+
 class BookingOut(BaseModel):
     id: UUID
     user_id: UUID
@@ -39,6 +64,7 @@ class BookingOut(BaseModel):
     pickup_slot_id: UUID
     pickup_slot_label: str
     counter: str
+    rack_slot: str
     queue_position: int | None = None
     est_wait_mins: int | None = None
     cutoff_at: datetime
@@ -55,6 +81,7 @@ class BookingTokenOut(BaseModel):
     redeemed_at: datetime | None = None
     pickup_slot_label: str
     counter: str
+    rack_slot: str
     item_name: str
     portion: PortionSize
     quantity: int

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { QRCodeSVG } from "qrcode.react";
 import {
   CheckCircle2,
   Clock,
@@ -24,60 +25,6 @@ const STEPS: { key: BookingStatus; label: string }[] = [
   { key: "ready", label: "Ready" },
   { key: "collected", label: "Collected" },
 ];
-
-function DeterministicQr({ code }: { code: string }) {
-  const size = 9;
-  const cells: boolean[] = [];
-  let seed = 0;
-  for (let i = 0; i < code.length; i++) {
-    seed = (seed * 31 + code.charCodeAt(i)) % 9973;
-  }
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const isCorner =
-        (r < 3 && c < 3) ||
-        (r < 3 && c >= size - 3) ||
-        (r >= size - 3 && c < 3);
-      if (isCorner) {
-        const inInner =
-          (r === 1 && c === 1) ||
-          (r === 1 && c === size - 2) ||
-          (r === size - 2 && c === 1);
-        const onBorder =
-          r === 0 ||
-          r === 2 ||
-          r === size - 1 ||
-          r === size - 3 ||
-          c === 0 ||
-          c === 2 ||
-          c === size - 1 ||
-          c === size - 3;
-        cells.push(inInner || onBorder);
-      } else {
-        const val = (seed + r * 17 + c * 29 + r * c * 7) % 11;
-        cells.push(val % 2 === 0);
-      }
-    }
-  }
-
-  return (
-    <div className="p-4 rounded-3xl bg-white inline-block shadow-xl">
-      <div
-        className="grid gap-1"
-        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
-      >
-        {cells.map((filled, idx) => (
-          <div
-            key={idx}
-            className={`w-4 h-4 sm:w-5 sm:h-5 rounded-[3px] ${
-              filled ? "bg-[#132613]" : "bg-[#E9F4A3]/35"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function PickupTokenPage() {
   const {
@@ -196,7 +143,18 @@ export default function PickupTokenPage() {
                 </h3>
               </div>
 
-              <DeterministicQr code={qrSeed} />
+              {/* QRCodeSVG generates a standards-compliant, scannable matrix.
+                  The exact qr_payload is sent to the backend for redemption. */}
+              <div className="p-4 rounded-3xl bg-white inline-block shadow-xl">
+                <QRCodeSVG
+                  value={qrSeed}
+                  size={180}
+                  level="M"
+                  marginSize={2}
+                  fgColor="#132613"
+                  bgColor="#FFFFFF"
+                />
+              </div>
 
               <div className="rounded-2xl bg-[#132613]/10 p-3.5 text-left space-y-1.5">
                 <div className="flex justify-between text-xs">
@@ -212,6 +170,14 @@ export default function PickupTokenPage() {
                   </span>
                   <span className="font-bold">
                     {currentBooking.pickupSlotLabel}
+                  </span>
+                </div>
+                <div className="flex justify-between text-xs pt-1 border-t border-[#132613]/10">
+                  <span className="font-medium text-[#132613]/75">
+                    Rack/Shelf Box
+                  </span>
+                  <span className="font-bold">
+                    {activeTokenDetail?.rack_slot ?? currentBooking.rackSlot}
                   </span>
                 </div>
               </div>
