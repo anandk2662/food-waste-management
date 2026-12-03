@@ -72,7 +72,8 @@ def create_booking_with_token(
                 cur.execute(
                     """
                     SELECT id FROM bookings
-                    WHERE user_id = %s AND menu_id = %s AND status <> 'cancelled'
+                    WHERE user_id = %s AND menu_id = %s
+                      AND status IN ('ordered', 'preparing', 'ready')
                     LIMIT 1;
                     """,
                     (user_id, menu_id),
