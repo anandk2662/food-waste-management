@@ -126,6 +126,8 @@ export function MealDetailModal() {
           <div className="relative z-10 my-1 drop-shadow-[0_18px_28px_rgba(13,27,14,0.35)]">
             <DishArtwork
               artwork={selectedItem.artwork}
+              imageUrl={selectedItem.imageUrl}
+              alt={selectedItem.name}
               className="w-44 h-44 sm:w-48 sm:h-48"
             />
           </div>

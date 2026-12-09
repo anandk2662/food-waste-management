@@ -9,8 +9,10 @@ MIGRATIONS_DIR = Path(__file__).resolve().parents[3] / "database" / "migrations"
 
 pool = ConnectionPool(
     conninfo=settings.database_url,
-    min_size=2,
+    min_size=1,
     max_size=10,
+    max_lifetime=300,
+    check=ConnectionPool.check_connection,
     open=False,
     kwargs={"row_factory": dict_row},
 )

@@ -1,13 +1,35 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import type { DishArtworkId } from "@/lib/student-store";
 
 export function DishArtwork({
   artwork,
+  imageUrl,
+  alt = "Campus dish",
   className = "w-28 h-28",
 }: {
   artwork: DishArtworkId;
+  imageUrl?: string;
+  alt?: string;
   className?: string;
 }) {
+  const [failedUrl, setFailedUrl] = useState<string>("");
+  const showPhoto = Boolean(imageUrl && imageUrl.trim() && failedUrl !== imageUrl);
+
+  if (showPhoto && imageUrl) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={imageUrl}
+        alt={alt}
+        loading="lazy"
+        onError={() => setFailedUrl(imageUrl)}
+        className={`${className} object-cover rounded-2xl`}
+      />
+    );
+  }
+
   switch (artwork) {
     case "thali":
       return (

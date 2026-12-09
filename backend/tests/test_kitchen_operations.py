@@ -566,6 +566,36 @@ class KitchenOperationsTests(unittest.TestCase):
         self.assertEqual(read_res.status_code, 200)
         self.assertEqual(read_res.json()["marked_read"], 2)
 
+    @patch(
+        "api.routes.media.upload_image_to_cloudinary",
+        return_value={
+            "url": "https://res.cloudinary.com/demo/image/upload/v1/verdant-canteen/dishes/thali.jpg",
+            "public_id": "verdant-canteen/dishes/thali",
+            "width": 800,
+            "height": 600,
+        },
+    )
+    @patch(
+        "api.routes.media.get_cloudinary_status",
+        return_value={"configured": True, "cloud_name": "demo"},
+    )
+    def test_cloudinary_media_upload_and_status(self, _status, _upload, *_):
+        self._login("CNT-POS-01", "counter")
+        self.assertEqual(self.client.get("/api/v1/media/status").status_code, 403)
+
+        self._login("KTN-CHEF-04", "kitchen")
+        status_res = self.client.get("/api/v1/media/status")
+        self.assertEqual(status_res.status_code, 200)
+        self.assertTrue(status_res.json()["configured"])
+
+        upload_res = self.client.post(
+            "/api/v1/media/upload",
+            data={"category": "dishes"},
+            files={"file": ("thali.jpg", b"fake-jpeg-bytes", "image/jpeg")},
+        )
+        self.assertEqual(upload_res.status_code, 200)
+        self.assertIn("res.cloudinary.com", upload_res.json()["url"])
+
 
 if __name__ == "__main__":
     unittest.main()

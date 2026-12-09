@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
+import { ImageUploadField } from "@/components/image-upload-field";
 import {
   type ManagedMenu,
   type ManagedMenuItem,
@@ -67,6 +68,7 @@ interface DishFormState {
   description: string;
   category: string;
   artwork: string;
+  imageUrl: string;
   cardBg: string;
   portions: PortionSize[];
   unit: string;
@@ -86,6 +88,7 @@ const EMPTY_DISH_FORM: DishFormState = {
   description: "",
   category: "Bowls & Thali",
   artwork: "thali",
+  imageUrl: "",
   cardBg: "#C9D89D",
   portions: ["Half", "Regular", "Large"],
   unit: "plate",
@@ -126,6 +129,7 @@ export default function MenusManagementPage() {
   const [menuDate, setMenuDate] = useState("");
   const [openTime, setOpenTime] = useState("08:00 AM");
   const [closeTime, setCloseTime] = useState("11:15 AM");
+  const [menuImageUrl, setMenuImageUrl] = useState("");
   const [copyFromLatest, setCopyFromLatest] = useState(true);
   const [savingMenu, setSavingMenu] = useState(false);
 
@@ -136,6 +140,7 @@ export default function MenusManagementPage() {
   const [editDate, setEditDate] = useState("");
   const [editOpenTime, setEditOpenTime] = useState("");
   const [editCloseTime, setEditCloseTime] = useState("");
+  const [editImageUrl, setEditImageUrl] = useState("");
 
   // Add / Edit food item modal
   const [dishModalTarget, setDishModalTarget] = useState<{
@@ -172,6 +177,7 @@ export default function MenusManagementPage() {
   const openCreateModal = () => {
     setMenuDate(todayIso || tomorrowIso);
     setTitle("");
+    setMenuImageUrl("");
     setCopyFromLatest(true);
     setShowCreate(true);
   };
@@ -186,6 +192,7 @@ export default function MenusManagementPage() {
       menuDate: menuDate || undefined,
       openTime,
       closeTime,
+      imageUrl: menuImageUrl.trim(),
       copyFromLatest,
     });
     setSavingMenu(false);
@@ -211,6 +218,7 @@ export default function MenusManagementPage() {
     setEditDate(m.date);
     setEditOpenTime(m.openClock);
     setEditCloseTime(m.closeClock);
+    setEditImageUrl(m.imageUrl);
   };
 
   const handleEditMenu = async (e: React.FormEvent) => {
@@ -223,6 +231,7 @@ export default function MenusManagementPage() {
       menuDate: editDate || undefined,
       openTime: editOpenTime,
       closeTime: editCloseTime,
+      imageUrl: editImageUrl.trim(),
     });
     setSavingMenu(false);
     if (!res.ok) {
@@ -254,6 +263,7 @@ export default function MenusManagementPage() {
       description: item.description,
       category: item.category,
       artwork: item.artwork,
+      imageUrl: item.imageUrl,
       cardBg: item.cardBg,
       portions: item.portions.length ? item.portions : ["Half", "Regular", "Large"],
       unit: item.unit,
@@ -298,6 +308,7 @@ export default function MenusManagementPage() {
       description: dishForm.description.trim(),
       category: dishForm.category.trim(),
       artwork: dishForm.artwork,
+      imageUrl: dishForm.imageUrl.trim(),
       cardBg: dishForm.cardBg,
       portions: dishForm.portions,
       unit: dishForm.unit.trim() || "plate",
@@ -452,6 +463,17 @@ export default function MenusManagementPage() {
                   className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/20 p-5 space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-4">
+                    {m.imageUrl && (
+                      <div className="relative h-32 w-full rounded-2xl overflow-hidden border border-[#90A955]/20 bg-[#0D1B0E]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={m.imageUrl}
+                          alt={m.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+
                     {/* Header */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -528,10 +550,19 @@ export default function MenusManagementPage() {
                               className="rounded-2xl bg-[#0D1B0E] border border-[#90A955]/15 p-3 flex items-center justify-between gap-3"
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <span
-                                  style={{ backgroundColor: item.cardBg }}
-                                  className="w-8 h-8 rounded-xl shrink-0 border border-white/10"
-                                />
+                                {item.imageUrl ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={item.imageUrl}
+                                    alt={item.name}
+                                    className="w-10 h-10 rounded-xl shrink-0 object-cover border border-[#90A955]/30"
+                                  />
+                                ) : (
+                                  <span
+                                    style={{ backgroundColor: item.cardBg }}
+                                    className="w-10 h-10 rounded-xl shrink-0 border border-white/10"
+                                  />
+                                )}
                                 <div className="min-w-0">
                                   <p className="text-sm font-bold text-white truncate">
                                     {item.name}
@@ -758,6 +789,13 @@ export default function MenusManagementPage() {
                 </div>
               </div>
 
+              <ImageUploadField
+                label="Menu Banner Image (Optional)"
+                value={menuImageUrl}
+                onChange={setMenuImageUrl}
+                category="menus"
+              />
+
               <label className="flex items-center gap-2.5 text-xs text-[#C9D89D] cursor-pointer">
                 <input
                   type="checkbox"
@@ -870,6 +908,13 @@ export default function MenusManagementPage() {
                 </div>
               </div>
 
+              <ImageUploadField
+                label="Menu Banner Image (Optional)"
+                value={editImageUrl}
+                onChange={setEditImageUrl}
+                category="menus"
+              />
+
               <button
                 type="submit"
                 disabled={savingMenu}
@@ -905,6 +950,15 @@ export default function MenusManagementPage() {
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              <ImageUploadField
+                label="Dish Photo (Optional — falls back to illustrated artwork)"
+                value={dishForm.imageUrl}
+                onChange={(url) =>
+                  setDishForm((f) => ({ ...f, imageUrl: url }))
+                }
+                category="dishes"
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>

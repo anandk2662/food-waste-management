@@ -18,6 +18,7 @@ class MealItemOut(BaseModel):
     description: str
     category: str
     artwork: str
+    image_url: str = ""
     card_bg: str
     portions: list[str]
     unit: str
@@ -42,6 +43,7 @@ class MealItemCreateRequest(BaseModel):
     description: str = Field(default="", max_length=1000)
     category: str = Field(default="Mains", max_length=60)
     artwork: str = Field(default="thali", max_length=40)
+    image_url: str = Field(default="", max_length=1000)
     card_bg: str = Field(default="#C9D89D", max_length=20)
     portions: list[PortionOption] = Field(default_factory=lambda: ["Half", "Regular", "Large"], min_length=1)
     unit: str = Field(default="plate", min_length=1, max_length=30)
@@ -62,6 +64,7 @@ class MealItemUpdateRequest(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     category: str | None = Field(default=None, max_length=60)
     artwork: str | None = Field(default=None, max_length=40)
+    image_url: str | None = Field(default=None, max_length=1000)
     card_bg: str | None = Field(default=None, max_length=20)
     portions: list[PortionOption] | None = Field(default=None, min_length=1)
     unit: str | None = Field(default=None, min_length=1, max_length=30)
@@ -101,6 +104,7 @@ class MenuCreateRequest(BaseModel):
     menu_date: date | None = None
     open_time: str = Field(min_length=3, max_length=10)
     close_time: str = Field(min_length=3, max_length=10)
+    image_url: str = Field(default="", max_length=1000)
     copy_from_latest: bool = True
 
 
@@ -114,6 +118,7 @@ class MenuUpdateRequest(BaseModel):
     menu_date: date | None = None
     open_time: str | None = Field(default=None, min_length=3, max_length=10)
     close_time: str | None = Field(default=None, min_length=3, max_length=10)
+    image_url: str | None = Field(default=None, max_length=1000)
     status: Literal["open", "closed"] | None = None
 
 
@@ -122,6 +127,7 @@ class MenuSummaryOut(BaseModel):
     menu_date: date
     meal_type: MealPeriod
     title: str
+    image_url: str = ""
     pre_order_open_at: datetime
     pre_order_close_at: datetime
     window_status: WindowStatus

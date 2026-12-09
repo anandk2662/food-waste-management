@@ -31,6 +31,7 @@ def update_menu_fields(
     menu_date: date | None = None,
     open_at: datetime | None = None,
     close_at: datetime | None = None,
+    image_url: str | None = None,
     status_val: str | None = None,
 ) -> bool:
     sets: list[str] = ["updated_at = NOW()"]
@@ -50,6 +51,9 @@ def update_menu_fields(
     if close_at is not None:
         sets.append("pre_order_close_at = %s")
         params.append(close_at)
+    if image_url is not None:
+        sets.append("image_url = %s")
+        params.append(image_url.strip())
     if status_val is not None:
         sets.append("status = %s")
         params.append(status_val)
@@ -130,6 +134,7 @@ def create_menu_from_template(
     title: str,
     open_at: datetime,
     close_at: datetime,
+    image_url: str = "",
     copy_from_latest: bool = True,
 ) -> str:
     """Create a menu, optionally copying dishes & pickup slots from the latest earlier
@@ -139,11 +144,11 @@ def create_menu_from_template(
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO menus (menu_date, meal_type, title, pre_order_open_at, pre_order_close_at, status)
-                    VALUES (%s, %s, %s, %s, %s, 'open')
+                    INSERT INTO menus (menu_date, meal_type, title, image_url, pre_order_open_at, pre_order_close_at, status)
+                    VALUES (%s, %s, %s, %s, %s, %s, 'open')
                     RETURNING id;
                     """,
-                    (menu_date, meal_type, title.strip(), open_at, close_at),
+                    (menu_date, meal_type, title.strip(), image_url.strip(), open_at, close_at),
                 )
                 row = cur.fetchone()
                 assert row is not None
@@ -168,13 +173,13 @@ def create_menu_from_template(
                             """
                             INSERT INTO meal_items (
                                 menu_id, name, watermark, subtitle, description, category, artwork,
-                                card_bg, portion_options, unit, base_price, counter_price, calories,
+                                image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
                                 dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
                                 review_count, waste_saved_pct
                             )
                             SELECT
                                 %s, name, watermark, subtitle, description, category, artwork,
-                                card_bg, portion_options, unit, base_price, counter_price, calories,
+                                image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
                                 dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
                                 review_count, waste_saved_pct
                             FROM meal_items
@@ -250,6 +255,7 @@ def list_menus_raw(
             m.menu_date,
             m.meal_type,
             m.title,
+            m.image_url,
             m.pre_order_open_at,
             m.pre_order_close_at,
             m.status
@@ -289,6 +295,7 @@ def get_menu_by_id_raw(menu_id: str) -> dict | None:
             menu_date,
             meal_type,
             title,
+            image_url,
             pre_order_open_at,
             pre_order_close_at,
             status
@@ -321,6 +328,7 @@ def _fetch_items_for_menus(cur, menu_ids: list) -> dict:
             mi.description,
             mi.category,
             mi.artwork,
+            mi.image_url,
             mi.card_bg,
             mi.portion_options AS portions,
             mi.unit,
@@ -417,13 +425,13 @@ def create_meal_item(menu_id: str, data: dict) -> dict:
                 """
                 INSERT INTO meal_items (
                     menu_id, name, watermark, subtitle, description, category,
-                    artwork, card_bg, portion_options, unit, base_price,
+                    artwork, image_url, card_bg, portion_options, unit, base_price,
                     counter_price, calories, dietary_tag, prep_tag,
                     preorder_quota, orderable_in_advance, waste_saved_pct
                 )
                 VALUES (
                     %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s,
                     %s, %s, %s
                 )
@@ -437,6 +445,7 @@ def create_meal_item(menu_id: str, data: dict) -> dict:
                     data.get("description", "").strip(),
                     data.get("category", "Mains").strip(),
                     data.get("artwork", "thali"),
+                    data.get("image_url", "").strip(),
                     data.get("card_bg", "#C9D89D"),
                     list(data.get("portions") or ["Half", "Regular", "Large"]),
                     data.get("unit", "plate").strip(),
@@ -473,6 +482,7 @@ def update_meal_item(menu_id: str, item_id: str, updates: dict) -> dict | None:
         "description": "description",
         "category": "category",
         "artwork": "artwork",
+        "image_url": "image_url",
         "card_bg": "card_bg",
         "portions": "portion_options",
         "unit": "unit",

@@ -53,6 +53,7 @@ export interface MenuItem {
   portions: PortionSize[];
   cardBg: string;
   artwork: DishArtworkId;
+  imageUrl: string;
 }
 
 export interface PickupSlot {
@@ -76,6 +77,7 @@ export interface MealMenu {
   closeTime: string;
   cutoffRemaining: string;
   status: "open" | "closing_soon" | "closed";
+  imageUrl: string;
 }
 
 export interface Booking {
@@ -160,6 +162,7 @@ interface ApiMealItem {
   description: string;
   category: string;
   artwork: string;
+  image_url?: string;
   card_bg: string;
   portions: PortionSize[];
   unit: string;
@@ -192,6 +195,7 @@ interface ApiMenuSummary {
   menu_date: string;
   meal_type: MealPeriod;
   title: string;
+  image_url?: string;
   pre_order_open_at: string;
   pre_order_close_at: string;
   window_status: "open" | "closing_soon" | "closed";
@@ -416,6 +420,7 @@ async function fetchStudentData(): Promise<StudentData> {
       closeTime: formatTimeShort(m.pre_order_close_at),
       cutoffRemaining: m.cutoff_remaining,
       status: m.window_status,
+      imageUrl: m.image_url ?? "",
     })),
     menuItems: apiMenus.flatMap((m) =>
       m.items.map((it) => ({
@@ -441,6 +446,7 @@ async function fetchStudentData(): Promise<StudentData> {
         portions: it.portions,
         cardBg: it.card_bg || "#C9D89D",
         artwork: safeArtwork(it.artwork),
+        imageUrl: it.image_url ?? "",
       }))
     ),
     pickupSlots: apiMenus.flatMap((m) =>

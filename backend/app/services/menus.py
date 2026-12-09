@@ -113,6 +113,7 @@ def create_menu(data: MenuCreateRequest) -> dict:
         title=data.title,
         open_at=open_at,
         close_at=close_at,
+        image_url=data.image_url,
         copy_from_latest=data.copy_from_latest,
     )
     return get_menu_detail(menu_id)
@@ -160,6 +161,7 @@ def update_menu(menu_id: str, data: MenuUpdateRequest) -> dict:
         menu_date=data.menu_date,
         open_at=open_at if data.open_time is not None else None,
         close_at=close_at if (data.close_time is not None or data.menu_date is not None) else None,
+        image_url=data.image_url,
         status_val=data.status,
     )
     return get_menu_detail(menu_id)

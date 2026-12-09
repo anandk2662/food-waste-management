@@ -11,6 +11,7 @@ from api.routes import (
     bookings,
     feedback,
     kitchen,
+    media,
     menu,
     notifications,
     operations,
@@ -66,6 +67,7 @@ app.include_router(operations.router)
 app.include_router(feedback.router)
 app.include_router(notifications.router)
 app.include_router(analytics.router)
+app.include_router(media.router)
 
 
 @app.get("/health")

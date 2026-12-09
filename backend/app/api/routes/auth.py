@@ -40,7 +40,7 @@ def _set_auth_cookie(response: Response, user: dict) -> None:
         value=token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=settings.resolved_cookie_samesite,
         max_age=settings.access_token_expiry_minutes * 60,
         path="/",
     )
@@ -78,7 +78,8 @@ def logout(
     response.delete_cookie(
         key=cookie_name_for(current_user["portal_state"]),
         path="/",
-        samesite="lax",
+        secure=settings.cookie_secure,
+        samesite=settings.resolved_cookie_samesite,
     )
     return {"message": "Logged out successfully"}
 

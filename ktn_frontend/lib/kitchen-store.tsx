@@ -7,7 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { apiFetch, ApiError } from "@/lib/api/client";
+import { API_BASE_URL, apiFetch, ApiError } from "@/lib/api/client";
 import { useKitchenAuth } from "@/lib/auth/auth-context";
 import { useToast } from "@/components/toast-provider";
 
@@ -159,6 +159,7 @@ export interface ManagedMenuItem {
   description: string;
   category: string;
   artwork: string;
+  imageUrl: string;
   cardBg: string;
   portions: PortionSize[];
   unit: string;
@@ -178,6 +179,7 @@ export interface ManagedMenu {
   date: string;
   mealType: MealPeriod;
   title: string;
+  imageUrl: string;
   openTime: string;
   closeTime: string;
   openClock: string;
@@ -283,6 +285,7 @@ interface ApiMenuItem {
   description: string;
   category: string;
   artwork: string;
+  image_url?: string;
   card_bg: string;
   portions: PortionSize[];
   unit: string;
@@ -302,6 +305,7 @@ interface ApiMenu {
   menu_date: string;
   meal_type: MealPeriod;
   title: string;
+  image_url?: string;
   pre_order_open_at: string;
   pre_order_close_at: string;
   window_status: "open" | "closing_soon" | "closed";
@@ -497,6 +501,7 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
       date: m.menu_date,
       mealType: m.meal_type,
       title: m.title,
+      imageUrl: m.image_url ?? "",
       openTime: formatTime(m.pre_order_open_at),
       closeTime: formatTime(m.pre_order_close_at),
       openClock: formatClock24(m.pre_order_open_at),
@@ -512,6 +517,7 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
         description: it.description,
         category: it.category,
         artwork: it.artwork,
+        imageUrl: it.image_url ?? "",
         cardBg: it.card_bg || "#C9D89D",
         portions: it.portions?.length ? it.portions : ["Half", "Regular", "Large"],
         unit: it.unit,
@@ -605,6 +611,7 @@ interface KitchenStoreContextValue {
     menuDate?: string;
     openTime: string;
     closeTime: string;
+    imageUrl?: string;
     copyFromLatest?: boolean;
   }) => Promise<{ ok: boolean; error?: string }>;
   updateMenu: (
@@ -615,6 +622,7 @@ interface KitchenStoreContextValue {
       menuDate?: string;
       openTime?: string;
       closeTime?: string;
+      imageUrl?: string;
       status?: "open" | "closed";
     }
   ) => Promise<{ ok: boolean; error?: string }>;
@@ -627,6 +635,7 @@ interface KitchenStoreContextValue {
       description: string;
       category: string;
       artwork: string;
+      imageUrl?: string;
       cardBg: string;
       portions: PortionSize[];
       unit: string;
@@ -649,6 +658,7 @@ interface KitchenStoreContextValue {
       description: string;
       category: string;
       artwork: string;
+      imageUrl: string;
       cardBg: string;
       portions: PortionSize[];
       unit: string;
@@ -662,6 +672,10 @@ interface KitchenStoreContextValue {
       wasteSavedPct: number;
     }>
   ) => Promise<{ ok: boolean; error?: string }>;
+  uploadImage: (
+    file: File,
+    category: "dishes" | "menus"
+  ) => Promise<{ ok: boolean; url?: string; error?: string }>;
   deleteMenuItem: (
     menuId: string,
     itemId: string
@@ -913,6 +927,7 @@ export function KitchenStoreProvider({
     menuDate,
     openTime,
     closeTime,
+    imageUrl = "",
     copyFromLatest = true,
   }) => {
     try {
@@ -924,6 +939,7 @@ export function KitchenStoreProvider({
           ...(menuDate ? { menu_date: menuDate } : {}),
           open_time: openTime,
           close_time: closeTime,
+          image_url: imageUrl,
           copy_from_latest: copyFromLatest,
         }),
       });
@@ -936,7 +952,7 @@ export function KitchenStoreProvider({
 
   const updateMenu: KitchenStoreContextValue["updateMenu"] = async (
     menuId,
-    { title, mealType, menuDate, openTime, closeTime, status }
+    { title, mealType, menuDate, openTime, closeTime, imageUrl, status }
   ) => {
     try {
       await apiFetch(`/api/v1/menus/${menuId}`, {
@@ -947,6 +963,7 @@ export function KitchenStoreProvider({
           ...(menuDate ? { menu_date: menuDate } : {}),
           ...(openTime !== undefined ? { open_time: openTime } : {}),
           ...(closeTime !== undefined ? { close_time: closeTime } : {}),
+          ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
           ...(status !== undefined ? { status } : {}),
         }),
       });
@@ -980,6 +997,7 @@ export function KitchenStoreProvider({
           description: p.description,
           category: p.category,
           artwork: p.artwork,
+          image_url: p.imageUrl ?? "",
           card_bg: p.cardBg,
           portions: p.portions,
           unit: p.unit,
@@ -1014,6 +1032,7 @@ export function KitchenStoreProvider({
           ...(p.description !== undefined ? { description: p.description } : {}),
           ...(p.category !== undefined ? { category: p.category } : {}),
           ...(p.artwork !== undefined ? { artwork: p.artwork } : {}),
+          ...(p.imageUrl !== undefined ? { image_url: p.imageUrl } : {}),
           ...(p.cardBg !== undefined ? { card_bg: p.cardBg } : {}),
           ...(p.portions !== undefined ? { portions: p.portions } : {}),
           ...(p.unit !== undefined ? { unit: p.unit } : {}),
@@ -1088,6 +1107,37 @@ export function KitchenStoreProvider({
     }
   };
 
+  const uploadImage: KitchenStoreContextValue["uploadImage"] = async (
+    file,
+    category
+  ) => {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("category", category);
+
+      const response = await fetch(`${API_BASE_URL}/api/v1/media/upload`, {
+        method: "POST",
+        headers: { "X-Portal": "staff" },
+        body: formData,
+        credentials: "include",
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        return {
+          ok: false,
+          error:
+            payload && typeof payload.detail === "string"
+              ? payload.detail
+              : `Upload failed (${response.status})`,
+        };
+      }
+      return { ok: true, url: payload.url };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Image upload failed.") };
+    }
+  };
+
   return (
     <KitchenStoreContext.Provider
       value={{
@@ -1116,6 +1166,7 @@ export function KitchenStoreProvider({
         deleteMenuItem,
         addPickupSlot,
         deletePickupSlot,
+        uploadImage,
       }}
     >
       {children}

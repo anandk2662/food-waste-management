@@ -166,6 +166,15 @@ export default function StudentMenuPage() {
                   <Clock className="w-3 h-3 text-[#90A955]" />
                   Cutoff {m.closeTime}
                 </p>
+                {m.imageUrl && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={m.imageUrl}
+                    alt={m.title}
+                    loading="lazy"
+                    className="mt-2.5 h-16 w-full rounded-xl object-cover border border-[#90A955]/20"
+                  />
+                )}
               </button>
             );
           })}
@@ -246,10 +255,12 @@ export default function StudentMenuPage() {
                   <div className="flex gap-4 items-center">
                     <div
                       style={{ backgroundColor: item.cardBg }}
-                      className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0"
+                      className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
                     >
                       <DishArtwork
                         artwork={item.artwork}
+                        imageUrl={item.imageUrl}
+                        alt={item.name}
                         className="w-20 h-20 group-hover:scale-105 transition-transform"
                       />
                     </div>

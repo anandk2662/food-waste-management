@@ -1,6 +1,8 @@
 fastapi[standard]
+httpx>=0.28.0
 psycopg[binary,pool]>=3.3.6
 pwdlib[argon2]>=0.3.1
 pydantic-settings>=2.16.0
 pyjwt>=2.15.1
 pytest
+python-multipart>=0.0.12

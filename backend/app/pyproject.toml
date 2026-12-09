@@ -9,9 +9,11 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]",
+    "httpx>=0.28.0",
     "psycopg2-binary>=2.9.13",
     "psycopg[binary,pool]>=3.3.6",
     "pwdlib[argon2]>=0.3.1",
     "pydantic-settings>=2.16.0",
     "pyjwt>=2.15.1",
+    "python-multipart>=0.0.12",
 ]

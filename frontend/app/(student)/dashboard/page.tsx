@@ -177,10 +177,10 @@ export default function StudentDashboardPage() {
           <div className="relative rounded-[1.75rem] bg-gradient-to-br from-[#E9F4A3] via-[#D9EA84] to-[#B7CE63] text-[#132613] p-5 sm:p-7 overflow-hidden shadow-xl">
             <div className="relative z-10 max-w-[65%] sm:max-w-md space-y-3">
               <span className="inline-block rounded-full bg-[#132613]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#132613]">
-                Midday Harvest • Pre-Order Bonus
+                {lunchMenu?.title ?? "Midday Harvest"} • Pre-Order Bonus
               </span>
               <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#132613]">
-                Pre-order before cutoff & save 20% on campus bowls
+                Pre-order before cutoff &amp; save 20% on campus bowls
               </h3>
               <div className="pt-1 flex flex-wrap items-center gap-2.5">
                 {menuItems[0] && (
@@ -203,7 +203,9 @@ export default function StudentDashboardPage() {
 
             <div className="absolute -right-4 sm:right-6 bottom-0 sm:top-1/2 sm:-translate-y-1/2 pointer-events-none">
               <DishArtwork
-                artwork="thali"
+                artwork={menuItems[0]?.artwork ?? "thali"}
+                imageUrl={lunchMenu?.imageUrl || menuItems[0]?.imageUrl}
+                alt={lunchMenu?.title ?? "Featured campus meal"}
                 className="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-xl"
               />
             </div>
@@ -297,6 +299,8 @@ export default function StudentDashboardPage() {
                   <div className="my-2 flex items-center justify-center">
                     <DishArtwork
                       artwork={item.artwork}
+                      imageUrl={item.imageUrl}
+                      alt={item.name}
                       className="w-24 h-24 sm:w-28 sm:h-28 group-hover:scale-105 transition-transform drop-shadow-md"
                     />
                   </div>
