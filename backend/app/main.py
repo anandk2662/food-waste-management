@@ -78,5 +78,9 @@ def status():
 @app.get("/health/db")
 def database_health():
     with pool.connection() as conn:
-        result = conn.execute("SELECT 1").fetchone()
-    return {"database": result}
+        result = conn.execute("SELECT 1 AS ok, current_database() AS name").fetchone()
+    return {
+        "database": result,
+        "pooled": "-pooler" in settings.database_url,
+        "branch": settings.neon_branch or None,
+    }

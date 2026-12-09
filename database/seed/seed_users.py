@@ -56,7 +56,7 @@ def seed_users(cur: psycopg.Cursor, password: str = DEFAULT_SEED_PASSWORD) -> li
 
 
 def main() -> None:
-    with psycopg.connect(settings.database_url) as conn:
+    with psycopg.connect(settings.migration_database_url) as conn:
         with conn.cursor() as cur:
             seeded = seed_users(cur)
         conn.commit()

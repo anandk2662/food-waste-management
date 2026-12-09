@@ -6,10 +6,19 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+ROOT_DIR = Path(__file__).resolve().parents[3]
+_ENV_FILES = tuple(
+    str(path)
+    for path in (ENV_PATH, ROOT_DIR / ".env", ROOT_DIR / ".env.local")
+    if path.exists()
+)
 
 
 class Settings(BaseSettings):
     database_url: str
+    database_url_unpooled: str = ""
+    neon_branch: str = ""
+    neon_branch_id: str = ""
     jwt_secret: str
     jwt_algorithm: str = "HS256"
     access_token_expiry_minutes: int = Field(default=60)
@@ -28,10 +37,15 @@ class Settings(BaseSettings):
     cloudinary_folder: str = "verdant-canteen"
 
     model_config = SettingsConfigDict(
-        env_file=str(ENV_PATH) if ENV_PATH.exists() else ".env",
+        env_file=_ENV_FILES if _ENV_FILES else ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def migration_database_url(self) -> str:
+        """Prefer unpooled direct Neon connection for DDL migrations and seeding."""
+        return self.database_url_unpooled.strip() or self.database_url
 
     @property
     def cors_origin_list(self) -> list[str]:

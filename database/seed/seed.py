@@ -18,7 +18,7 @@ def seed() -> None:
     today = date.today()
     tomorrow = today + timedelta(days=1)
 
-    with psycopg.connect(settings.database_url) as conn:
+    with psycopg.connect(settings.migration_database_url) as conn:
         with conn.cursor() as cur:
             seed_users(cur)
 
