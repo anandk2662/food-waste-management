@@ -96,6 +96,7 @@ export interface Booking {
   redeemedAt?: string;
   pickupSlotLabel: string;
   counter: string;
+  rackSlot: string;
   queuePosition?: number;
   estWaitMins?: number;
   cutoffAt: string;
@@ -112,6 +113,7 @@ export interface BookingTokenDetail {
   redeemed_at: string | null;
   pickup_slot_label: string;
   counter: string;
+  rack_slot: string;
   item_name: string;
   portion: PortionSize;
   quantity: number;
@@ -219,6 +221,7 @@ interface ApiBookingOut {
   pickup_slot_id: string;
   pickup_slot_label: string;
   counter: string;
+  rack_slot?: string;
   queue_position: number | null;
   est_wait_mins: number | null;
   cutoff_at: string;
@@ -334,6 +337,7 @@ function mapApiBooking(b: ApiBookingOut): Booking {
     redeemedAt: b.redeemed_at ? formatTimeShort(b.redeemed_at) : undefined,
     pickupSlotLabel: b.pickup_slot_label,
     counter: b.counter,
+    rackSlot: b.rack_slot ?? "Unassigned",
     queuePosition: b.queue_position ?? undefined,
     estWaitMins: b.est_wait_mins ?? undefined,
     cutoffAt: formatTimeShort(b.cutoff_at),
@@ -580,7 +584,6 @@ export function StudentStoreProvider({
     }
   };
 
-  // Local-only preview helper; the pickup page shows it only when offline.
   const advanceBookingStatus = (bookingId: string) => {
     const order: BookingStatus[] = [
       "ordered",

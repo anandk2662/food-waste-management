@@ -8,13 +8,18 @@ from schemas.booking import (
     BookingOut,
     BookingStatus,
     BookingTokenOut,
+    QrVerifyOut,
+    QrVerifyRequest,
+    RackSlotUpdateRequest,
 )
 from services.booking import (
+    assign_rack,
     cancel_booking,
     get_booking,
     get_booking_token,
     list_bookings,
     place_booking,
+    verify_qr,
 )
 
 router = APIRouter(
@@ -29,6 +34,14 @@ def create_booking(
     current_user: dict = Depends(require_roles("student", "faculty")),
 ):
     return place_booking(data, current_user)
+
+
+@router.post("/verify-qr", response_model=QrVerifyOut)
+def verify_booking_qr(
+    data: QrVerifyRequest,
+    current_user: dict = Depends(require_roles("kitchen", "counter", "admin")),
+):
+    return verify_qr(data.qr_payload)
 
 
 @router.get("", response_model=list[BookingOut])
@@ -53,6 +66,15 @@ def cancel_user_booking(
     current_user: dict = Depends(require_roles("student", "faculty")),
 ):
     return cancel_booking(str(booking_id), current_user)
+
+
+@router.patch("/{booking_id}/rack", response_model=BookingOut)
+def assign_booking_rack(
+    booking_id: UUID,
+    data: RackSlotUpdateRequest,
+    current_user: dict = Depends(require_roles("kitchen", "counter", "admin")),
+):
+    return assign_rack(str(booking_id), data.rack_slot)
 
 
 @router.get("/{booking_id}/token", response_model=BookingTokenOut)

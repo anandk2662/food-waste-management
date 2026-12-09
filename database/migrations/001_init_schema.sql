@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_bookings_user_menu_active
     ON bookings (user_id, menu_id)
-    WHERE status <> 'cancelled';
+    WHERE status IN ('ordered', 'preparing', 'ready');
 
 CREATE INDEX IF NOT EXISTS idx_bookings_menu_status ON bookings (menu_id, status);
 CREATE INDEX IF NOT EXISTS idx_bookings_user_created ON bookings (user_id, created_at DESC);

@@ -72,7 +72,8 @@ def create_booking_with_token(
                 cur.execute(
                     """
                     SELECT id FROM bookings
-                    WHERE user_id = %s AND menu_id = %s AND status <> 'cancelled'
+                    WHERE user_id = %s AND menu_id = %s
+                      AND status IN ('ordered', 'preparing', 'ready')
                     LIMIT 1;
                     """,
                     (user_id, menu_id),
@@ -234,6 +235,7 @@ def _booking_base_select() -> str:
             b.pickup_slot_id,
             ps.label AS pickup_slot_label,
             ps.counter,
+            b.rack_slot,
             m.pre_order_close_at AS cutoff_at,
             b.created_at,
             EXISTS (
@@ -357,3 +359,177 @@ def cancel_booking_with_token(booking_id: str, user_id: str) -> dict:
             )
 
     return get_booking_detail_raw(booking_id)
+
+
+def assign_booking_rack(booking_id: str, rack_slot: str) -> dict:
+    """Atomically reserve or update a packed order's physical storage location."""
+    rack_slot = rack_slot.strip()
+    if not rack_slot:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Rack/shelf slot cannot be blank",
+        )
+
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, status
+                FROM bookings
+                WHERE id = %s
+                FOR UPDATE;
+                """,
+                (booking_id,),
+            )
+            booking = cur.fetchone()
+            if not booking:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Booking not found",
+                )
+            if booking["status"] in ("cancelled", "collected"):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Cannot assign rack for a {booking['status']} booking",
+                )
+
+            cur.execute(
+                """
+                UPDATE bookings
+                SET rack_slot = %s,
+                    status = CASE
+                        WHEN status IN ('ordered', 'preparing') THEN 'ready'
+                        ELSE status
+                    END,
+                    updated_at = NOW()
+                WHERE id = %s;
+                """,
+                (rack_slot, booking_id),
+            )
+
+    return get_booking_detail_raw(booking_id)
+
+
+def verify_booking_qr(qr_payload: str) -> dict:
+    """
+    Redeem a pickup token inside one transaction.
+
+    Locking the token and booking together prevents two simultaneous scanners
+    from redeeming the same order. All state changes commit together.
+    """
+    value = qr_payload.strip()
+    if value.startswith("VERDANT:"):
+        parts = value.split(":")
+        if len(parts) != 3:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="QR payload is invalid",
+            )
+        token_code = parts[1].strip()
+    else:
+        token_code = value
+
+    if not token_code:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="QR payload is invalid",
+        )
+
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    mt.id AS token_id,
+                    mt.code AS token_code,
+                    mt.status AS token_status,
+                    b.id AS booking_id,
+                    b.status AS booking_status,
+                    b.portion,
+                    b.quantity,
+                    b.choice_notes,
+                    b.rack_slot,
+                    u.name AS student_name,
+                    u.institutional_id,
+                    u.role,
+                    mi.name AS item_name,
+                    ps.counter
+                FROM meal_tokens mt
+                JOIN bookings b ON b.id = mt.booking_id
+                JOIN users u ON u.id = b.user_id
+                JOIN meal_items mi ON mi.id = b.meal_item_id
+                JOIN pickup_slots ps ON ps.id = b.pickup_slot_id
+                WHERE mt.code = %s
+                FOR UPDATE OF mt, b;
+                """,
+                (token_code,),
+            )
+            record = cur.fetchone()
+            if not record:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="QR token not found",
+                )
+
+            if (
+                record["token_status"] == "invalidated"
+                or record["booking_status"] == "cancelled"
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="This token is cancelled or invalidated",
+                )
+
+            if (
+                record["token_status"] == "redeemed"
+                or record["booking_status"] == "collected"
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This QR token has already been redeemed",
+                )
+
+            cur.execute(
+                """
+                UPDATE meal_tokens
+                SET status = 'redeemed', redeemed_at = NOW()
+                WHERE id = %s
+                RETURNING redeemed_at;
+                """,
+                (record["token_id"],),
+            )
+            redeemed_at = cur.fetchone()["redeemed_at"]
+
+            cur.execute(
+                """
+                UPDATE bookings
+                SET status = 'collected', updated_at = NOW()
+                WHERE id = %s;
+                """,
+                (record["booking_id"],),
+            )
+
+            cur.execute(
+                """
+                INSERT INTO attendance (booking_id, outcome, recorded_at)
+                VALUES (%s, 'collected', NOW())
+                ON CONFLICT (booking_id) DO UPDATE
+                    SET outcome = 'collected', recorded_at = NOW();
+                """,
+                (record["booking_id"],),
+            )
+
+    return {
+        "booking_id": record["booking_id"],
+        "token_code": record["token_code"],
+        "student_name": record["student_name"],
+        "institutional_id": record["institutional_id"],
+        "role": record["role"],
+        "item_name": record["item_name"],
+        "portion": record["portion"],
+        "quantity": record["quantity"],
+        "choice_notes": record["choice_notes"],
+        "counter": record["counter"],
+        "rack_slot": record["rack_slot"],
+        "redeemed_at": redeemed_at,
+    }
