@@ -26,6 +26,171 @@ def _generate_token_code(meal_type: str) -> str:
     return f"FWR-{prefix}-{num}"
 
 
+def _insert_single_booking_in_tx(
+    cur,
+    *,
+    now: datetime,
+    user_id: str,
+    menu_id: str,
+    meal_item_id: str,
+    pickup_slot_id: str,
+    portion: str,
+    quantity: int,
+    choice_notes: str,
+    payment_mode: str,
+) -> str:
+    # 1. Lock menu and verify pre-order window
+    cur.execute(
+        """
+        SELECT id, meal_type, title, pre_order_open_at, pre_order_close_at, status
+        FROM menus
+        WHERE id = %s
+        FOR UPDATE;
+        """,
+        (menu_id,),
+    )
+    menu = cur.fetchone()
+    if not menu:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Menu not found",
+        )
+
+    if (
+        menu["status"] != "open"
+        or now < menu["pre_order_open_at"]
+        or now >= menu["pre_order_close_at"]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Pre-order window is closed for this meal",
+        )
+
+    # 2. Lock meal item and check quota & portion
+    cur.execute(
+        """
+        SELECT id, menu_id, name, portion_options, base_price::float8 AS base_price,
+               preorder_quota, orderable_in_advance
+        FROM meal_items
+        WHERE id = %s AND menu_id = %s
+        FOR UPDATE;
+        """,
+        (meal_item_id, menu_id),
+    )
+    item = cur.fetchone()
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Meal item not found on this menu",
+        )
+    if not item["orderable_in_advance"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This item is only available at the counter",
+        )
+    if portion not in item["portion_options"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Portion '{portion}' is not available for {item['name']}",
+        )
+
+    cur.execute(
+        """
+        SELECT COALESCE(SUM(quantity), 0)::int AS booked_qty
+        FROM bookings
+        WHERE meal_item_id = %s AND status <> 'cancelled';
+        """,
+        (meal_item_id,),
+    )
+    item_booked = cur.fetchone()["booked_qty"]
+    if item_booked + quantity > item["preorder_quota"]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Not enough pre-order quota remaining for {item['name']}",
+        )
+
+    # 3. Lock pickup slot and check capacity
+    cur.execute(
+        """
+        SELECT id, menu_id, capacity
+        FROM pickup_slots
+        WHERE id = %s AND menu_id = %s
+        FOR UPDATE;
+        """,
+        (pickup_slot_id, menu_id),
+    )
+    slot = cur.fetchone()
+    if not slot:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pickup slot not found for this menu",
+        )
+
+    cur.execute(
+        """
+        SELECT COALESCE(SUM(quantity), 0)::int AS slot_booked
+        FROM bookings
+        WHERE pickup_slot_id = %s AND status <> 'cancelled';
+        """,
+        (pickup_slot_id,),
+    )
+    slot_booked = cur.fetchone()["slot_booked"]
+    if slot_booked + quantity > slot["capacity"]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Selected pickup slot is full",
+        )
+
+    # 4. Insert booking + meal_token atomically
+    unit_price = round(item["base_price"] * PORTION_MULTIPLIER[portion])
+    total_price = float(unit_price * quantity)
+    payment_status = "paid" if payment_mode == "online" else "pending"
+
+    cur.execute(
+        """
+        INSERT INTO bookings (
+            user_id, menu_id, meal_item_id, pickup_slot_id,
+            portion, quantity, total_price, payment_mode, payment_status,
+            choice_notes, status
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'ordered')
+        RETURNING id;
+        """,
+        (
+            user_id,
+            menu_id,
+            meal_item_id,
+            pickup_slot_id,
+            portion,
+            quantity,
+            total_price,
+            payment_mode,
+            payment_status,
+            choice_notes.strip(),
+        ),
+    )
+    booking_id = cur.fetchone()["id"]
+
+    token_code = _generate_token_code(menu["meal_type"])
+    for _ in range(5):
+        cur.execute(
+            "SELECT 1 FROM meal_tokens WHERE code = %s LIMIT 1;",
+            (token_code,),
+        )
+        if not cur.fetchone():
+            break
+        token_code = _generate_token_code(menu["meal_type"])
+
+    cur.execute(
+        """
+        INSERT INTO meal_tokens (booking_id, code, status)
+        VALUES (%s, %s, 'active');
+        """,
+        (booking_id, token_code),
+    )
+    return str(booking_id)
+
+
 def create_booking_with_token(
     *,
     user_id: str,
@@ -35,180 +200,52 @@ def create_booking_with_token(
     portion: str,
     quantity: int,
     choice_notes: str,
+    payment_mode: str = "pay_at_counter",
 ) -> dict:
     now = datetime.now(timezone.utc)
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            booking_id = _insert_single_booking_in_tx(
+                cur,
+                now=now,
+                user_id=user_id,
+                menu_id=menu_id,
+                meal_item_id=meal_item_id,
+                pickup_slot_id=pickup_slot_id,
+                portion=portion,
+                quantity=quantity,
+                choice_notes=choice_notes,
+                payment_mode=payment_mode,
+            )
+    return get_booking_detail_raw(booking_id) or {}
 
-    try:
-        with get_transaction() as conn:
-            with conn.cursor() as cur:
-                # 1. Lock menu and verify pre-order window
-                cur.execute(
-                    """
-                    SELECT id, meal_type, title, pre_order_open_at, pre_order_close_at, status
-                    FROM menus
-                    WHERE id = %s
-                    FOR UPDATE;
-                    """,
-                    (menu_id,),
+
+def create_cart_bookings_with_tokens(
+    *,
+    user_id: str,
+    items: list[dict],
+    payment_mode: str = "pay_at_counter",
+) -> list[dict]:
+    now = datetime.now(timezone.utc)
+    created_ids: list[str] = []
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            for line in items:
+                booking_id = _insert_single_booking_in_tx(
+                    cur,
+                    now=now,
+                    user_id=user_id,
+                    menu_id=str(line["menu_id"]),
+                    meal_item_id=str(line["meal_item_id"]),
+                    pickup_slot_id=str(line["pickup_slot_id"]),
+                    portion=line["portion"],
+                    quantity=line["quantity"],
+                    choice_notes=line.get("choice_notes", ""),
+                    payment_mode=payment_mode,
                 )
-                menu = cur.fetchone()
-                if not menu:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="Menu not found",
-                    )
-
-                if (
-                    menu["status"] != "open"
-                    or now < menu["pre_order_open_at"]
-                    or now >= menu["pre_order_close_at"]
-                ):
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="Pre-order window is closed for this meal",
-                    )
-
-                # 2. Check duplicate active booking for (user_id, menu_id)
-                cur.execute(
-                    """
-                    SELECT id FROM bookings
-                    WHERE user_id = %s AND menu_id = %s
-                      AND status IN ('ordered', 'preparing', 'ready')
-                    LIMIT 1;
-                    """,
-                    (user_id, menu_id),
-                )
-                if cur.fetchone():
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail="You already have an active pre-order for this meal period",
-                    )
-
-                # 3. Lock meal item and check quota & portion
-                cur.execute(
-                    """
-                    SELECT id, menu_id, name, portion_options, base_price::float8 AS base_price,
-                           preorder_quota, orderable_in_advance
-                    FROM meal_items
-                    WHERE id = %s AND menu_id = %s
-                    FOR UPDATE;
-                    """,
-                    (meal_item_id, menu_id),
-                )
-                item = cur.fetchone()
-                if not item:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="Meal item not found on this menu",
-                    )
-                if not item["orderable_in_advance"]:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="This item is only available at the counter",
-                    )
-                if portion not in item["portion_options"]:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=f"Portion '{portion}' is not available for {item['name']}",
-                    )
-
-                cur.execute(
-                    """
-                    SELECT COALESCE(SUM(quantity), 0)::int AS booked_qty
-                    FROM bookings
-                    WHERE meal_item_id = %s AND status <> 'cancelled';
-                    """,
-                    (meal_item_id,),
-                )
-                item_booked = cur.fetchone()["booked_qty"]
-                if item_booked + quantity > item["preorder_quota"]:
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail="Not enough pre-order quota remaining for this dish",
-                    )
-
-                # 4. Lock pickup slot and check capacity
-                cur.execute(
-                    """
-                    SELECT id, menu_id, capacity
-                    FROM pickup_slots
-                    WHERE id = %s AND menu_id = %s
-                    FOR UPDATE;
-                    """,
-                    (pickup_slot_id, menu_id),
-                )
-                slot = cur.fetchone()
-                if not slot:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="Pickup slot not found for this menu",
-                    )
-
-                cur.execute(
-                    """
-                    SELECT COALESCE(SUM(quantity), 0)::int AS slot_booked
-                    FROM bookings
-                    WHERE pickup_slot_id = %s AND status <> 'cancelled';
-                    """,
-                    (pickup_slot_id,),
-                )
-                slot_booked = cur.fetchone()["slot_booked"]
-                if slot_booked + quantity > slot["capacity"]:
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail="Selected pickup slot is full",
-                    )
-
-                # 5. Insert booking + meal_token atomically
-                unit_price = round(item["base_price"] * PORTION_MULTIPLIER[portion])
-                total_price = float(unit_price * quantity)
-
-                cur.execute(
-                    """
-                    INSERT INTO bookings (
-                        user_id, menu_id, meal_item_id, pickup_slot_id,
-                        portion, quantity, total_price, choice_notes, status
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'ordered')
-                    RETURNING id;
-                    """,
-                    (
-                        user_id,
-                        menu_id,
-                        meal_item_id,
-                        pickup_slot_id,
-                        portion,
-                        quantity,
-                        total_price,
-                        choice_notes.strip(),
-                    ),
-                )
-                booking_id = cur.fetchone()["id"]
-
-                token_code = _generate_token_code(menu["meal_type"])
-                for _ in range(5):
-                    cur.execute(
-                        "SELECT 1 FROM meal_tokens WHERE code = %s LIMIT 1;",
-                        (token_code,),
-                    )
-                    if not cur.fetchone():
-                        break
-                    token_code = _generate_token_code(menu["meal_type"])
-
-                cur.execute(
-                    """
-                    INSERT INTO meal_tokens (booking_id, code, status)
-                    VALUES (%s, %s, 'active');
-                    """,
-                    (booking_id, token_code),
-                )
-    except psycopg.errors.UniqueViolation as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Duplicate pre-order for this menu is not allowed",
-        ) from exc
-
-    return get_booking_detail_raw(str(booking_id))
+                created_ids.append(booking_id)
+    results = [get_booking_detail_raw(bid) for bid in created_ids]
+    return [r for r in results if r is not None]
 
 
 def _booking_base_select() -> str:
@@ -226,6 +263,8 @@ def _booking_base_select() -> str:
             b.portion,
             b.quantity,
             b.total_price::float8 AS total_price,
+            b.payment_mode,
+            b.payment_status,
             b.choice_notes,
             b.status,
             mt.code AS token_code,
@@ -410,9 +449,14 @@ def assign_booking_rack(booking_id: str, rack_slot: str) -> dict:
     return get_booking_detail_raw(booking_id)
 
 
-def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
+def verify_booking_qr(
+    qr_payload: str,
+    actor_id: str | None = None,
+    preview_only: bool = False,
+    confirm_payment: bool = True,
+) -> dict:
     """
-    Redeem a pickup token inside one transaction.
+    Look up or redeem a pickup token inside one transaction.
 
     Locking the token and booking together prevents two simultaneous scanners
     from redeeming the same order. All state changes commit together.
@@ -420,7 +464,7 @@ def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
     value = qr_payload.strip()
     if value.upper().startswith("VERDANT:"):
         parts = value.split(":")
-        if len(parts) != 3:
+        if len(parts) < 2:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="QR payload is invalid",
@@ -448,12 +492,16 @@ def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
                     b.status AS booking_status,
                     b.portion,
                     b.quantity,
+                    b.total_price::float8 AS total_price,
+                    b.payment_mode,
+                    b.payment_status,
                     b.choice_notes,
                     b.rack_slot,
                     u.name AS student_name,
                     u.institutional_id,
                     u.role,
                     mi.name AS item_name,
+                    ps.label AS pickup_slot_label,
                     ps.counter
                 FROM meal_tokens mt
                 JOIN bookings b ON b.id = mt.booking_id
@@ -490,6 +538,33 @@ def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
                     detail="This QR token has already been redeemed",
                 )
 
+            if preview_only:
+                return {
+                    "booking_id": record["booking_id"],
+                    "user_id": record["user_id"],
+                    "token_code": record["token_code"],
+                    "student_name": record["student_name"],
+                    "institutional_id": record["institutional_id"],
+                    "role": record["role"],
+                    "item_name": record["item_name"],
+                    "portion": record["portion"],
+                    "quantity": record["quantity"],
+                    "total_price": record["total_price"],
+                    "payment_mode": record["payment_mode"],
+                    "payment_status": record["payment_status"],
+                    "pickup_slot_label": record["pickup_slot_label"],
+                    "choice_notes": record["choice_notes"],
+                    "counter": record["counter"],
+                    "rack_slot": record["rack_slot"],
+                    "redeemed_at": None,
+                }
+
+            if record["payment_status"] == "pending" and not confirm_payment:
+                raise HTTPException(
+                    status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                    detail=f"Collect ₹{record['total_price']:.0f} at counter before pickup.",
+                )
+
             cur.execute(
                 """
                 UPDATE meal_tokens
@@ -504,7 +579,7 @@ def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
             cur.execute(
                 """
                 UPDATE bookings
-                SET status = 'collected', updated_at = NOW()
+                SET status = 'collected', payment_status = 'paid', updated_at = NOW()
                 WHERE id = %s;
                 """,
                 (record["booking_id"],),
@@ -532,6 +607,10 @@ def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
         "item_name": record["item_name"],
         "portion": record["portion"],
         "quantity": record["quantity"],
+        "total_price": record["total_price"],
+        "payment_mode": record["payment_mode"],
+        "payment_status": "paid",
+        "pickup_slot_label": record["pickup_slot_label"],
         "choice_notes": record["choice_notes"],
         "counter": record["counter"],
         "rack_slot": record["rack_slot"],

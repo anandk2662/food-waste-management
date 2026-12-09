@@ -13,6 +13,8 @@ import { useAuth } from "@/lib/auth/auth-context";
 export type UserRole = "student" | "faculty";
 export type MealPeriod = "breakfast" | "lunch" | "snacks" | "dinner";
 export type PortionSize = "Half" | "Regular" | "Large";
+export type PaymentMode = "pay_at_counter" | "online";
+export type PaymentStatus = "pending" | "paid";
 export type BookingStatus =
   | "ordered"
   | "preparing"
@@ -92,6 +94,8 @@ export interface Booking {
   portion: PortionSize;
   quantity: number;
   totalPrice: number;
+  paymentMode: PaymentMode;
+  paymentStatus: PaymentStatus;
   status: BookingStatus;
   tokenCode: string;
   issuedAt: string;
@@ -104,6 +108,15 @@ export interface Booking {
   cutoffAt: string;
   canCancel: boolean;
   feedbackSubmitted: boolean;
+}
+
+export interface CartItem {
+  id: string;
+  item: MenuItem;
+  portion: PortionSize;
+  quantity: number;
+  slot: PickupSlot;
+  choiceNotes: string;
 }
 
 export interface BookingTokenDetail {
@@ -119,6 +132,9 @@ export interface BookingTokenDetail {
   item_name: string;
   portion: PortionSize;
   quantity: number;
+  total_price: number;
+  payment_mode: PaymentMode;
+  payment_status: PaymentStatus;
   qr_payload: string;
 }
 
@@ -217,6 +233,8 @@ interface ApiBookingOut {
   portion: PortionSize;
   quantity: number;
   total_price: number;
+  payment_mode?: PaymentMode;
+  payment_status?: PaymentStatus;
   choice_notes: string;
   status: BookingStatus;
   token_code: string;
@@ -294,6 +312,9 @@ interface StudentStoreContextValue {
   menuItems: MenuItem[];
   pickupSlots: PickupSlot[];
   bookings: Booking[];
+  cart: CartItem[];
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
   feedbackList: FeedbackEntry[];
   notifications: AppNotification[];
   selectedItem: MenuItem | null;
@@ -301,12 +322,24 @@ interface StudentStoreContextValue {
   isLiveBackend: boolean;
   setSelectedItem: (item: MenuItem | null) => void;
   refreshLiveData: () => Promise<void>;
+  addToCart: (params: {
+    item: MenuItem;
+    portion: PortionSize;
+    quantity: number;
+    slot: PickupSlot;
+    choiceNotes?: string;
+  }) => void;
+  updateCartItemQty: (cartItemId: string, delta: number) => void;
+  removeFromCart: (cartItemId: string) => void;
+  clearCart: () => void;
+  checkoutCart: (paymentMode?: PaymentMode) => Promise<Booking[]>;
   placeBooking: (params: {
     item: MenuItem;
     portion: PortionSize;
     quantity: number;
     slot: PickupSlot;
     choiceNotes?: string;
+    paymentMode?: PaymentMode;
   }) => Promise<Booking>;
   cancelBooking: (bookingId: string) => Promise<void>;
   fetchBookingToken: (bookingId: string) => Promise<BookingTokenDetail | null>;
@@ -346,6 +379,8 @@ function mapApiBooking(b: ApiBookingOut): Booking {
     portion: b.portion,
     quantity: b.quantity,
     totalPrice: b.total_price,
+    paymentMode: b.payment_mode ?? "pay_at_counter",
+    paymentStatus: b.payment_status ?? "pending",
     status: b.status,
     tokenCode: b.token_code,
     issuedAt: formatTimeShort(b.issued_at),
@@ -491,6 +526,8 @@ export function StudentStoreProvider({
   const [feedbackList, setFeedbackList] = useState<FeedbackEntry[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
 
@@ -557,12 +594,90 @@ export function StudentStoreProvider({
     };
   }, [isAuthenticated, applyData]);
 
+  const addToCart: StudentStoreContextValue["addToCart"] = ({
+    item,
+    portion,
+    quantity,
+    slot,
+    choiceNotes = "",
+  }) => {
+    const key = `${item.id}:${portion}:${slot.id}`;
+    setCart((prev) => {
+      const existing = prev.find((c) => c.id === key);
+      if (existing) {
+        return prev.map((c) =>
+          c.id === key
+            ? {
+                ...c,
+                quantity: Math.min(5, c.quantity + quantity),
+                choiceNotes: choiceNotes || c.choiceNotes,
+              }
+            : c
+        );
+      }
+      return [...prev, { id: key, item, portion, quantity, slot, choiceNotes }];
+    });
+  };
+
+  const updateCartItemQty = (cartItemId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((c) =>
+          c.id === cartItemId
+            ? { ...c, quantity: Math.min(5, Math.max(0, c.quantity + delta)) }
+            : c
+        )
+        .filter((c) => c.quantity > 0)
+    );
+  };
+
+  const removeFromCart = (cartItemId: string) => {
+    setCart((prev) => prev.filter((c) => c.id !== cartItemId));
+  };
+
+  const clearCart = () => setCart([]);
+
+  const checkoutCart: StudentStoreContextValue["checkoutCart"] = async (
+    paymentMode = "pay_at_counter"
+  ) => {
+    if (!isAuthenticated || !isLiveBackend) {
+      throw new Error(BACKEND_OFFLINE_MESSAGE);
+    }
+    if (cart.length === 0) {
+      throw new Error("Your cart is empty.");
+    }
+    const createdList = await apiFetch<ApiBookingOut[]>(
+      "/api/v1/bookings/checkout-cart",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          payment_mode: paymentMode,
+          items: cart.map((c) => ({
+            menu_id: c.item.menuId,
+            meal_item_id: c.item.id,
+            pickup_slot_id: c.slot.id,
+            portion: c.portion,
+            quantity: c.quantity,
+            choice_notes: c.choiceNotes,
+          })),
+        }),
+      }
+    );
+    const mapped = createdList.map(mapApiBooking);
+    setBookings((prev) => [...mapped, ...prev]);
+    setCart([]);
+    setCartOpen(false);
+    void refreshLiveData();
+    return mapped;
+  };
+
   const placeBooking: StudentStoreContextValue["placeBooking"] = async ({
     item,
     portion,
     quantity,
     slot,
     choiceNotes = "",
+    paymentMode = "pay_at_counter",
   }) => {
     if (!isAuthenticated || !isLiveBackend) {
       throw new Error(BACKEND_OFFLINE_MESSAGE);
@@ -576,6 +691,7 @@ export function StudentStoreProvider({
         portion,
         quantity,
         choice_notes: choiceNotes,
+        payment_mode: paymentMode,
       }),
     });
     const mapped = mapApiBooking(createdApi);
@@ -585,7 +701,7 @@ export function StudentStoreProvider({
         id: `notif-${Date.now()}`,
         type: "waste_impact",
         title: `Token ${mapped.tokenCode} Issued`,
-        message: `${quantity}x ${item.name} (${portion}) reserved for ${slot.label} at ${slot.counter}.`,
+        message: `${quantity}x ${item.name} (${portion}) reserved for ${slot.label} at ${slot.counter}. Pay ₹${mapped.totalPrice} at counter.`,
         sentAt: "Just now",
         read: false,
       },
@@ -705,6 +821,9 @@ export function StudentStoreProvider({
         menuItems,
         pickupSlots,
         bookings,
+        cart,
+        cartOpen,
+        setCartOpen,
         feedbackList,
         notifications,
         selectedItem,
@@ -712,6 +831,11 @@ export function StudentStoreProvider({
         isLiveBackend,
         setSelectedItem,
         refreshLiveData,
+        addToCart,
+        updateCartItemQty,
+        removeFromCart,
+        clearCart,
+        checkoutCart,
         placeBooking,
         cancelBooking,
         fetchBookingToken,

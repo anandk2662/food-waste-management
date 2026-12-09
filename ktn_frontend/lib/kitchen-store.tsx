@@ -56,6 +56,9 @@ export interface KitchenTokenOrder {
   itemName: string;
   portion: PortionSize;
   quantity: number;
+  totalPrice: number;
+  paymentMode: "pay_at_counter" | "online";
+  paymentStatus: "pending" | "paid";
   pickupSlot: string;
   counter: string;
   rackSlot: string;
@@ -72,10 +75,14 @@ export interface QrVerifyResult {
   item_name: string;
   portion: PortionSize;
   quantity: number;
+  total_price: number;
+  payment_mode: "pay_at_counter" | "online";
+  payment_status: "pending" | "paid";
+  pickup_slot_label: string;
   choice_notes: string;
   counter: string;
   rack_slot: string;
-  redeemed_at: string;
+  redeemed_at: string | null;
 }
 
 export interface AnalyticsDemand {
@@ -236,6 +243,9 @@ interface ApiToken {
   item_name: string;
   portion: PortionSize;
   quantity: number;
+  total_price?: number;
+  payment_mode?: "pay_at_counter" | "online";
+  payment_status?: "pending" | "paid";
   pickup_slot: string;
   counter: string;
   rack_slot?: string;
@@ -455,6 +465,9 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
         itemName: t.item_name,
         portion: t.portion,
         quantity: t.quantity,
+        totalPrice: t.total_price ?? 0,
+        paymentMode: t.payment_mode ?? "pay_at_counter",
+        paymentStatus: t.payment_status ?? "pending",
         pickupSlot: t.pickup_slot,
         counter: t.counter,
         rackSlot: t.rack_slot ?? "Unassigned",
@@ -587,7 +600,10 @@ interface KitchenStoreContextValue {
   ) => Promise<void>;
   updateTokenStatus: (tokenId: string, status: TokenStatus) => Promise<void>;
   assignTokenRack: (bookingId: string, rackSlot: string) => Promise<boolean>;
-  verifyAndRedeemQr: (qrPayload: string) => Promise<QrVerifyResult | null>;
+  verifyAndRedeemQr: (
+    qrPayload: string,
+    options?: { previewOnly?: boolean; confirmPayment?: boolean }
+  ) => Promise<QrVerifyResult | null>;
   createCounterOrder: (
     cart: { itemId: string; quantity: number }[]
   ) => Promise<CounterOrder | null>;
@@ -803,15 +819,22 @@ export function KitchenStoreProvider({
     );
   };
 
-  const verifyAndRedeemQr = async (
-    qrPayload: string
-  ): Promise<QrVerifyResult | null> => {
+  const verifyAndRedeemQr: KitchenStoreContextValue["verifyAndRedeemQr"] = async (
+    qrPayload,
+    options
+  ) => {
     try {
       const result = await apiFetch<QrVerifyResult>("/api/v1/bookings/verify-qr", {
         method: "POST",
-        body: JSON.stringify({ qr_payload: qrPayload }),
+        body: JSON.stringify({
+          qr_payload: qrPayload,
+          preview_only: options?.previewOnly ?? false,
+          confirm_payment: options?.confirmPayment ?? true,
+        }),
       });
-      await refresh();
+      if (!options?.previewOnly) {
+        await refresh();
+      }
       return result;
     } catch (err) {
       toast.error(errorMessage(err, "QR verification failed."), "QR Scan Failed");

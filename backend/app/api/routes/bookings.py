@@ -8,6 +8,7 @@ from schemas.booking import (
     BookingOut,
     BookingStatus,
     BookingTokenOut,
+    CartCheckoutRequest,
     QrVerifyOut,
     QrVerifyRequest,
     RackSlotUpdateRequest,
@@ -19,6 +20,7 @@ from services.booking import (
     get_booking_token,
     list_bookings,
     place_booking,
+    place_cart_bookings,
     verify_qr,
 )
 
@@ -36,11 +38,26 @@ def create_booking(
     return place_booking(data, current_user)
 
 
+@router.post("/checkout-cart", response_model=list[BookingOut], status_code=status.HTTP_201_CREATED)
+def checkout_cart(
+    data: CartCheckoutRequest,
+    current_user: dict = Depends(require_roles("student", "faculty")),
+):
+    return place_cart_bookings(data, current_user)
+
+
 @router.post("/verify-qr", response_model=QrVerifyOut)
 def verify_booking_qr(
     data: QrVerifyRequest,
     current_user: dict = Depends(require_roles("kitchen", "counter", "admin")),
 ):
+    if data.preview_only or not data.confirm_payment:
+        return verify_qr(
+            data.qr_payload,
+            actor_id=str(current_user["id"]),
+            preview_only=data.preview_only,
+            confirm_payment=data.confirm_payment,
+        )
     return verify_qr(data.qr_payload, actor_id=str(current_user["id"]))
 
 

@@ -9,6 +9,7 @@ import {
   QrCode,
   Search,
   UserX,
+  Wallet,
   X,
 } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
@@ -43,6 +44,7 @@ export default function TokensQueuePage() {
   const [manualCode, setManualCode] = useState("");
   const [rackDrafts, setRackDrafts] = useState<Record<string, string>>({});
   const [verified, setVerified] = useState<QrVerifyResult | null>(null);
+  const [scannedPayload, setScannedPayload] = useState<string>("");
   const [scanning, setScanning] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
@@ -55,19 +57,59 @@ export default function TokensQueuePage() {
         return;
       }
       setVerifying(true);
-      const result = await verifyAndRedeemQr(payload);
-      setVerifying(false);
-      if (result) {
-        setVerified(result);
-        setManualCode("");
-        toast.success(
-          `Redeemed ${result.token_code} for ${result.student_name}.`,
-          "Pickup Collected"
-        );
+      const preview = await verifyAndRedeemQr(payload, { previewOnly: true });
+      if (!preview) {
+        setVerifying(false);
+        return;
       }
+
+      if (preview.payment_status === "paid") {
+        const redeemed = await verifyAndRedeemQr(payload, {
+          previewOnly: false,
+          confirmPayment: true,
+        });
+        setVerifying(false);
+        if (redeemed) {
+          setVerified(redeemed);
+          setScannedPayload("");
+          setManualCode("");
+          toast.success(
+            `Pre-paid order redeemed (${redeemed.token_code}) for ${redeemed.student_name}.`,
+            "Pickup Collected"
+          );
+        }
+        return;
+      }
+
+      setVerifying(false);
+      setVerified(preview);
+      setScannedPayload(payload);
+      setManualCode("");
+      toast.info(
+        `Collect ₹${preview.total_price} at counter for ${preview.item_name} before handing over.`,
+        "Counter Payment Due"
+      );
     },
     [toast, verifyAndRedeemQr]
   );
+
+  const confirmCounterCollection = async () => {
+    if (!verified) return;
+    setVerifying(true);
+    const redeemed = await verifyAndRedeemQr(
+      scannedPayload || verified.token_code,
+      { previewOnly: false, confirmPayment: true }
+    );
+    setVerifying(false);
+    if (redeemed) {
+      setVerified(redeemed);
+      setScannedPayload("");
+      toast.success(
+        `₹${redeemed.total_price} received & ${redeemed.token_code} handed over.`,
+        "Paid & Collected"
+      );
+    }
+  };
 
   useEffect(() => {
     let disposed = false;
@@ -266,12 +308,24 @@ export default function TokensQueuePage() {
               <div className="rounded-[2rem] bg-[#E9F4A3] text-[#132613] p-6 space-y-4 shadow-2xl">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider">
-                    <CheckCircle2 className="w-5 h-5" />
-                    Pickup Collected
+                    {verified.payment_status === "paid" ? (
+                      <>
+                        <CheckCircle2 className="w-5 h-5" />
+                        Paid • Pickup Collected
+                      </>
+                    ) : (
+                      <>
+                        <Wallet className="w-5 h-5" />
+                        Pay at Counter • Due ₹{verified.total_price}
+                      </>
+                    )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => setVerified(null)}
+                    onClick={() => {
+                      setVerified(null);
+                      setScannedPayload("");
+                    }}
                     aria-label="Dismiss verified card"
                     className="w-7 h-7 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center cursor-pointer"
                   >
@@ -287,7 +341,7 @@ export default function TokensQueuePage() {
                     {verified.student_name}
                   </p>
                   <p className="text-sm font-bold capitalize">
-                    {verified.institutional_id} • {verified.role}
+                    {verified.institutional_id} • {verified.role} • {verified.token_code}
                   </p>
                 </div>
 
@@ -299,16 +353,19 @@ export default function TokensQueuePage() {
                     <p className="font-display text-2xl font-bold mt-0.5">
                       {verified.rack_slot}
                     </p>
+                    <p className="text-[11px] font-bold opacity-75 mt-1">
+                      {verified.pickup_slot_label || verified.counter}
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-white/75 p-4">
                     <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
-                      Dish &amp; Portion
+                      Dish, Portion &amp; Total
                     </p>
                     <p className="font-display text-xl font-bold leading-snug mt-0.5">
                       {verified.item_name}
                     </p>
                     <p className="text-xs font-bold">
-                      {verified.portion} • Qty {verified.quantity}
+                      {verified.portion} • Qty {verified.quantity} • ₹{verified.total_price}
                     </p>
                   </div>
                 </div>
@@ -317,6 +374,20 @@ export default function TokensQueuePage() {
                   <p className="text-xs font-semibold bg-white/60 rounded-xl px-3 py-2">
                     Notes: {verified.choice_notes}
                   </p>
+                )}
+
+                {verified.payment_status !== "paid" && (
+                  <button
+                    type="button"
+                    disabled={verifying}
+                    onClick={() => void confirmCounterCollection()}
+                    className="w-full h-12 rounded-full bg-[#132613] text-[#E9F4A3] hover:bg-[#1D351E] font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-lg"
+                  >
+                    <Wallet className="w-4 h-4" />
+                    {verifying
+                      ? "Recording Payment..."
+                      : `Confirm ₹${verified.total_price} Paid & Hand Over`}
+                  </button>
                 )}
               </div>
             )}
@@ -425,6 +496,20 @@ export default function TokensQueuePage() {
                               {tok.rackSlot || "Unassigned"}
                             </span>
                           </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#9CB092]">Payment</span>
+                            <span
+                              className={`font-bold ${
+                                tok.paymentStatus === "paid"
+                                  ? "text-[#C6DC76]"
+                                  : "text-[#F2C94C]"
+                              }`}
+                            >
+                              {tok.paymentStatus === "paid"
+                                ? `Paid • ₹${tok.totalPrice}`
+                                : `Pay ₹${tok.totalPrice} at Counter`}
+                            </span>
+                          </div>
                         </div>
 
                         {!isFinal && (
@@ -503,7 +588,9 @@ export default function TokensQueuePage() {
                             className="h-10 rounded-full bg-white text-[#132613] font-bold text-xs hover:bg-[#E9F4A3] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            Collect
+                            {tok.paymentStatus === "pending"
+                              ? `Collect • ₹${tok.totalPrice}`
+                              : "Collect"}
                           </button>
                           <button
                             type="button"

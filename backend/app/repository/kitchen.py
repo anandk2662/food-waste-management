@@ -63,6 +63,9 @@ TOKEN_SELECT = """
         mi.name AS item_name,
         b.portion,
         b.quantity,
+        b.total_price::float8 AS total_price,
+        b.payment_mode,
+        b.payment_status,
         ps.label AS pickup_slot,
         ps.counter,
         COALESCE(b.rack_slot, 'Unassigned') AS rack_slot,
@@ -145,7 +148,7 @@ def update_token_status(booking_id: str, new_status: str, actor_id: str) -> dict
                 )
             elif new_status == "collected":
                 cur.execute(
-                    "UPDATE bookings SET status = 'collected', updated_at = NOW() WHERE id = %s;",
+                    "UPDATE bookings SET status = 'collected', payment_status = 'paid', updated_at = NOW() WHERE id = %s;",
                     (booking_id,),
                 )
                 cur.execute(

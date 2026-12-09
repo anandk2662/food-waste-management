@@ -7,12 +7,21 @@ from repository.booking import (
     assign_booking_rack,
     cancel_booking_with_token,
     create_booking_with_token,
+    create_cart_bookings_with_tokens,
     get_booking_detail_raw,
     list_bookings_raw,
     verify_booking_qr,
 )
-from schemas.booking import BookingCreateRequest
+from schemas.booking import BookingCreateRequest, CartCheckoutRequest
 from services.notifications import notify_user
+
+
+def _validate_payment_mode(payment_mode: str) -> None:
+    if payment_mode == "online":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Online payment is coming soon. Please choose Pay at Counter.",
+        )
 
 
 def _enrich_booking(row: dict, now: datetime) -> dict:
@@ -28,6 +37,7 @@ def _enrich_booking(row: dict, now: datetime) -> dict:
 
 
 def place_booking(data: BookingCreateRequest, current_user: dict) -> dict:
+    _validate_payment_mode(data.payment_mode)
     created = create_booking_with_token(
         user_id=str(current_user["id"]),
         menu_id=str(data.menu_id),
@@ -36,6 +46,7 @@ def place_booking(data: BookingCreateRequest, current_user: dict) -> dict:
         portion=data.portion,
         quantity=data.quantity,
         choice_notes=data.choice_notes,
+        payment_mode=data.payment_mode,
     )
     notify_user(
         user_id=str(current_user["id"]),
@@ -43,10 +54,34 @@ def place_booking(data: BookingCreateRequest, current_user: dict) -> dict:
         title=f"Token {created['token_code']} Issued",
         message=(
             f"{created['quantity']}x {created['item_name']} ({created['portion']}) "
-            f"reserved for {created['pickup_slot_label']} at {created['counter']}."
+            f"reserved for {created['pickup_slot_label']} at {created['counter']}. "
+            f"Pay ₹{created['total_price']:.0f} at counter."
         ),
     )
     return _enrich_booking(created, datetime.now(timezone.utc))
+
+
+def place_cart_bookings(data: CartCheckoutRequest, current_user: dict) -> list[dict]:
+    _validate_payment_mode(data.payment_mode)
+    created_rows = create_cart_bookings_with_tokens(
+        user_id=str(current_user["id"]),
+        items=[item.model_dump() for item in data.items],
+        payment_mode=data.payment_mode,
+    )
+    now = datetime.now(timezone.utc)
+    if created_rows:
+        total_due = sum(float(r["total_price"]) for r in created_rows)
+        tokens_str = ", ".join(r["token_code"] for r in created_rows)
+        notify_user(
+            user_id=str(current_user["id"]),
+            notif_type="waste_impact",
+            title=f"{len(created_rows)} Cart Items Pre-Ordered",
+            message=(
+                f"Tokens issued: {tokens_str}. "
+                f"Show your QR pass & pay ₹{total_due:.0f} at counter."
+            ),
+        )
+    return [_enrich_booking(r, now) for r in created_rows]
 
 
 def list_bookings(current_user: dict, status_filter: str | None = None) -> list[dict]:
@@ -118,6 +153,9 @@ def get_booking_token(booking_id: str, current_user: dict) -> dict:
         "item_name": row["item_name"],
         "portion": row["portion"],
         "quantity": row["quantity"],
+        "total_price": row["total_price"],
+        "payment_mode": row.get("payment_mode", "pay_at_counter"),
+        "payment_status": row.get("payment_status", "pending"),
         "qr_payload": build_qr_payload(row["token_code"], str(row["id"])),
     }
 
@@ -136,12 +174,23 @@ def assign_rack(booking_id: str, rack_slot: str) -> dict:
     return _enrich_booking(updated, datetime.now(timezone.utc))
 
 
-def verify_qr(qr_payload: str, actor_id: str | None = None) -> dict:
-    redeemed = verify_booking_qr(qr_payload, actor_id=actor_id)
-    notify_user(
-        user_id=str(redeemed.get("user_id") or ""),
-        notif_type="feedback",
-        title="Meal Collected — Share Feedback",
-        message=f"Hope you enjoyed {redeemed['item_name']}! Rate your portion size.",
+def verify_qr(
+    qr_payload: str,
+    actor_id: str | None = None,
+    preview_only: bool = False,
+    confirm_payment: bool = True,
+) -> dict:
+    redeemed = verify_booking_qr(
+        qr_payload,
+        actor_id=actor_id,
+        preview_only=preview_only,
+        confirm_payment=confirm_payment,
     )
+    if not preview_only:
+        notify_user(
+            user_id=str(redeemed.get("user_id") or ""),
+            notif_type="feedback",
+            title="Meal Collected — Share Feedback",
+            message=f"Hope you enjoyed {redeemed['item_name']}! Rate your portion size.",
+        )
     return redeemed

@@ -69,6 +69,9 @@ class KitchenTokenOut(BaseModel):
     item_name: str
     portion: PortionSize
     quantity: int
+    total_price: float = 0.0
+    payment_mode: Literal["pay_at_counter", "online"] = "pay_at_counter"
+    payment_status: Literal["pending", "paid"] = "pending"
     pickup_slot: str
     counter: str
     rack_slot: str = "Unassigned"

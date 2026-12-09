@@ -538,6 +538,160 @@ class AuthMenusBookingsTests(unittest.TestCase):
         self.assertEqual(res_status.status_code, 200)
         self.assertFalse(res_status.json()["is_active"])
 
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("services.booking.create_cart_bookings_with_tokens")
+    def test_payment_mode_online_rejected_and_cart_checkout_succeeds(
+        self,
+        mock_create_cart,
+        _mock_id,
+        _mock_ident,
+    ):
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "STU-2026-0418", "password": "password123", "portal_state": "user"},
+        )
+
+        # Online payment is rejected cleanly with 400 Coming Soon message
+        res_online_single = self.client.post(
+            "/api/v1/bookings",
+            json={
+                "menu_id": str(MENU_ID),
+                "meal_item_id": str(ITEM_ID),
+                "pickup_slot_id": str(SLOT_ID),
+                "portion": "Regular",
+                "quantity": 1,
+                "payment_mode": "online",
+            },
+        )
+        self.assertEqual(res_online_single.status_code, 400)
+        self.assertIn("coming soon", res_online_single.json()["detail"].lower())
+
+        res_online_cart = self.client.post(
+            "/api/v1/bookings/checkout-cart",
+            json={
+                "payment_mode": "online",
+                "items": [
+                    {
+                        "menu_id": str(MENU_ID),
+                        "meal_item_id": str(ITEM_ID),
+                        "pickup_slot_id": str(SLOT_ID),
+                        "portion": "Regular",
+                        "quantity": 1,
+                    }
+                ],
+            },
+        )
+        self.assertEqual(res_online_cart.status_code, 400)
+        self.assertIn("coming soon", res_online_cart.json()["detail"].lower())
+
+        # Pay at counter cart checkout creates multi-item orders + QR tokens
+        now = datetime.now(timezone.utc)
+        mock_create_cart.return_value = [
+            {
+                "id": BOOKING_ID,
+                "user_id": STUDENT_ID,
+                "menu_id": MENU_ID,
+                "menu_title": "Midday Harvest Lunch",
+                "meal_type": "lunch",
+                "menu_date": date.today(),
+                "meal_item_id": ITEM_ID,
+                "item_name": "Garden Grain Thali",
+                "artwork": "thali",
+                "portion": "Regular",
+                "quantity": 2,
+                "total_price": 150.0,
+                "payment_mode": "pay_at_counter",
+                "payment_status": "pending",
+                "choice_notes": "",
+                "status": "ordered",
+                "token_code": "FWR-LCH-9102",
+                "issued_at": now,
+                "redeemed_at": None,
+                "pickup_slot_id": SLOT_ID,
+                "pickup_slot_label": "12:30 – 12:45 PM",
+                "counter": "Counter A",
+                "rack_slot": "Rack A - Shelf 1",
+                "queue_position": 2,
+                "cutoff_at": now + timedelta(hours=1),
+                "can_cancel": True,
+                "feedback_submitted": False,
+                "created_at": now,
+            }
+        ]
+        res_cart = self.client.post(
+            "/api/v1/bookings/checkout-cart",
+            json={
+                "payment_mode": "pay_at_counter",
+                "items": [
+                    {
+                        "menu_id": str(MENU_ID),
+                        "meal_item_id": str(ITEM_ID),
+                        "pickup_slot_id": str(SLOT_ID),
+                        "portion": "Regular",
+                        "quantity": 2,
+                    }
+                ],
+            },
+        )
+        self.assertEqual(res_cart.status_code, 201)
+        data = res_cart.json()
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["payment_mode"], "pay_at_counter")
+        self.assertEqual(data[0]["payment_status"], "pending")
+        self.assertEqual(data[0]["total_price"], 150.0)
+        self.assertEqual(data[0]["token_code"], "FWR-LCH-9102")
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("api.routes.bookings.verify_qr")
+    def test_qr_verify_preview_and_counter_payment_flags(
+        self,
+        mock_verify,
+        _mock_id,
+        _mock_ident,
+    ):
+        self.client.headers["X-Portal"] = "staff"
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "CNT-POS-01", "password": "password123", "portal_state": "counter"},
+        )
+        mock_verify.return_value = {
+            "booking_id": BOOKING_ID,
+            "token_code": "FWR-LCH-4829",
+            "student_name": "Aarav Sharma",
+            "institutional_id": "STU-2026-0418",
+            "role": "student",
+            "item_name": "Garden Grain Thali",
+            "portion": "Regular",
+            "quantity": 1,
+            "total_price": 75.0,
+            "payment_mode": "pay_at_counter",
+            "payment_status": "pending",
+            "pickup_slot_label": "12:30 – 12:45 PM",
+            "choice_notes": "",
+            "counter": "Counter A",
+            "rack_slot": "Rack A - Shelf 1",
+            "redeemed_at": None,
+        }
+        res_preview = self.client.post(
+            "/api/v1/bookings/verify-qr",
+            json={
+                "qr_payload": f"VERDANT:FWR-LCH-4829:{BOOKING_ID}",
+                "preview_only": True,
+                "confirm_payment": False,
+            },
+        )
+        self.assertEqual(res_preview.status_code, 200)
+        self.assertEqual(res_preview.json()["payment_status"], "pending")
+        self.assertEqual(res_preview.json()["total_price"], 75.0)
+        mock_verify.assert_called_once_with(
+            f"VERDANT:FWR-LCH-4829:{BOOKING_ID}",
+            actor_id=str(COUNTER_ID),
+            preview_only=True,
+            confirm_payment=False,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

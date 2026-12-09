@@ -10,6 +10,7 @@ import {
   Leaf,
   MessageSquareHeart,
   QrCode,
+  ShoppingCart,
   Sparkles,
   User,
   UtensilsCrossed,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { useStudentStore } from "@/lib/student-store";
 import { MealDetailModal } from "@/components/meal-detail-modal";
+import { CartDrawer } from "@/components/cart-drawer";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Home", icon: Home },
@@ -35,11 +37,12 @@ export function StudentShell({
   hideHeader?: boolean;
 }) {
   const pathname = usePathname();
-  const { user, notifications, markAllNotificationsRead, bookings } =
+  const { user, notifications, markAllNotificationsRead, bookings, cart, setCartOpen } =
     useStudentStore();
   const [notifOpen, setNotifOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const cartCount = cart.reduce((sum, c) => sum + c.quantity, 0);
   const activeReadyBooking = bookings.find(
     (b) => b.status === "ready" || b.status === "preparing" || b.status === "ordered"
   );
@@ -195,6 +198,20 @@ export function StudentShell({
 
                 <button
                   type="button"
+                  onClick={() => setCartOpen(true)}
+                  aria-label="Open meal cart"
+                  className="relative w-11 h-11 rounded-full bg-[#192F1A] border border-[#90A955]/20 flex items-center justify-center text-[#F4F7EF] hover:bg-[#233F21] transition-colors cursor-pointer"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#E9F4A3] text-[#132613] text-[10px] font-black flex items-center justify-center shadow">
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setNotifOpen(true)}
                   aria-label="Open notifications"
                   className="relative w-11 h-11 rounded-full bg-[#192F1A] border border-[#90A955]/20 flex items-center justify-center text-[#F4F7EF] hover:bg-[#233F21] transition-colors cursor-pointer"
@@ -315,8 +332,9 @@ export function StudentShell({
         </div>
       )}
 
-      {/* Meal Detail / Pre-Order Modal (Image 3 layout) */}
+      {/* Meal Detail / Pre-Order Modal & Cart Drawer */}
       <MealDetailModal />
+      <CartDrawer />
     </div>
   );
 }

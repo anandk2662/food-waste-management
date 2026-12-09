@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
+  Banknote,
   CheckCircle2,
   Clock,
   MapPin,
@@ -136,11 +137,19 @@ export default function PickupTokenPage() {
 
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#132613]/75">
-                  Show at Pickup Counter
+                  {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
+                    ? "Pre-Paid • Show at Pickup Counter"
+                    : `Pay ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice} at Counter • Show QR`}
                 </p>
                 <h3 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-0.5">
                   {currentBooking.tokenCode}
                 </h3>
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#132613] text-[#E9F4A3] px-3.5 py-1 text-xs font-bold">
+                  <Banknote className="w-3.5 h-3.5 text-[#90A955]" />
+                  {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
+                    ? `Paid • ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice}`
+                    : `Due at Counter • ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice}`}
+                </span>
               </div>
 
               {/* QRCodeSVG generates a standards-compliant, scannable matrix.
@@ -157,26 +166,37 @@ export default function PickupTokenPage() {
               </div>
 
               <div className="rounded-2xl bg-[#132613]/10 p-3.5 text-left space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium text-[#132613]/75">Meal</span>
-                  <span className="font-bold">
+                <div className="flex justify-between text-xs gap-2">
+                  <span className="font-medium text-[#132613]/75">Food Item</span>
+                  <span className="font-bold text-right">
                     {currentBooking.quantity}x {currentBooking.itemName} (
                     {currentBooking.portion})
                   </span>
                 </div>
-                <div className="flex justify-between text-xs">
+                <div className="flex justify-between text-xs gap-2">
+                  <span className="font-medium text-[#132613]/75">
+                    Amount / Mode
+                  </span>
+                  <span className="font-bold text-right">
+                    ₹{activeTokenDetail?.total_price ?? currentBooking.totalPrice} •{" "}
+                    {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
+                      ? "Paid"
+                      : "Pay at Counter"}
+                  </span>
+                </div>
+                <div className="flex justify-between text-xs gap-2">
                   <span className="font-medium text-[#132613]/75">
                     Pickup Window
                   </span>
-                  <span className="font-bold">
+                  <span className="font-bold text-right">
                     {currentBooking.pickupSlotLabel}
                   </span>
                 </div>
-                <div className="flex justify-between text-xs pt-1 border-t border-[#132613]/10">
+                <div className="flex justify-between text-xs pt-1 border-t border-[#132613]/10 gap-2">
                   <span className="font-medium text-[#132613]/75">
                     Rack/Shelf Box
                   </span>
-                  <span className="font-bold">
+                  <span className="font-bold text-right">
                     {activeTokenDetail?.rack_slot ?? currentBooking.rackSlot}
                   </span>
                 </div>

@@ -10,25 +10,36 @@ import {
   Minus,
   Plus,
   QrCode,
+  ShoppingCart,
   Sparkles,
   Star,
 } from "lucide-react";
 import {
+  type PaymentMode,
   PortionSize,
   getPortionPrice,
   useStudentStore,
 } from "@/lib/student-store";
 import { DishArtwork } from "@/components/dish-artwork";
+import { PaymentModePicker } from "@/components/payment-mode-picker";
 import { ApiError } from "@/lib/api/client";
 import { useToast } from "@/components/toast-provider";
 
 export function MealDetailModal() {
-  const { selectedItem, setSelectedItem, placeBooking, pickupSlots } =
-    useStudentStore();
+  const {
+    selectedItem,
+    setSelectedItem,
+    placeBooking,
+    addToCart,
+    setCartOpen,
+    pickupSlots,
+  } = useStudentStore();
   const toast = useToast();
   const [portion, setPortion] = useState<PortionSize>("Regular");
   const [quantity, setQuantity] = useState(1);
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
+  const [choiceNotes, setChoiceNotes] = useState("");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("pay_at_counter");
   const [confirmedToken, setConfirmedToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,7 +70,26 @@ export function MealDetailModal() {
     setQuantity(1);
     setPortion("Regular");
     setSelectedSlotId("");
+    setChoiceNotes("");
+    setPaymentMode("pay_at_counter");
     setSelectedItem(null);
+  };
+
+  const handleAddToCart = () => {
+    if (isClosed || !activeSlot) return;
+    addToCart({
+      item: selectedItem,
+      portion: activePortion,
+      quantity,
+      slot: activeSlot,
+      choiceNotes: choiceNotes.trim(),
+    });
+    toast.success(
+      `Added ${quantity}x ${selectedItem.name} (${activePortion}) to cart.`,
+      "Added to Cart"
+    );
+    handleClose();
+    setCartOpen(true);
   };
 
   const handleOrder = async () => {
@@ -71,10 +101,12 @@ export function MealDetailModal() {
         portion: activePortion,
         quantity,
         slot: activeSlot,
+        choiceNotes: choiceNotes.trim(),
+        paymentMode,
       });
       setConfirmedToken(created.tokenCode);
       toast.success(
-        `Token ${created.tokenCode} issued for ${activeSlot.label}`,
+        `Token ${created.tokenCode} issued • Pay ₹${created.totalPrice} at counter`,
         "Pre-Order Confirmed"
       );
     } catch (err) {
@@ -160,8 +192,14 @@ export function MealDetailModal() {
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#9CB092]">Kitchen Demand Signal</span>
+                <span className="text-[#9CB092]">Payment at Counter</span>
                 <span className="font-semibold text-[#E9F4A3]">
+                  ₹{totalPrice} • Show QR token to pay &amp; collect
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-[#9CB092]">Kitchen Demand Signal</span>
+                <span className="font-semibold text-[#90A955]">
                   Logged • Helps prevent waste
                 </span>
               </div>
@@ -340,27 +378,59 @@ export function MealDetailModal() {
               {selectedItem.description}
             </p>
 
-            <button
-              type="button"
-              disabled={isClosed || submitting}
-              onClick={handleOrder}
-              className={`w-full h-14 rounded-full font-bold text-base transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                isClosed
-                  ? "bg-[#192F1A] text-[#7D9175] cursor-not-allowed"
-                  : "bg-white text-[#132613] hover:bg-[#E9F4A3] shadow-xl shadow-black/40 active:scale-[0.99] disabled:opacity-60"
-              }`}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Confirming Pre-Order...</span>
-                </>
-              ) : isClosed ? (
-                "Pre-Order Window Closed"
-              ) : (
-                `Pre-Order Meal • ₹${totalPrice}`
-              )}
-            </button>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#9CB092] mb-1.5">
+                Prep Note (Optional)
+              </label>
+              <input
+                type="text"
+                value={choiceNotes}
+                onChange={(e) => setChoiceNotes(e.target.value)}
+                maxLength={250}
+                placeholder="e.g. Less spicy, no onions, extra chutney..."
+                className="w-full h-10 rounded-2xl bg-[#162A17] border border-[#90A955]/20 px-3.5 text-xs text-white placeholder:text-[#5F7358] focus:outline-none focus:border-[#90A955]"
+              />
+            </div>
+
+            <PaymentModePicker
+              value={paymentMode}
+              onChange={setPaymentMode}
+              totalAmount={totalPrice}
+            />
+
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                disabled={isClosed || submitting}
+                onClick={handleAddToCart}
+                className="h-14 px-4 sm:px-5 rounded-full bg-[#162A17] border border-[#90A955]/35 text-[#E9F4A3] font-bold text-sm hover:bg-[#233F21] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>Add to Cart</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isClosed || submitting}
+                onClick={handleOrder}
+                className={`flex-1 h-14 rounded-full font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                  isClosed
+                    ? "bg-[#192F1A] text-[#7D9175] cursor-not-allowed"
+                    : "bg-white text-[#132613] hover:bg-[#E9F4A3] shadow-xl shadow-black/40 active:scale-[0.99] disabled:opacity-60"
+                }`}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Confirming...</span>
+                  </>
+                ) : isClosed ? (
+                  "Closed"
+                ) : (
+                  `Pre-Order • ₹${totalPrice}`
+                )}
+              </button>
+            </div>
           </div>
         )}
       </div>
