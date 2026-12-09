@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.routes import (
     analytics,
@@ -15,12 +17,18 @@ from api.routes import (
     users,
 )
 from core.config import settings
-from db.connection import pool
+from db.connection import ensure_schema, pool
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     pool.open()
+    try:
+        ensure_schema()
+    except Exception as exc:  # pragma: no cover - defensive startup guard
+        logger.warning("Could not verify schema migrations on startup: %s", exc)
     yield
     pool.close()
 
@@ -38,6 +46,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_request: Request, exc: Exception):
+    logger.exception("Unhandled server exception: %s", exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+    )
+
 
 app.include_router(auth.router)
 app.include_router(menu.router)
