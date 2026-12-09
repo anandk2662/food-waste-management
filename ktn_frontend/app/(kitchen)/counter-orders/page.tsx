@@ -42,9 +42,10 @@ export default function CounterOrdersPage() {
     );
   };
 
-  const cartDetails = cart.map((line) => {
-    const prod = production.find((p) => p.id === line.itemId)!;
-    return { ...line, prod };
+  // Skip lines whose dish disappeared after a live refresh.
+  const cartDetails = cart.flatMap((line) => {
+    const prod = production.find((p) => p.id === line.itemId);
+    return prod ? [{ ...line, prod }] : [];
   });
 
   const cartTotal = cartDetails.reduce(
@@ -52,18 +53,14 @@ export default function CounterOrdersPage() {
     0
   );
 
-  const handleCheckout = () => {
-    const created = createCounterOrder(cart);
+  const handleCheckout = async () => {
+    // On failure the store shows the backend's reason (e.g. insufficient stock).
+    const created = await createCounterOrder(cart);
     if (created) {
       setCart([]);
       toast.success(
         `Counter Order ${created.orderNumber} created & stock deducted!`,
         "Order Created"
-      );
-    } else {
-      toast.error(
-        "Insufficient remaining stock for one or more items.",
-        "Unavailable"
       );
     }
   };

@@ -16,6 +16,8 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${path}`;
   const headers = new Headers(options.headers);
+  // Tells the backend to use the student/faculty session cookie.
+  headers.set("X-Portal", "user");
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }

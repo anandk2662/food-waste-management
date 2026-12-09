@@ -7,8 +7,30 @@ from core.security import decode_access_token
 from repository.user import get_user_by_id
 
 
+USER_COOKIE = "access_token"
+STAFF_COOKIE = "staff_access_token"
+
+STAFF_ROLES = ("kitchen", "counter", "admin")
+KITCHEN_ROLES = ("kitchen", "admin")
+
+
+def cookie_name_for(portal_state: str) -> str:
+    """Student/faculty and staff sessions use separate cookies so both portals
+    can stay signed in side by side in one browser on localhost."""
+    return USER_COOKIE if portal_state == "user" else STAFF_COOKIE
+
+
 def _extract_token(request: Request) -> str | None:
-    cookie_token = request.cookies.get("access_token")
+    # Each frontend sends X-Portal so the right session is used when both exist.
+    portal = request.headers.get("X-Portal", "").lower()
+    user_token = request.cookies.get(USER_COOKIE)
+    staff_token = request.cookies.get(STAFF_COOKIE)
+    if portal == "staff":
+        cookie_token = staff_token
+    elif portal == "user":
+        cookie_token = user_token
+    else:
+        cookie_token = user_token or staff_token
     if cookie_token:
         return cookie_token
 

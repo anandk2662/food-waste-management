@@ -384,6 +384,9 @@ class AuthMenusBookingsTests(unittest.TestCase):
         self.assertEqual(res_bad_role.status_code, 422)
 
         # 3. Non-admin kitchen staff cannot access /api/v1/admin/users (403)
+        # The student session cookie from step 1 still exists; the kitchen portal
+        # sends X-Portal: staff so the staff session is used.
+        self.client.headers["X-Portal"] = "staff"
         self.client.post(
             "/api/v1/auth/login",
             json={"identifier": "KTN-CHEF-04", "password": "password123", "portal_state": "kitchen"},

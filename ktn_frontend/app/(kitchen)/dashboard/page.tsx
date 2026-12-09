@@ -19,6 +19,7 @@ import {
   getTotalPreorders,
   useKitchenStore,
 } from "@/lib/kitchen-store";
+import { parseTokenInput } from "@/lib/token-input";
 
 export default function KitchenDashboardPage() {
   const {
@@ -31,7 +32,7 @@ export default function KitchenDashboardPage() {
     advanceCounterOrder,
   } = useKitchenStore();
 
-  const [tokenQuery, setTokenQuery] = useState("FWR-LCH-4829");
+  const [tokenQuery, setTokenQuery] = useState("");
 
   const totalPreorders = production.reduce(
     (sum, p) => sum + getTotalPreorders(p),
@@ -57,11 +58,16 @@ export default function KitchenDashboardPage() {
   const wasteRate =
     totalPrepared > 0 ? ((totalWaste / totalPrepared) * 100).toFixed(1) : "0.0";
 
-  const matchedToken = tokens.find(
-    (t) =>
-      t.tokenCode.toLowerCase() === tokenQuery.trim().toLowerCase() ||
-      t.customerName.toLowerCase().includes(tokenQuery.trim().toLowerCase())
-  );
+  // Typed codes today; a scanned QR payload parses to the same code later.
+  const tokenCodeQuery = parseTokenInput(tokenQuery);
+  const nameQuery = tokenQuery.trim().toLowerCase();
+  const matchedToken = tokenCodeQuery
+    ? tokens.find(
+        (t) =>
+          t.tokenCode.toUpperCase() === tokenCodeQuery ||
+          t.customerName.toLowerCase().includes(nameQuery)
+      )
+    : undefined;
 
   return (
     <KitchenShell>

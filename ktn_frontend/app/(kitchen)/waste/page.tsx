@@ -28,23 +28,26 @@ export default function WasteRedistributionPage() {
   } = useKitchenStore();
 
   const toast = useToast();
-  const [wasteItemId, setWasteItemId] = useState(production[0]?.id ?? "");
+  const [wasteItemId, setWasteItemId] = useState("");
   const [wasteQty, setWasteQty] = useState(1);
   const [wasteReason, setWasteReason] = useState<WasteReason>("overproduction");
 
-  const [redItemId, setRedItemId] = useState(production[2]?.id ?? "");
+  const [redItemId, setRedItemId] = useState("");
   const [redQty, setRedQty] = useState(2);
   const [redDestination, setRedDestination] = useState(
     "Campus Evening Hostel Kitchen"
   );
 
-  const selectedWasteProd = production.find((p) => p.id === wasteItemId);
-  const selectedRedProd = production.find((p) => p.id === redItemId);
+  // Data loads after mount, so fall back to the first dish until one is picked.
+  const activeWasteItemId = wasteItemId || production[0]?.id || "";
+  const activeRedItemId = redItemId || production[0]?.id || "";
+  const selectedWasteProd = production.find((p) => p.id === activeWasteItemId);
+  const selectedRedProd = production.find((p) => p.id === activeRedItemId);
 
-  const handleWasteSubmit = (e: React.FormEvent) => {
+  const handleWasteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = recordWaste({
-      itemId: wasteItemId,
+    const res = await recordWaste({
+      itemId: activeWasteItemId,
       quantity: wasteQty,
       reason: wasteReason,
     });
@@ -56,10 +59,10 @@ export default function WasteRedistributionPage() {
     }
   };
 
-  const handleRedistSubmit = (e: React.FormEvent) => {
+  const handleRedistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = recordRedistribution({
-      itemId: redItemId,
+    const res = await recordRedistribution({
+      itemId: activeRedItemId,
       quantity: redQty,
       destination: redDestination,
     });
@@ -122,7 +125,7 @@ export default function WasteRedistributionPage() {
                   Menu Item
                 </label>
                 <select
-                  value={wasteItemId}
+                  value={activeWasteItemId}
                   onChange={(e) => setWasteItemId(e.target.value)}
                   className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-sm text-white focus:outline-none"
                 >
@@ -204,7 +207,7 @@ export default function WasteRedistributionPage() {
                   Menu Item
                 </label>
                 <select
-                  value={redItemId}
+                  value={activeRedItemId}
                   onChange={(e) => setRedItemId(e.target.value)}
                   className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-sm text-white focus:outline-none"
                 >

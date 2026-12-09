@@ -4,19 +4,29 @@ import React, { useState } from "react";
 import { Clock, Plus, UtensilsCrossed, X } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
 import { type MealPeriod, useKitchenStore } from "@/lib/kitchen-store";
+import { useToast } from "@/components/toast-provider";
 
 export default function MenusManagementPage() {
   const { menus, toggleMenuStatus, addMenu } = useKitchenStore();
+  const toast = useToast();
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState("");
   const [mealType, setMealType] = useState<MealPeriod>("lunch");
   const [openTime, setOpenTime] = useState("08:00 AM");
   const [closeTime, setCloseTime] = useState("11:15 AM");
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    addMenu({ title: title.trim(), mealType, openTime, closeTime });
+    const res = await addMenu({ title: title.trim(), mealType, openTime, closeTime });
+    if (!res.ok) {
+      toast.error(res.error ?? "Could not create menu.", "Menu Not Created");
+      return;
+    }
+    toast.success(
+      "Tomorrow's menu created with dishes and pickup slots copied from the last one.",
+      "Menu Created"
+    );
     setTitle("");
     setShowCreate(false);
   };
@@ -78,7 +88,7 @@ export default function MenusManagementPage() {
                     type="button"
                     onClick={() => toggleMenuStatus(m.id)}
                     className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-85 ${statusPill}`}
-                    title="Click to cycle window status"
+                    title="Click to close or reopen pre-orders"
                   >
                     {m.status.replace("_", " ")}
                   </button>

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routes import auth, bookings, menu, users
+from api.routes import auth, bookings, feedback, kitchen, menu, operations, users
 from core.config import settings
 from db.connection import pool
 
@@ -33,6 +33,9 @@ app.include_router(auth.router)
 app.include_router(menu.router)
 app.include_router(bookings.router)
 app.include_router(users.router)
+app.include_router(kitchen.router)
+app.include_router(operations.router)
+app.include_router(feedback.router)
 
 
 @app.get("/health")

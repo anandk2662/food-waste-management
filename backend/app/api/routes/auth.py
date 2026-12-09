@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Response, status
 
 from core.config import settings
-from core.dependencies import get_current_user
+from core.dependencies import cookie_name_for, get_current_user
 from core.security import create_access_token
 from schemas.auth import (
     LoginRequest,
@@ -36,7 +36,7 @@ def _set_auth_cookie(response: Response, user: dict) -> None:
         portal_state=user["portal_state"],
     )
     response.set_cookie(
-        key="access_token",
+        key=cookie_name_for(user["portal_state"]),
         value=token,
         httponly=True,
         secure=settings.cookie_secure,
@@ -73,10 +73,10 @@ def register(
 @router.post("/logout")
 def logout(
     response: Response,
-    _current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     response.delete_cookie(
-        key="access_token",
+        key=cookie_name_for(current_user["portal_state"]),
         path="/",
         samesite="lax",
     )

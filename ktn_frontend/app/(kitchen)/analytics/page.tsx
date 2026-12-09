@@ -5,17 +5,17 @@ import { BarChart3, MessageSquareHeart, Star, TrendingDown } from "lucide-react"
 import { KitchenShell } from "@/components/kitchen-shell";
 import { getTotalPreorders, useKitchenStore } from "@/lib/kitchen-store";
 
-const WEEKLY_WASTE_TREND = [
-  { day: "Mon", prepared: 560, wasted: 36 },
-  { day: "Tue", prepared: 580, wasted: 29 },
-  { day: "Wed", prepared: 610, wasted: 24 },
-  { day: "Thu", prepared: 590, wasted: 19 },
-  { day: "Fri", prepared: 620, wasted: 14 },
-  { day: "Sat", prepared: 440, wasted: 9 },
-];
-
 export default function AnalyticsPage() {
-  const { production, wasteRecords, feedback } = useKitchenStore();
+  const { production, wasteRecords, feedback, wasteTrend } = useKitchenStore();
+
+  // Last 7 days from /api/v1/analytics/waste-trend
+  const maxTrendWasted = Math.max(1, ...wasteTrend.map((r) => r.wasted));
+  const firstWasted = wasteTrend[0]?.wasted ?? 0;
+  const lastWasted = wasteTrend[wasteTrend.length - 1]?.wasted ?? 0;
+  const trendChangePct =
+    firstWasted > 0
+      ? Math.round(((lastWasted - firstWasted) / firstWasted) * 100)
+      : null;
 
   const totalPreorders = production.reduce(
     (s, p) => s + getTotalPreorders(p),
@@ -134,24 +134,26 @@ export default function AnalyticsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-display text-2xl font-bold text-white">
-                  6-Day Waste Reduction Trend
+                  7-Day Waste Trend
                 </h3>
                 <p className="text-xs text-[#9CB092]">
-                  Wasted portions dropping as pre-order adoption grows
+                  Wasted units per day, from recorded waste logs
                 </p>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#90A955]/20 text-[#E9F4A3] px-3 py-1 text-xs font-bold">
                 <TrendingDown className="w-3.5 h-3.5" />
-                -68% vs Mon
+                {trendChangePct === null
+                  ? "No baseline yet"
+                  : `${trendChangePct > 0 ? "+" : ""}${trendChangePct}% vs ${wasteTrend[0]?.day}`}
               </span>
             </div>
 
-            <div className="grid grid-cols-6 gap-3 items-end h-52 pt-4">
-              {WEEKLY_WASTE_TREND.map((row) => {
-                const heightPct = Math.round((row.wasted / 40) * 100);
+            <div className="grid grid-cols-7 gap-3 items-end h-52 pt-4">
+              {wasteTrend.map((row, idx) => {
+                const heightPct = Math.round((row.wasted / maxTrendWasted) * 100);
                 return (
                   <div
-                    key={row.day}
+                    key={`${row.day}-${idx}`}
                     className="flex flex-col items-center gap-2 h-full justify-end"
                   >
                     <span className="text-xs font-bold text-[#E9F4A3]">

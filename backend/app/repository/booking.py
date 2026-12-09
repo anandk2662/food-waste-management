@@ -236,6 +236,9 @@ def _booking_base_select() -> str:
             ps.counter,
             m.pre_order_close_at AS cutoff_at,
             b.created_at,
+            EXISTS (
+                SELECT 1 FROM feedback f WHERE f.booking_id = b.id
+            ) AS feedback_submitted,
             CASE
                 WHEN b.status IN ('ordered', 'preparing', 'ready') THEN (
                     SELECT COUNT(*)::int

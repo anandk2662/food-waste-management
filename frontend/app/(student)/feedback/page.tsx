@@ -27,20 +27,27 @@ export default function FeedbackPage() {
     pendingBookings.find((b) => b.id === selectedBookingId) ??
     pendingBookings[0];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePending) return;
-    submitFeedback({
-      bookingId: activePending.id,
-      rating,
-      portionFit,
-      comment: comment.trim() || "Fresh, warm, and well-portioned!",
-    });
-    setComment("");
-    toast.success(
-      "Feedback recorded! Thank you for helping cut campus food waste.",
-      "Review Submitted"
-    );
+    try {
+      await submitFeedback({
+        bookingId: activePending.id,
+        rating,
+        portionFit,
+        comment: comment.trim() || "Fresh, warm, and well-portioned!",
+      });
+      setComment("");
+      toast.success(
+        "Feedback recorded! Thank you for helping cut campus food waste.",
+        "Review Submitted"
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not submit feedback.",
+        "Feedback Failed"
+      );
+    }
   };
 
   return (
