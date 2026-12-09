@@ -70,4 +70,7 @@ def lock_item_stock(cur, meal_item_id: str) -> dict:
     if not cur.fetchone():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meal item not found")
     cur.execute(f"{STOCK_SELECT} WHERE mi.id = %s;", (meal_item_id,))
-    return with_remaining(cur.fetchone())
+    stock_row = cur.fetchone()
+    if not stock_row:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meal item not found")
+    return with_remaining(stock_row)

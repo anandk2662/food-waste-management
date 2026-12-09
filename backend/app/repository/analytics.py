@@ -23,7 +23,7 @@ def get_summary_raw() -> dict:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(query)
-            return cur.fetchone()
+            return cur.fetchone() or {}
 
 
 def get_waste_breakdown_raw(days: int = 7) -> dict:
@@ -85,7 +85,7 @@ def get_demand_metrics_raw() -> dict:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(query)
-            return cur.fetchone()
+            return cur.fetchone() or {}
 
 
 def get_operations_metrics_raw() -> dict:
@@ -104,4 +104,4 @@ def get_operations_metrics_raw() -> dict:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(query)
-            return cur.fetchone()
+            return cur.fetchone() or {}

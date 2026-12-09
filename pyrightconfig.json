@@ -1,0 +1,34 @@
+{
+  "include": [
+    "backend/app",
+    "backend/tests",
+    "database/seed"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/.venv",
+    "**/.next",
+    "**/__pycache__"
+  ],
+  "venvPath": "backend/app",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "extraPaths": [
+    "backend/app",
+    "database/seed"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "backend/app",
+      "extraPaths": ["backend/app"]
+    },
+    {
+      "root": "backend/tests",
+      "extraPaths": ["backend/app", "backend/tests"]
+    },
+    {
+      "root": "database/seed",
+      "extraPaths": ["backend/app", "database/seed"]
+    }
+  ]
+}

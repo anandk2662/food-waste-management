@@ -63,7 +63,7 @@ def _get_counter_order(cur, order_id: str) -> dict:
         f"{COUNTER_ORDER_SELECT} WHERE co.id = %s GROUP BY co.id, u.name;",
         (order_id,),
     )
-    return cur.fetchone()
+    return cur.fetchone() or {}
 
 
 def create_counter_order(lines: list[tuple[str, int]], actor_id: str) -> dict:
@@ -248,7 +248,7 @@ def waste_trend(days: int) -> list[dict]:
                 JOIN menus m ON m.id = mi.menu_id
                 WHERE m.menu_date = d::date
             ), 0)::int AS wasted
-        FROM generate_series(CURRENT_DATE - (%s::int - 1), CURRENT_DATE::timestamp, INTERVAL '1 day') AS d
+        FROM generate_series((CURRENT_DATE - (%s::int - 1))::timestamp, CURRENT_DATE::timestamp, INTERVAL '1 day') AS d
         ORDER BY d;
     """
     with get_connection() as conn:

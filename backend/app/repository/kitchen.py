@@ -160,7 +160,7 @@ def update_token_status(booking_id: str, new_status: str, actor_id: str) -> dict
                 )
                 _record_attendance(cur, booking_id, "no-show", actor_id)
 
-            return _get_token(cur, booking_id)
+            return _get_token(cur, booking_id) or {}
 
 
 def _record_attendance(cur, booking_id: str, outcome: str, actor_id: str) -> None:
