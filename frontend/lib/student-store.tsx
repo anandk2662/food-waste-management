@@ -368,19 +368,30 @@ function mapApiFeedback(f: ApiFeedbackOut): FeedbackEntry {
   };
 }
 
+interface ApiNotificationOut {
+  id: string;
+  type: "reminder" | "ready" | "waste_impact" | "feedback";
+  title: string;
+  message: string;
+  is_read: boolean;
+  sent_at: string;
+}
+
 interface StudentData {
   menus: MealMenu[];
   menuItems: MenuItem[];
   pickupSlots: PickupSlot[];
   bookings: Booking[];
   feedbackList: FeedbackEntry[];
+  notifications: AppNotification[];
 }
 
 async function fetchStudentData(): Promise<StudentData> {
-  const [apiMenus, apiBookings, apiFeedback] = await Promise.all([
+  const [apiMenus, apiBookings, apiFeedback, apiNotifs] = await Promise.all([
     apiFetch<ApiMenuSummary[]>("/api/v1/menus"),
     apiFetch<ApiBookingOut[]>("/api/v1/bookings"),
     apiFetch<ApiFeedbackOut[]>("/api/v1/feedback/mine"),
+    apiFetch<ApiNotificationOut[]>("/api/v1/notifications").catch(() => []),
   ]);
 
   return {
@@ -435,6 +446,14 @@ async function fetchStudentData(): Promise<StudentData> {
     ),
     bookings: apiBookings.map(mapApiBooking),
     feedbackList: apiFeedback.map(mapApiFeedback),
+    notifications: apiNotifs.map((n) => ({
+      id: n.id,
+      type: n.type,
+      title: n.title,
+      message: n.message,
+      sentAt: `${formatDateLabel(n.sent_at.slice(0, 10))}, ${formatTimeShort(n.sent_at)}`,
+      read: n.is_read,
+    })),
   };
 }
 
@@ -480,6 +499,7 @@ export function StudentStoreProvider({
     setPickupSlots(data.pickupSlots);
     setBookings(data.bookings);
     setFeedbackList(data.feedbackList);
+    setNotifications(data.notifications);
     setIsLiveBackend(true);
   }, []);
 
@@ -635,6 +655,11 @@ export function StudentStoreProvider({
 
   const markAllNotificationsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    if (isAuthenticated && isLiveBackend) {
+      void apiFetch("/api/v1/notifications/read-all", { method: "PATCH" }).catch(
+        () => undefined
+      );
+    }
   };
 
   const switchUserRole = (role: UserRole) => {

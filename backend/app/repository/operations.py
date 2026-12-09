@@ -121,6 +121,25 @@ def advance_counter_order(order_id: str) -> dict:
             return _get_counter_order(cur, order_id)
 
 
+def set_counter_order_status(order_id: str, target_status: str) -> dict:
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT status FROM counter_orders WHERE id = %s FOR UPDATE;", (order_id,))
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Counter order not found")
+            if row["status"] == "collected":
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Collected counter orders cannot change status",
+                )
+            cur.execute(
+                "UPDATE counter_orders SET status = %s, updated_at = NOW() WHERE id = %s;",
+                (target_status, order_id),
+            )
+            return _get_counter_order(cur, order_id)
+
+
 # ---------- Waste ----------
 WASTE_SELECT = """
     SELECT

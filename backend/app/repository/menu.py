@@ -16,6 +16,65 @@ def set_menu_status(menu_id: str, new_status: str) -> bool:
             return cur.fetchone() is not None
 
 
+def update_menu_fields(
+    menu_id: str,
+    *,
+    title: str | None = None,
+    open_at: datetime | None = None,
+    close_at: datetime | None = None,
+    status_val: str | None = None,
+) -> bool:
+    sets: list[str] = ["updated_at = NOW()"]
+    params: list = []
+    if title is not None:
+        sets.append("title = %s")
+        params.append(title.strip())
+    if open_at is not None:
+        sets.append("pre_order_open_at = %s")
+        params.append(open_at)
+    if close_at is not None:
+        sets.append("pre_order_close_at = %s")
+        params.append(close_at)
+    if status_val is not None:
+        sets.append("status = %s")
+        params.append(status_val)
+    params.append(menu_id)
+
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"UPDATE menus SET {', '.join(sets)} WHERE id = %s RETURNING id;",
+                params,
+            )
+            return cur.fetchone() is not None
+
+
+def cancel_or_remove_menu(menu_id: str) -> bool:
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM menus WHERE id = %s FOR UPDATE;", (menu_id,))
+            if not cur.fetchone():
+                return False
+            cur.execute(
+                """
+                SELECT COUNT(*)::int AS active_count
+                FROM bookings
+                WHERE menu_id = %s AND status IN ('ordered', 'preparing', 'ready');
+                """,
+                (menu_id,),
+            )
+            if cur.fetchone()["active_count"] > 0:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Cannot remove a menu with active pre-orders",
+                )
+            cur.execute(
+                "UPDATE menus SET status = 'cancelled', updated_at = NOW() WHERE id = %s;",
+                (menu_id,),
+            )
+            return True
+
+
 def create_menu_from_template(
     *,
     menu_date: date,

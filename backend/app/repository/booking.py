@@ -410,7 +410,7 @@ def assign_booking_rack(booking_id: str, rack_slot: str) -> dict:
     return get_booking_detail_raw(booking_id)
 
 
-def verify_booking_qr(qr_payload: str) -> dict:
+def verify_booking_qr(qr_payload: str, actor_id: str | None = None) -> dict:
     """
     Redeem a pickup token inside one transaction.
 
@@ -418,16 +418,16 @@ def verify_booking_qr(qr_payload: str) -> dict:
     from redeeming the same order. All state changes commit together.
     """
     value = qr_payload.strip()
-    if value.startswith("VERDANT:"):
+    if value.upper().startswith("VERDANT:"):
         parts = value.split(":")
         if len(parts) != 3:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="QR payload is invalid",
             )
-        token_code = parts[1].strip()
+        token_code = parts[1].strip().upper()
     else:
-        token_code = value
+        token_code = value.upper()
 
     if not token_code:
         raise HTTPException(
@@ -444,6 +444,7 @@ def verify_booking_qr(qr_payload: str) -> dict:
                     mt.code AS token_code,
                     mt.status AS token_status,
                     b.id AS booking_id,
+                    b.user_id,
                     b.status AS booking_status,
                     b.portion,
                     b.quantity,
@@ -459,7 +460,7 @@ def verify_booking_qr(qr_payload: str) -> dict:
                 JOIN users u ON u.id = b.user_id
                 JOIN meal_items mi ON mi.id = b.meal_item_id
                 JOIN pickup_slots ps ON ps.id = b.pickup_slot_id
-                WHERE mt.code = %s
+                WHERE UPPER(mt.code) = %s
                 FOR UPDATE OF mt, b;
                 """,
                 (token_code,),
@@ -511,16 +512,19 @@ def verify_booking_qr(qr_payload: str) -> dict:
 
             cur.execute(
                 """
-                INSERT INTO attendance (booking_id, outcome, recorded_at)
-                VALUES (%s, 'collected', NOW())
+                INSERT INTO attendance (booking_id, outcome, recorded_by, recorded_at)
+                VALUES (%s, 'collected', %s, NOW())
                 ON CONFLICT (booking_id) DO UPDATE
-                    SET outcome = 'collected', recorded_at = NOW();
+                    SET outcome = 'collected',
+                        recorded_by = COALESCE(EXCLUDED.recorded_by, attendance.recorded_by),
+                        recorded_at = NOW();
                 """,
-                (record["booking_id"],),
+                (record["booking_id"], actor_id),
             )
 
     return {
         "booking_id": record["booking_id"],
+        "user_id": record["user_id"],
         "token_code": record["token_code"],
         "student_name": record["student_name"],
         "institutional_id": record["institutional_id"],

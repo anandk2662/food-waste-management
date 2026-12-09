@@ -55,6 +55,7 @@ def upsert_production(meal_item_id: str, planned_qty: int, prepared_qty: int, ac
 TOKEN_SELECT = """
     SELECT
         b.id,
+        b.user_id,
         mt.code AS token_code,
         u.name AS customer_name,
         u.role AS customer_role,
@@ -64,6 +65,7 @@ TOKEN_SELECT = """
         b.quantity,
         ps.label AS pickup_slot,
         ps.counter,
+        COALESCE(b.rack_slot, 'Unassigned') AS rack_slot,
         CASE WHEN a.outcome = 'no-show' THEN 'no-show' ELSE b.status END AS status,
         mt.status AS token_status,
         mt.issued_at,

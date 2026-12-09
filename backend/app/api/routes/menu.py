@@ -4,8 +4,21 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 
 from core.dependencies import KITCHEN_ROLES, get_current_user, require_roles
-from schemas.menu import MealPeriod, MenuCreateRequest, MenuStatusRequest, MenuSummaryOut
-from services.menus import change_menu_status, create_menu, get_menu_detail, list_menus
+from schemas.menu import (
+    MealPeriod,
+    MenuCreateRequest,
+    MenuStatusRequest,
+    MenuSummaryOut,
+    MenuUpdateRequest,
+)
+from services.menus import (
+    change_menu_status,
+    create_menu,
+    get_menu_detail,
+    list_menus,
+    remove_menu,
+    update_menu,
+)
 
 router = APIRouter(
     prefix="/api/v1/menus",
@@ -38,6 +51,15 @@ def create_new_menu(
     return create_menu(data)
 
 
+@router.patch("/{menu_id}", response_model=MenuSummaryOut)
+def patch_menu(
+    menu_id: UUID,
+    data: MenuUpdateRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return update_menu(str(menu_id), data)
+
+
 @router.patch("/{menu_id}/status", response_model=MenuSummaryOut)
 def update_menu_status(
     menu_id: UUID,
@@ -45,3 +67,11 @@ def update_menu_status(
     _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
 ):
     return change_menu_status(str(menu_id), data.status)
+
+
+@router.delete("/{menu_id}")
+def delete_menu(
+    menu_id: UUID,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return remove_menu(str(menu_id))

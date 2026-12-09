@@ -35,7 +35,26 @@ class ProductionItemOut(BaseModel):
     remaining_qty: int
 
 
+class DemandItemOut(BaseModel):
+    meal_item_id: UUID
+    menu_id: UUID
+    menu_date: date
+    meal_period: MealPeriod
+    name: str
+    unit: str
+    preorder_half: int
+    preorder_regular: int
+    preorder_large: int
+    total_preorders: int
+
+
 class ProductionUpdateRequest(BaseModel):
+    planned_qty: int = Field(ge=0, le=100000)
+    prepared_qty: int = Field(ge=0, le=100000)
+
+
+class ProductionPostRequest(BaseModel):
+    meal_item_id: UUID
     planned_qty: int = Field(ge=0, le=100000)
     prepared_qty: int = Field(ge=0, le=100000)
 
@@ -52,6 +71,7 @@ class KitchenTokenOut(BaseModel):
     quantity: int
     pickup_slot: str
     counter: str
+    rack_slot: str = "Unassigned"
     status: TokenStatus
     token_status: Literal["active", "redeemed", "invalidated"]
     issued_at: datetime
@@ -77,6 +97,10 @@ class CounterOrderLineIn(BaseModel):
 
 class CounterOrderCreateRequest(BaseModel):
     items: list[CounterOrderLineIn] = Field(min_length=1, max_length=30)
+
+
+class CounterOrderStatusRequest(BaseModel):
+    status: Literal["preparing", "ready"]
 
 
 class CounterOrderLineOut(BaseModel):

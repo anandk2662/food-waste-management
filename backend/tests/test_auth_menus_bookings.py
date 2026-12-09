@@ -383,6 +383,7 @@ class AuthMenusBookingsTests(unittest.TestCase):
         staff_result = self.client.patch(
             f"/api/v1/bookings/{BOOKING_ID}/rack",
             json={"rack_slot": "Rack B - Shelf 3"},
+            headers={"X-Portal": "staff"},
         )
         self.assertEqual(staff_result.status_code, 200)
         self.assertEqual(staff_result.json()["rack_slot"], "Rack B - Shelf 3")
@@ -424,7 +425,8 @@ class AuthMenusBookingsTests(unittest.TestCase):
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.json()["rack_slot"], "Rack B - Shelf 3")
         mock_verify.assert_called_once_with(
-            "VERDANT:FWR-LCH-4829:" + str(BOOKING_ID)
+            "VERDANT:FWR-LCH-4829:" + str(BOOKING_ID),
+            actor_id=str(COUNTER_ID),
         )
 
     @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)

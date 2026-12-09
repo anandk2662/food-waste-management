@@ -12,6 +12,7 @@ from repository.booking import (
     verify_booking_qr,
 )
 from schemas.booking import BookingCreateRequest
+from services.notifications import notify_user
 
 
 def _enrich_booking(row: dict, now: datetime) -> dict:
@@ -35,6 +36,15 @@ def place_booking(data: BookingCreateRequest, current_user: dict) -> dict:
         portion=data.portion,
         quantity=data.quantity,
         choice_notes=data.choice_notes,
+    )
+    notify_user(
+        user_id=str(current_user["id"]),
+        notif_type="waste_impact",
+        title=f"Token {created['token_code']} Issued",
+        message=(
+            f"{created['quantity']}x {created['item_name']} ({created['portion']}) "
+            f"reserved for {created['pickup_slot_label']} at {created['counter']}."
+        ),
     )
     return _enrich_booking(created, datetime.now(timezone.utc))
 
@@ -72,6 +82,12 @@ def cancel_booking(booking_id: str, current_user: dict) -> dict:
         booking_id=booking_id,
         user_id=str(current_user["id"]),
     )
+    notify_user(
+        user_id=str(current_user["id"]),
+        notif_type="reminder",
+        title=f"Booking {updated['token_code']} Cancelled",
+        message=f"Your pre-order for {updated['item_name']} was cancelled before cutoff.",
+    )
     return _enrich_booking(updated, datetime.now(timezone.utc))
 
 
@@ -107,8 +123,25 @@ def get_booking_token(booking_id: str, current_user: dict) -> dict:
 
 
 def assign_rack(booking_id: str, rack_slot: str) -> dict:
-    return assign_booking_rack(booking_id, rack_slot)
+    updated = assign_booking_rack(booking_id, rack_slot)
+    notify_user(
+        user_id=str(updated["user_id"]),
+        notif_type="ready",
+        title="Meal Ready for Pickup!",
+        message=(
+            f"{updated['item_name']} ({updated['token_code']}) is placed in "
+            f"{updated['rack_slot']} at {updated['counter']}."
+        ),
+    )
+    return _enrich_booking(updated, datetime.now(timezone.utc))
 
 
-def verify_qr(qr_payload: str) -> dict:
-    return verify_booking_qr(qr_payload)
+def verify_qr(qr_payload: str, actor_id: str | None = None) -> dict:
+    redeemed = verify_booking_qr(qr_payload, actor_id=actor_id)
+    notify_user(
+        user_id=str(redeemed.get("user_id") or ""),
+        notif_type="feedback",
+        title="Meal Collected — Share Feedback",
+        message=f"Hope you enjoyed {redeemed['item_name']}! Rate your portion size.",
+    )
+    return redeemed

@@ -3,12 +3,14 @@ from datetime import date, datetime, time, timedelta, timezone
 from fastapi import HTTPException, status
 
 from repository.menu import (
+    cancel_or_remove_menu,
     create_menu_from_template,
     get_menu_by_id_raw,
     list_menus_raw,
     set_menu_status,
+    update_menu_fields,
 )
-from schemas.menu import MenuCreateRequest, WindowStatus
+from schemas.menu import MenuCreateRequest, MenuUpdateRequest, WindowStatus
 
 
 def _compute_window_status(menu: dict, now: datetime) -> tuple[WindowStatus, str]:
@@ -110,6 +112,46 @@ def change_menu_status(menu_id: str, new_status: str) -> dict:
             detail="Menu not found",
         )
     return get_menu_detail(menu_id)
+
+
+def update_menu(menu_id: str, data: MenuUpdateRequest) -> dict:
+    existing = get_menu_by_id_raw(menu_id)
+    if not existing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Menu not found",
+        )
+
+    local_tz = datetime.now().astimezone().tzinfo
+    open_at = existing["pre_order_open_at"]
+    close_at = existing["pre_order_close_at"]
+    if data.open_time is not None:
+        open_at = datetime.combine(open_at.date(), _parse_clock(data.open_time), tzinfo=local_tz)
+    if data.close_time is not None:
+        close_at = datetime.combine(existing["menu_date"], _parse_clock(data.close_time), tzinfo=local_tz)
+    if close_at <= open_at:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Pre-order close time must be after the open time",
+        )
+
+    update_menu_fields(
+        menu_id,
+        title=data.title,
+        open_at=open_at if data.open_time is not None else None,
+        close_at=close_at if data.close_time is not None else None,
+        status_val=data.status,
+    )
+    return get_menu_detail(menu_id)
+
+
+def remove_menu(menu_id: str) -> dict:
+    if not cancel_or_remove_menu(menu_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Menu not found",
+        )
+    return {"message": "Menu cancelled"}
 
 
 def get_menu_detail(menu_id: str) -> dict:

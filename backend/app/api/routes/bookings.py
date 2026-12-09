@@ -41,7 +41,7 @@ def verify_booking_qr(
     data: QrVerifyRequest,
     current_user: dict = Depends(require_roles("kitchen", "counter", "admin")),
 ):
-    return verify_qr(data.qr_payload)
+    return verify_qr(data.qr_payload, actor_id=str(current_user["id"]))
 
 
 @router.get("", response_model=list[BookingOut])

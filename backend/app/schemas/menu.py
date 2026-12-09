@@ -57,6 +57,13 @@ class MenuStatusRequest(BaseModel):
     status: Literal["open", "closed"]
 
 
+class MenuUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=150)
+    open_time: str | None = Field(default=None, min_length=3, max_length=10)
+    close_time: str | None = Field(default=None, min_length=3, max_length=10)
+    status: Literal["open", "closed"] | None = None
+
+
 class MenuSummaryOut(BaseModel):
     id: UUID
     menu_date: date

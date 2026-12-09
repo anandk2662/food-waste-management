@@ -58,8 +58,55 @@ export interface KitchenTokenOrder {
   quantity: number;
   pickupSlot: string;
   counter: string;
+  rackSlot: string;
   status: TokenStatus;
   issuedAt: string;
+}
+
+export interface QrVerifyResult {
+  booking_id: string;
+  token_code: string;
+  student_name: string;
+  institutional_id: string;
+  role: "student" | "faculty";
+  item_name: string;
+  portion: PortionSize;
+  quantity: number;
+  choice_notes: string;
+  counter: string;
+  rack_slot: string;
+  redeemed_at: string;
+}
+
+export interface AnalyticsDemand {
+  preorder_units: number;
+  counter_units: number;
+  total_demand_units: number;
+  preorder_share_pct: number;
+  counter_share_pct: number;
+  total_bookings: number;
+  no_show_count: number;
+  no_show_rate_pct: number;
+}
+
+export interface AnalyticsOperations {
+  preordered_units: number;
+  collected_units: number;
+  collection_rate_pct: number;
+  prepared_units: number;
+  served_units: number;
+  prepared_vs_served_pct: number;
+  wasted_units: number;
+  redistributed_units: number;
+  served_vs_wasted_pct: number;
+}
+
+export interface AnalyticsWaste {
+  total_wasted: number;
+  by_reason: { reason: string; quantity: number }[];
+  by_meal: { meal_period: string; quantity: number }[];
+  by_item: { item_name: string; quantity: number; unit: string }[];
+  trend: { day: string; prepared: number; wasted: number }[];
 }
 
 export interface CounterOrder {
@@ -162,6 +209,7 @@ interface ApiToken {
   quantity: number;
   pickup_slot: string;
   counter: string;
+  rack_slot?: string;
   status: TokenStatus | "cancelled";
   issued_at: string;
 }
@@ -260,6 +308,9 @@ interface KitchenData {
   menus: ManagedMenu[];
   feedback: KitchenFeedbackItem[];
   wasteTrend: WasteTrendPoint[];
+  analyticsDemand: AnalyticsDemand | null;
+  analyticsOperations: AnalyticsOperations | null;
+  analyticsWaste: AnalyticsWaste | null;
 }
 
 const EMPTY_DATA: KitchenData = {
@@ -271,6 +322,9 @@ const EMPTY_DATA: KitchenData = {
   menus: [],
   feedback: [],
   wasteTrend: [],
+  analyticsDemand: null,
+  analyticsOperations: null,
+  analyticsWaste: null,
 };
 
 async function fetchKitchenData(): Promise<KitchenData> {
@@ -283,6 +337,9 @@ async function fetchKitchenData(): Promise<KitchenData> {
     menus,
     feedback,
     trend,
+    analyticsDemand,
+    analyticsOperations,
+    analyticsWaste,
   ] = await Promise.all([
     apiFetch<ApiProductionItem[]>("/api/v1/kitchen/production"),
     apiFetch<ApiToken[]>("/api/v1/kitchen/tokens"),
@@ -292,6 +349,9 @@ async function fetchKitchenData(): Promise<KitchenData> {
     apiFetch<ApiMenu[]>("/api/v1/menus"),
     apiFetch<ApiFeedback[]>("/api/v1/feedback"),
     apiFetch<WasteTrendPoint[]>("/api/v1/analytics/waste-trend?days=7"),
+    apiFetch<AnalyticsDemand>("/api/v1/analytics/demand").catch(() => null),
+    apiFetch<AnalyticsOperations>("/api/v1/analytics/operations").catch(() => null),
+    apiFetch<AnalyticsWaste>("/api/v1/analytics/waste?days=7").catch(() => null),
   ]);
 
   return {
@@ -326,6 +386,7 @@ async function fetchKitchenData(): Promise<KitchenData> {
         quantity: t.quantity,
         pickupSlot: t.pickup_slot,
         counter: t.counter,
+        rackSlot: t.rack_slot ?? "Unassigned",
         status: t.status as TokenStatus,
         issuedAt: formatTime(t.issued_at),
       })),
@@ -395,6 +456,9 @@ async function fetchKitchenData(): Promise<KitchenData> {
       prepared: t.prepared,
       wasted: t.wasted,
     })),
+    analyticsDemand,
+    analyticsOperations,
+    analyticsWaste,
   };
 }
 
@@ -413,6 +477,9 @@ interface KitchenStoreContextValue {
   menus: ManagedMenu[];
   feedback: KitchenFeedbackItem[];
   wasteTrend: WasteTrendPoint[];
+  analyticsDemand: AnalyticsDemand | null;
+  analyticsOperations: AnalyticsOperations | null;
+  analyticsWaste: AnalyticsWaste | null;
   isLiveBackend: boolean;
   refresh: () => Promise<void>;
   updateProduction: (
@@ -421,6 +488,8 @@ interface KitchenStoreContextValue {
     actualPreparedQty: number
   ) => Promise<void>;
   updateTokenStatus: (tokenId: string, status: TokenStatus) => Promise<void>;
+  assignTokenRack: (bookingId: string, rackSlot: string) => Promise<boolean>;
+  verifyAndRedeemQr: (qrPayload: string) => Promise<QrVerifyResult | null>;
   createCounterOrder: (
     cart: { itemId: string; quantity: number }[]
   ) => Promise<CounterOrder | null>;
@@ -537,6 +606,33 @@ export function KitchenStoreProvider({
         }),
       "Token Update Failed"
     );
+  };
+
+  const assignTokenRack = async (bookingId: string, rackSlot: string) => {
+    return runAction(
+      () =>
+        apiFetch(`/api/v1/bookings/${bookingId}/rack`, {
+          method: "PATCH",
+          body: JSON.stringify({ rack_slot: rackSlot }),
+        }),
+      "Rack Assignment Failed"
+    );
+  };
+
+  const verifyAndRedeemQr = async (
+    qrPayload: string
+  ): Promise<QrVerifyResult | null> => {
+    try {
+      const result = await apiFetch<QrVerifyResult>("/api/v1/bookings/verify-qr", {
+        method: "POST",
+        body: JSON.stringify({ qr_payload: qrPayload }),
+      });
+      await refresh();
+      return result;
+    } catch (err) {
+      toast.error(errorMessage(err, "QR verification failed."), "QR Scan Failed");
+      return null;
+    }
   };
 
   const createCounterOrder: KitchenStoreContextValue["createCounterOrder"] =
@@ -675,6 +771,8 @@ export function KitchenStoreProvider({
         refresh,
         updateProduction,
         updateTokenStatus,
+        assignTokenRack,
+        verifyAndRedeemQr,
         createCounterOrder,
         advanceCounterOrder,
         recordWaste,
