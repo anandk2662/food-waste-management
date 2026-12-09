@@ -36,6 +36,7 @@ const MOBILE_PILL_NAV = [
   { href: "/tokens", label: "Tokens", icon: QrCode },
   { href: "/counter-orders", label: "POS", icon: ShoppingCart },
   { href: "/production", label: "Prep", icon: ClipboardList },
+  { href: "/menus", label: "Menus", icon: UtensilsCrossed },
   { href: "/waste", label: "Waste", icon: Recycle },
 ];
 

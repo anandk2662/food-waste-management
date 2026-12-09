@@ -5,18 +5,28 @@ from fastapi import APIRouter, Depends, Query, status
 
 from core.dependencies import KITCHEN_ROLES, get_current_user, require_roles
 from schemas.menu import (
+    MealItemCreateRequest,
+    MealItemOut,
+    MealItemUpdateRequest,
     MealPeriod,
     MenuCreateRequest,
     MenuStatusRequest,
     MenuSummaryOut,
     MenuUpdateRequest,
+    PickupSlotCreateRequest,
+    PickupSlotOut,
 )
 from services.menus import (
+    add_menu_item,
+    add_pickup_slot,
     change_menu_status,
     create_menu,
+    edit_menu_item,
     get_menu_detail,
     list_menus,
     remove_menu,
+    remove_menu_item,
+    remove_pickup_slot,
     update_menu,
 )
 
@@ -75,3 +85,49 @@ def delete_menu(
     _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
 ):
     return remove_menu(str(menu_id))
+
+
+@router.post("/{menu_id}/items", response_model=MealItemOut, status_code=status.HTTP_201_CREATED)
+def create_dish_in_menu(
+    menu_id: UUID,
+    data: MealItemCreateRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return add_menu_item(str(menu_id), data)
+
+
+@router.patch("/{menu_id}/items/{item_id}", response_model=MealItemOut)
+def update_dish_in_menu(
+    menu_id: UUID,
+    item_id: UUID,
+    data: MealItemUpdateRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return edit_menu_item(str(menu_id), str(item_id), data)
+
+
+@router.delete("/{menu_id}/items/{item_id}")
+def delete_dish_from_menu(
+    menu_id: UUID,
+    item_id: UUID,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return remove_menu_item(str(menu_id), str(item_id))
+
+
+@router.post("/{menu_id}/slots", response_model=PickupSlotOut, status_code=status.HTTP_201_CREATED)
+def create_slot_in_menu(
+    menu_id: UUID,
+    data: PickupSlotCreateRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return add_pickup_slot(str(menu_id), data)
+
+
+@router.delete("/{menu_id}/slots/{slot_id}")
+def delete_slot_from_menu(
+    menu_id: UUID,
+    slot_id: UUID,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return remove_pickup_slot(str(menu_id), str(slot_id))

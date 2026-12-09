@@ -145,8 +145,32 @@ export interface RedistributionRecord {
 export interface MenuSlotConfig {
   id: string;
   label: string;
+  counter: string;
   capacity: number;
   booked: number;
+}
+
+export interface ManagedMenuItem {
+  id: string;
+  menuId: string;
+  name: string;
+  watermark: string;
+  subtitle: string;
+  description: string;
+  category: string;
+  artwork: string;
+  cardBg: string;
+  portions: PortionSize[];
+  unit: string;
+  price: number;
+  counterPrice: number;
+  calories: number;
+  dietaryTag: string;
+  prepTag: string;
+  preorderQuota: number;
+  remainingPreorderQuota: number;
+  orderableInAdvance: boolean;
+  wasteSavedPct: number;
 }
 
 export interface ManagedMenu {
@@ -156,8 +180,11 @@ export interface ManagedMenu {
   title: string;
   openTime: string;
   closeTime: string;
+  openClock: string;
+  closeClock: string;
   status: "open" | "closing_soon" | "closed";
   itemsCount: number;
+  items: ManagedMenuItem[];
   slots: MenuSlotConfig[];
 }
 
@@ -247,6 +274,29 @@ interface ApiRedistribution {
   recorded_at: string;
 }
 
+interface ApiMenuItem {
+  id: string;
+  menu_id: string;
+  name: string;
+  watermark: string;
+  subtitle: string;
+  description: string;
+  category: string;
+  artwork: string;
+  card_bg: string;
+  portions: PortionSize[];
+  unit: string;
+  price: number;
+  counter_price: number;
+  calories: number;
+  dietary_tag: string;
+  prep_tag: string;
+  preorder_quota?: number | null;
+  remaining_preorder_quota: number;
+  orderable_in_advance: boolean;
+  waste_saved_pct: number;
+}
+
 interface ApiMenu {
   id: string;
   menu_date: string;
@@ -255,8 +305,14 @@ interface ApiMenu {
   pre_order_open_at: string;
   pre_order_close_at: string;
   window_status: "open" | "closing_soon" | "closed";
-  items: unknown[];
-  pickup_slots: { id: string; label: string; capacity: number; booked: number }[];
+  items: ApiMenuItem[];
+  pickup_slots: {
+    id: string;
+    label: string;
+    counter?: string;
+    capacity: number;
+    booked: number;
+  }[];
 }
 
 interface ApiFeedback {
@@ -277,6 +333,14 @@ function formatTime(iso: string): string {
   const time = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   if (dt.toDateString() === new Date().toDateString()) return time;
   return `${dt.toLocaleDateString([], { month: "short", day: "numeric" })}, ${time}`;
+}
+
+function formatClock24(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return "08:00";
+  const hh = String(dt.getHours()).padStart(2, "0");
+  const mm = String(dt.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -327,7 +391,10 @@ const EMPTY_DATA: KitchenData = {
   analyticsWaste: null,
 };
 
-async function fetchKitchenData(): Promise<KitchenData> {
+async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
+  const prodQuery = productionDate
+    ? `/api/v1/kitchen/production?menu_date=${encodeURIComponent(productionDate)}`
+    : "/api/v1/kitchen/production";
   const [
     production,
     tokens,
@@ -341,7 +408,7 @@ async function fetchKitchenData(): Promise<KitchenData> {
     analyticsOperations,
     analyticsWaste,
   ] = await Promise.all([
-    apiFetch<ApiProductionItem[]>("/api/v1/kitchen/production"),
+    apiFetch<ApiProductionItem[]>(prodQuery),
     apiFetch<ApiToken[]>("/api/v1/kitchen/tokens"),
     apiFetch<ApiCounterOrder[]>("/api/v1/counter-orders"),
     apiFetch<ApiWaste[]>("/api/v1/waste"),
@@ -432,11 +499,36 @@ async function fetchKitchenData(): Promise<KitchenData> {
       title: m.title,
       openTime: formatTime(m.pre_order_open_at),
       closeTime: formatTime(m.pre_order_close_at),
+      openClock: formatClock24(m.pre_order_open_at),
+      closeClock: formatClock24(m.pre_order_close_at),
       status: m.window_status,
       itemsCount: m.items.length,
+      items: m.items.map((it) => ({
+        id: it.id,
+        menuId: it.menu_id,
+        name: it.name,
+        watermark: it.watermark || it.name.split(" ")[0] || "",
+        subtitle: it.subtitle,
+        description: it.description,
+        category: it.category,
+        artwork: it.artwork,
+        cardBg: it.card_bg || "#C9D89D",
+        portions: it.portions?.length ? it.portions : ["Half", "Regular", "Large"],
+        unit: it.unit,
+        price: it.price,
+        counterPrice: it.counter_price,
+        calories: it.calories,
+        dietaryTag: it.dietary_tag,
+        prepTag: it.prep_tag,
+        preorderQuota: it.preorder_quota ?? it.remaining_preorder_quota,
+        remainingPreorderQuota: it.remaining_preorder_quota,
+        orderableInAdvance: it.orderable_in_advance,
+        wasteSavedPct: it.waste_saved_pct,
+      })),
       slots: m.pickup_slots.map((s) => ({
         id: s.id,
         label: s.label,
+        counter: s.counter || "Counter A",
         capacity: s.capacity,
         booked: s.booked,
       })),
@@ -504,13 +596,90 @@ interface KitchenStoreContextValue {
     quantity: number;
     destination: string;
   }) => Promise<{ ok: boolean; error?: string }>;
+  productionDate: string;
+  setProductionDate: (menuDate: string) => void;
   toggleMenuStatus: (menuId: string) => Promise<void>;
   addMenu: (params: {
     title: string;
     mealType: MealPeriod;
+    menuDate?: string;
     openTime: string;
     closeTime: string;
+    copyFromLatest?: boolean;
   }) => Promise<{ ok: boolean; error?: string }>;
+  updateMenu: (
+    menuId: string,
+    params: {
+      title?: string;
+      mealType?: MealPeriod;
+      menuDate?: string;
+      openTime?: string;
+      closeTime?: string;
+      status?: "open" | "closed";
+    }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  deleteMenu: (menuId: string) => Promise<{ ok: boolean; error?: string }>;
+  addMenuItem: (
+    menuId: string,
+    params: {
+      name: string;
+      subtitle: string;
+      description: string;
+      category: string;
+      artwork: string;
+      cardBg: string;
+      portions: PortionSize[];
+      unit: string;
+      price: number;
+      counterPrice: number;
+      calories: number;
+      dietaryTag: string;
+      prepTag: string;
+      preorderQuota: number;
+      orderableInAdvance: boolean;
+      wasteSavedPct: number;
+    }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  updateMenuItem: (
+    menuId: string,
+    itemId: string,
+    params: Partial<{
+      name: string;
+      subtitle: string;
+      description: string;
+      category: string;
+      artwork: string;
+      cardBg: string;
+      portions: PortionSize[];
+      unit: string;
+      price: number;
+      counterPrice: number;
+      calories: number;
+      dietaryTag: string;
+      prepTag: string;
+      preorderQuota: number;
+      orderableInAdvance: boolean;
+      wasteSavedPct: number;
+    }>
+  ) => Promise<{ ok: boolean; error?: string }>;
+  deleteMenuItem: (
+    menuId: string,
+    itemId: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  addPickupSlot: (
+    menuId: string,
+    params: {
+      startTime: string;
+      endTime: string;
+      counter: string;
+      capacity: number;
+      label?: string;
+    }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  deletePickupSlot: (
+    menuId: string,
+    slotId: string
+  ) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const KitchenStoreContext = createContext<KitchenStoreContextValue | null>(null);
@@ -525,6 +694,7 @@ export function KitchenStoreProvider({
   const [staffRole, setStaffRoleState] = useState<StaffRole>("kitchen");
   const [data, setData] = useState<KitchenData>(EMPTY_DATA);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
+  const [productionDate, setProductionDate] = useState<string>("");
 
   const staffName = authUser
     ? authUser.name
@@ -538,19 +708,19 @@ export function KitchenStoreProvider({
 
   const refresh = useCallback(async () => {
     try {
-      setData(await fetchKitchenData());
+      setData(await fetchKitchenData(productionDate || undefined));
       setIsLiveBackend(true);
     } catch {
       setIsLiveBackend(false);
     }
-  }, []);
+  }, [productionDate]);
 
   const authUserId = authUser?.id;
   useEffect(() => {
     if (!authUserId) return;
     let active = true;
     const load = () =>
-      fetchKitchenData()
+      fetchKitchenData(productionDate || undefined)
         .then((next) => {
           if (!active) return;
           setData(next);
@@ -565,7 +735,7 @@ export function KitchenStoreProvider({
       active = false;
       clearInterval(timer);
     };
-  }, [authUserId]);
+  }, [authUserId, productionDate]);
 
   // Runs a write, refreshes everything, and toasts the error on failure.
   const runAction = async (fn: () => Promise<unknown>, failTitle: string) => {
@@ -740,8 +910,10 @@ export function KitchenStoreProvider({
   const addMenu: KitchenStoreContextValue["addMenu"] = async ({
     title,
     mealType,
+    menuDate,
     openTime,
     closeTime,
+    copyFromLatest = true,
   }) => {
     try {
       await apiFetch("/api/v1/menus", {
@@ -749,14 +921,170 @@ export function KitchenStoreProvider({
         body: JSON.stringify({
           title,
           meal_type: mealType,
+          ...(menuDate ? { menu_date: menuDate } : {}),
           open_time: openTime,
           close_time: closeTime,
+          copy_from_latest: copyFromLatest,
         }),
       });
       await refresh();
       return { ok: true };
     } catch (err) {
       return { ok: false, error: errorMessage(err, "Could not create menu.") };
+    }
+  };
+
+  const updateMenu: KitchenStoreContextValue["updateMenu"] = async (
+    menuId,
+    { title, mealType, menuDate, openTime, closeTime, status }
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          ...(title !== undefined ? { title } : {}),
+          ...(mealType !== undefined ? { meal_type: mealType } : {}),
+          ...(menuDate ? { menu_date: menuDate } : {}),
+          ...(openTime !== undefined ? { open_time: openTime } : {}),
+          ...(closeTime !== undefined ? { close_time: closeTime } : {}),
+          ...(status !== undefined ? { status } : {}),
+        }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not update menu.") };
+    }
+  };
+
+  const deleteMenu: KitchenStoreContextValue["deleteMenu"] = async (menuId) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}`, { method: "DELETE" });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not remove menu.") };
+    }
+  };
+
+  const addMenuItem: KitchenStoreContextValue["addMenuItem"] = async (
+    menuId,
+    p
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}/items`, {
+        method: "POST",
+        body: JSON.stringify({
+          name: p.name,
+          subtitle: p.subtitle,
+          description: p.description,
+          category: p.category,
+          artwork: p.artwork,
+          card_bg: p.cardBg,
+          portions: p.portions,
+          unit: p.unit,
+          price: p.price,
+          counter_price: p.counterPrice,
+          calories: p.calories,
+          dietary_tag: p.dietaryTag,
+          prep_tag: p.prepTag,
+          preorder_quota: p.preorderQuota,
+          orderable_in_advance: p.orderableInAdvance,
+          waste_saved_pct: p.wasteSavedPct,
+        }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not add dish.") };
+    }
+  };
+
+  const updateMenuItem: KitchenStoreContextValue["updateMenuItem"] = async (
+    menuId,
+    itemId,
+    p
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}/items/${itemId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          ...(p.name !== undefined ? { name: p.name } : {}),
+          ...(p.subtitle !== undefined ? { subtitle: p.subtitle } : {}),
+          ...(p.description !== undefined ? { description: p.description } : {}),
+          ...(p.category !== undefined ? { category: p.category } : {}),
+          ...(p.artwork !== undefined ? { artwork: p.artwork } : {}),
+          ...(p.cardBg !== undefined ? { card_bg: p.cardBg } : {}),
+          ...(p.portions !== undefined ? { portions: p.portions } : {}),
+          ...(p.unit !== undefined ? { unit: p.unit } : {}),
+          ...(p.price !== undefined ? { price: p.price } : {}),
+          ...(p.counterPrice !== undefined ? { counter_price: p.counterPrice } : {}),
+          ...(p.calories !== undefined ? { calories: p.calories } : {}),
+          ...(p.dietaryTag !== undefined ? { dietary_tag: p.dietaryTag } : {}),
+          ...(p.prepTag !== undefined ? { prep_tag: p.prepTag } : {}),
+          ...(p.preorderQuota !== undefined ? { preorder_quota: p.preorderQuota } : {}),
+          ...(p.orderableInAdvance !== undefined
+            ? { orderable_in_advance: p.orderableInAdvance }
+            : {}),
+          ...(p.wasteSavedPct !== undefined ? { waste_saved_pct: p.wasteSavedPct } : {}),
+        }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not update dish.") };
+    }
+  };
+
+  const deleteMenuItem: KitchenStoreContextValue["deleteMenuItem"] = async (
+    menuId,
+    itemId
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}/items/${itemId}`, {
+        method: "DELETE",
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not delete dish.") };
+    }
+  };
+
+  const addPickupSlot: KitchenStoreContextValue["addPickupSlot"] = async (
+    menuId,
+    p
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}/slots`, {
+        method: "POST",
+        body: JSON.stringify({
+          start_time: p.startTime,
+          end_time: p.endTime,
+          counter: p.counter,
+          capacity: p.capacity,
+          ...(p.label ? { label: p.label } : {}),
+        }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not add pickup slot.") };
+    }
+  };
+
+  const deletePickupSlot: KitchenStoreContextValue["deletePickupSlot"] = async (
+    menuId,
+    slotId
+  ) => {
+    try {
+      await apiFetch(`/api/v1/menus/${menuId}/slots/${slotId}`, {
+        method: "DELETE",
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: errorMessage(err, "Could not delete pickup slot.") };
     }
   };
 
@@ -767,6 +1095,8 @@ export function KitchenStoreProvider({
         staffName,
         setStaffRole,
         ...data,
+        productionDate,
+        setProductionDate,
         isLiveBackend,
         refresh,
         updateProduction,
@@ -779,6 +1109,13 @@ export function KitchenStoreProvider({
         recordRedistribution,
         toggleMenuStatus,
         addMenu,
+        updateMenu,
+        deleteMenu,
+        addMenuItem,
+        updateMenuItem,
+        deleteMenuItem,
+        addPickupSlot,
+        deletePickupSlot,
       }}
     >
       {children}

@@ -1,9 +1,16 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
 from fastapi import HTTPException, status
 import psycopg.errors
 
 from db.connection import get_connection, get_transaction
+
+DEFAULT_SLOT_STARTS: dict[str, tuple[int, int]] = {
+    "breakfast": (8, 0),
+    "lunch": (12, 15),
+    "snacks": (16, 0),
+    "dinner": (19, 30),
+}
 
 
 def set_menu_status(menu_id: str, new_status: str) -> bool:
@@ -20,6 +27,8 @@ def update_menu_fields(
     menu_id: str,
     *,
     title: str | None = None,
+    meal_type: str | None = None,
+    menu_date: date | None = None,
     open_at: datetime | None = None,
     close_at: datetime | None = None,
     status_val: str | None = None,
@@ -29,6 +38,12 @@ def update_menu_fields(
     if title is not None:
         sets.append("title = %s")
         params.append(title.strip())
+    if meal_type is not None:
+        sets.append("meal_type = %s")
+        params.append(meal_type)
+    if menu_date is not None:
+        sets.append("menu_date = %s")
+        params.append(menu_date)
     if open_at is not None:
         sets.append("pre_order_open_at = %s")
         params.append(open_at)
@@ -40,13 +55,19 @@ def update_menu_fields(
         params.append(status_val)
     params.append(menu_id)
 
-    with get_transaction() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                f"UPDATE menus SET {', '.join(sets)} WHERE id = %s RETURNING id;",
-                params,
-            )
-            return cur.fetchone() is not None
+    try:
+        with get_transaction() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"UPDATE menus SET {', '.join(sets)} WHERE id = %s RETURNING id;",
+                    params,
+                )
+                return cur.fetchone() is not None
+    except psycopg.errors.UniqueViolation as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A menu for that date and meal period already exists",
+        ) from exc
 
 
 def cancel_or_remove_menu(menu_id: str) -> bool:
@@ -63,7 +84,8 @@ def cancel_or_remove_menu(menu_id: str) -> bool:
                 """,
                 (menu_id,),
             )
-            if cur.fetchone()["active_count"] > 0:
+            row = cur.fetchone()
+            if row and row["active_count"] > 0:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Cannot remove a menu with active pre-orders",
@@ -75,6 +97,32 @@ def cancel_or_remove_menu(menu_id: str) -> bool:
             return True
 
 
+def _insert_default_slots(
+    cur,
+    *,
+    menu_id: str,
+    menu_date: date,
+    meal_type: str,
+    tzinfo,
+) -> None:
+    hour, minute = DEFAULT_SLOT_STARTS.get(meal_type, (12, 15))
+    slot_base = datetime.combine(menu_date, time(hour, minute), tzinfo=tzinfo)
+    for idx, counter in enumerate(("Counter A", "Counter B")):
+        w_start = slot_base + timedelta(minutes=idx * 15)
+        w_end = w_start + timedelta(minutes=15)
+        label = (
+            f"{w_start.strftime('%I:%M').lstrip('0')} – "
+            f"{w_end.strftime('%I:%M %p').lstrip('0')}"
+        )
+        cur.execute(
+            """
+            INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
+            VALUES (%s, %s, %s, %s, %s, 60);
+            """,
+            (menu_id, label, w_start, w_end, counter),
+        )
+
+
 def create_menu_from_template(
     *,
     menu_date: date,
@@ -82,9 +130,10 @@ def create_menu_from_template(
     title: str,
     open_at: datetime,
     close_at: datetime,
+    copy_from_latest: bool = True,
 ) -> str:
-    """Create a menu and copy dishes + pickup slots from the latest earlier menu of
-    the same meal type (there is no per-dish editor in the UI yet)."""
+    """Create a menu, optionally copying dishes & pickup slots from the latest earlier
+    menu of the same meal type, and ensuring at least default pickup slots exist."""
     try:
         with get_transaction() as conn:
             with conn.cursor() as cur:
@@ -96,52 +145,81 @@ def create_menu_from_template(
                     """,
                     (menu_date, meal_type, title.strip(), open_at, close_at),
                 )
-                new_id = cur.fetchone()["id"]
+                row = cur.fetchone()
+                assert row is not None
+                new_id = row["id"]
 
-                cur.execute(
-                    """
-                    SELECT m.id, m.menu_date
-                    FROM menus m
-                    WHERE m.meal_type = %s AND m.id <> %s
-                      AND EXISTS (SELECT 1 FROM meal_items mi WHERE mi.menu_id = m.id)
-                    ORDER BY m.menu_date DESC
-                    LIMIT 1;
-                    """,
-                    (meal_type, new_id),
-                )
-                source = cur.fetchone()
-                if source:
+                copied_slots = False
+                if copy_from_latest:
                     cur.execute(
                         """
-                        INSERT INTO meal_items (
-                            menu_id, name, watermark, subtitle, description, category, artwork,
-                            card_bg, portion_options, unit, base_price, counter_price, calories,
-                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
-                            review_count, waste_saved_pct
-                        )
-                        SELECT
-                            %s, name, watermark, subtitle, description, category, artwork,
-                            card_bg, portion_options, unit, base_price, counter_price, calories,
-                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
-                            review_count, waste_saved_pct
-                        FROM meal_items
-                        WHERE menu_id = %s
-                        ORDER BY created_at;
+                        SELECT m.id, m.menu_date
+                        FROM menus m
+                        WHERE m.meal_type = %s AND m.id <> %s AND m.status <> 'cancelled'
+                          AND EXISTS (SELECT 1 FROM meal_items mi WHERE mi.menu_id = m.id)
+                        ORDER BY m.menu_date DESC
+                        LIMIT 1;
                         """,
-                        (new_id, source["id"]),
+                        (meal_type, new_id),
                     )
-                    day_shift = (menu_date - source["menu_date"]).days
-                    cur.execute(
-                        """
-                        INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
-                        SELECT %s, label,
-                               window_start + make_interval(days => %s::int),
-                               window_end + make_interval(days => %s::int),
-                               counter, capacity
-                        FROM pickup_slots
-                        WHERE menu_id = %s;
-                        """,
-                        (new_id, day_shift, day_shift, source["id"]),
+                    source = cur.fetchone()
+                    if source:
+                        cur.execute(
+                            """
+                            INSERT INTO meal_items (
+                                menu_id, name, watermark, subtitle, description, category, artwork,
+                                card_bg, portion_options, unit, base_price, counter_price, calories,
+                                dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
+                                review_count, waste_saved_pct
+                            )
+                            SELECT
+                                %s, name, watermark, subtitle, description, category, artwork,
+                                card_bg, portion_options, unit, base_price, counter_price, calories,
+                                dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
+                                review_count, waste_saved_pct
+                            FROM meal_items
+                            WHERE menu_id = %s
+                            ORDER BY created_at;
+                            """,
+                            (new_id, source["id"]),
+                        )
+                        cur.execute(
+                            """
+                            INSERT INTO production_records (meal_item_id, planned_qty, prepared_qty)
+                            SELECT id, preorder_quota + 10, preorder_quota + 10
+                            FROM meal_items
+                            WHERE menu_id = %s
+                            ON CONFLICT (meal_item_id) DO NOTHING;
+                            """,
+                            (new_id,),
+                        )
+                        day_shift = (menu_date - source["menu_date"]).days
+                        cur.execute(
+                            """
+                            INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
+                            SELECT %s, label,
+                                   window_start + make_interval(days => %s::int),
+                                   window_end + make_interval(days => %s::int),
+                                   counter, capacity
+                            FROM pickup_slots
+                            WHERE menu_id = %s;
+                            """,
+                            (new_id, day_shift, day_shift, source["id"]),
+                        )
+                        cur.execute(
+                            "SELECT COUNT(*)::int AS slot_count FROM pickup_slots WHERE menu_id = %s;",
+                            (new_id,),
+                        )
+                        slot_count_row = cur.fetchone()
+                        copied_slots = bool(slot_count_row and slot_count_row["slot_count"] > 0)
+
+                if not copied_slots:
+                    _insert_default_slots(
+                        cur,
+                        menu_id=str(new_id),
+                        menu_date=menu_date,
+                        meal_type=meal_type,
+                        tzinfo=open_at.tzinfo,
                     )
                 return str(new_id)
     except psycopg.errors.UniqueViolation as exc:
@@ -251,6 +329,7 @@ def _fetch_items_for_menus(cur, menu_ids: list) -> dict:
             mi.calories,
             mi.dietary_tag,
             mi.prep_tag,
+            mi.preorder_quota,
             GREATEST(
                 0,
                 mi.preorder_quota - COALESCE((
@@ -304,3 +383,192 @@ def _fetch_slots_for_menus(cur, menu_ids: list) -> dict:
     for r in rows:
         grouped.setdefault(r["menu_id"], []).append(r)
     return grouped
+
+
+def _get_item_by_id(cur, menu_id: str, item_id: str) -> dict | None:
+    grouped = _fetch_items_for_menus(cur, [menu_id])
+    for row in grouped.get(menu_id, []):
+        if str(row["id"]) == str(item_id):
+            return row
+    # Keys in grouped are UUID objects when queried via psycopg dict_row.
+    for rows in grouped.values():
+        for row in rows:
+            if str(row["id"]) == str(item_id):
+                return row
+    return None
+
+
+def create_meal_item(menu_id: str, data: dict) -> dict:
+    watermark = (data.get("watermark") or data["name"].split()[0])[:40]
+    counter_price = data.get("counter_price") or round(float(data["price"]) + 15.0, 2)
+    quota = int(data.get("preorder_quota", 50))
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id FROM menus WHERE id = %s AND status <> 'cancelled';",
+                (menu_id,),
+            )
+            if not cur.fetchone():
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Menu not found",
+                )
+            cur.execute(
+                """
+                INSERT INTO meal_items (
+                    menu_id, name, watermark, subtitle, description, category,
+                    artwork, card_bg, portion_options, unit, base_price,
+                    counter_price, calories, dietary_tag, prep_tag,
+                    preorder_quota, orderable_in_advance, waste_saved_pct
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, %s
+                )
+                RETURNING id;
+                """,
+                (
+                    menu_id,
+                    data["name"].strip(),
+                    watermark,
+                    data.get("subtitle", "").strip(),
+                    data.get("description", "").strip(),
+                    data.get("category", "Mains").strip(),
+                    data.get("artwork", "thali"),
+                    data.get("card_bg", "#C9D89D"),
+                    list(data.get("portions") or ["Half", "Regular", "Large"]),
+                    data.get("unit", "plate").strip(),
+                    data["price"],
+                    counter_price,
+                    data.get("calories", 420),
+                    data.get("dietary_tag", "Veg").strip(),
+                    data.get("prep_tag", "Smart Pick").strip(),
+                    quota,
+                    data.get("orderable_in_advance", True),
+                    data.get("waste_saved_pct", 92),
+                ),
+            )
+            row = cur.fetchone()
+            assert row is not None
+            new_item_id = str(row["id"])
+            cur.execute(
+                """
+                INSERT INTO production_records (meal_item_id, planned_qty, prepared_qty)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (meal_item_id) DO NOTHING;
+                """,
+                (new_item_id, quota + 10, quota + 10),
+            )
+            created = _get_item_by_id(cur, menu_id, new_item_id)
+            return created or {}
+
+
+def update_meal_item(menu_id: str, item_id: str, updates: dict) -> dict | None:
+    field_map = {
+        "name": "name",
+        "watermark": "watermark",
+        "subtitle": "subtitle",
+        "description": "description",
+        "category": "category",
+        "artwork": "artwork",
+        "card_bg": "card_bg",
+        "portions": "portion_options",
+        "unit": "unit",
+        "price": "base_price",
+        "counter_price": "counter_price",
+        "calories": "calories",
+        "dietary_tag": "dietary_tag",
+        "prep_tag": "prep_tag",
+        "preorder_quota": "preorder_quota",
+        "orderable_in_advance": "orderable_in_advance",
+        "waste_saved_pct": "waste_saved_pct",
+    }
+    sets = ["updated_at = NOW()"]
+    params: list = []
+    for key, column in field_map.items():
+        if key in updates and updates[key] is not None:
+            val = updates[key]
+            if isinstance(val, str):
+                val = val.strip()
+            sets.append(f"{column} = %s")
+            params.append(val)
+
+    params.extend([item_id, menu_id])
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"UPDATE meal_items SET {', '.join(sets)} WHERE id = %s AND menu_id = %s RETURNING id;",
+                params,
+            )
+            if not cur.fetchone():
+                return None
+            return _get_item_by_id(cur, menu_id, item_id)
+
+
+def delete_meal_item(menu_id: str, item_id: str) -> bool:
+    try:
+        with get_transaction() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT id FROM meal_items WHERE id = %s AND menu_id = %s FOR UPDATE;",
+                    (item_id, menu_id),
+                )
+                if not cur.fetchone():
+                    return False
+                cur.execute("DELETE FROM production_records WHERE meal_item_id = %s;", (item_id,))
+                cur.execute("DELETE FROM meal_items WHERE id = %s AND menu_id = %s;", (item_id, menu_id))
+                return True
+    except psycopg.errors.ForeignKeyViolation as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete dish with existing orders or stock logs; disable advance pre-order instead",
+        ) from exc
+
+
+def create_pickup_slot(
+    *,
+    menu_id: str,
+    label: str,
+    window_start: datetime,
+    window_end: datetime,
+    counter: str,
+    capacity: int,
+) -> dict:
+    with get_transaction() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id FROM menus WHERE id = %s AND status <> 'cancelled';",
+                (menu_id,),
+            )
+            if not cur.fetchone():
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Menu not found",
+                )
+            cur.execute(
+                """
+                INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING id, menu_id, label, window_start, window_end, counter, capacity, 0::int AS booked;
+                """,
+                (menu_id, label.strip(), window_start, window_end, counter.strip(), capacity),
+            )
+            return cur.fetchone() or {}
+
+
+def delete_pickup_slot(menu_id: str, slot_id: str) -> bool:
+    try:
+        with get_transaction() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "DELETE FROM pickup_slots WHERE id = %s AND menu_id = %s RETURNING id;",
+                    (slot_id, menu_id),
+                )
+                return cur.fetchone() is not None
+    except psycopg.errors.ForeignKeyViolation as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete pickup slot that already has bookings",
+        ) from exc

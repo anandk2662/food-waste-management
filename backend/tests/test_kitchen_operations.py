@@ -352,6 +352,123 @@ class KitchenOperationsTests(unittest.TestCase):
         del_res = self.client.delete(f"/api/v1/menus/{ITEM_ID}")
         self.assertEqual(del_res.status_code, 200)
 
+    @patch("services.menus.delete_pickup_slot", return_value=True)
+    @patch(
+        "services.menus.create_pickup_slot",
+        return_value={
+            "id": uuid4(),
+            "menu_id": ITEM_ID,
+            "label": "12:15 – 12:30 PM",
+            "window_start": NOW,
+            "window_end": NOW + timedelta(minutes=15),
+            "counter": "Counter A",
+            "capacity": 60,
+            "booked": 0,
+        },
+    )
+    @patch(
+        "services.menus.get_menu_by_id_raw",
+        return_value={
+            "id": ITEM_ID,
+            "menu_date": date.today(),
+            "meal_type": "lunch",
+            "title": "Midday Harvest",
+            "pre_order_open_at": NOW,
+            "pre_order_close_at": NOW + timedelta(hours=3),
+            "status": "open",
+        },
+    )
+    @patch("services.menus.delete_meal_item", return_value=True)
+    @patch(
+        "services.menus.update_meal_item",
+        return_value={
+            "id": ITEM_ID,
+            "menu_id": ITEM_ID,
+            "name": "Updated Millet Bowl",
+            "watermark": "Millet",
+            "subtitle": "Hot bowl",
+            "description": "",
+            "category": "Mains",
+            "artwork": "khichdi",
+            "card_bg": "#C9D89D",
+            "portions": ["Half", "Regular"],
+            "unit": "bowl",
+            "price": 80.0,
+            "counter_price": 95.0,
+            "calories": 420,
+            "dietary_tag": "Veg",
+            "prep_tag": "Eco Pick",
+            "preorder_quota": 45,
+            "remaining_preorder_quota": 45,
+            "orderable_in_advance": True,
+            "rating": 4.8,
+            "review_count": 0,
+            "waste_saved_pct": 94,
+            "meal_period": "lunch",
+        },
+    )
+    @patch(
+        "services.menus.create_meal_item",
+        return_value={
+            "id": ITEM_ID,
+            "menu_id": ITEM_ID,
+            "name": "Millet Bowl",
+            "watermark": "Millet",
+            "subtitle": "Hot bowl",
+            "description": "",
+            "category": "Mains",
+            "artwork": "khichdi",
+            "card_bg": "#C9D89D",
+            "portions": ["Half", "Regular", "Large"],
+            "unit": "bowl",
+            "price": 75.0,
+            "counter_price": 90.0,
+            "calories": 420,
+            "dietary_tag": "Veg",
+            "prep_tag": "Eco Pick",
+            "preorder_quota": 50,
+            "remaining_preorder_quota": 50,
+            "orderable_in_advance": True,
+            "rating": 4.8,
+            "review_count": 0,
+            "waste_saved_pct": 94,
+            "meal_period": "lunch",
+        },
+    )
+    def test_menu_items_and_slots_crud(
+        self, _create_item, _update_item, _del_item, _get_menu, _create_slot, _del_slot, *_
+    ):
+        self._login("CNT-POS-01", "counter")
+        dish_body = {"name": "Millet Bowl", "price": 75.0}
+        self.assertEqual(
+            self.client.post(f"/api/v1/menus/{ITEM_ID}/items", json=dish_body).status_code, 403
+        )
+
+        self._login("KTN-CHEF-04", "kitchen")
+        added = self.client.post(f"/api/v1/menus/{ITEM_ID}/items", json=dish_body)
+        self.assertEqual(added.status_code, 201)
+        self.assertEqual(added.json()["name"], "Millet Bowl")
+
+        edited = self.client.patch(
+            f"/api/v1/menus/{ITEM_ID}/items/{ITEM_ID}",
+            json={"name": "Updated Millet Bowl", "price": 80.0},
+        )
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual(edited.json()["name"], "Updated Millet Bowl")
+
+        removed = self.client.delete(f"/api/v1/menus/{ITEM_ID}/items/{ITEM_ID}")
+        self.assertEqual(removed.status_code, 200)
+
+        slot_added = self.client.post(
+            f"/api/v1/menus/{ITEM_ID}/slots",
+            json={"start_time": "12:15 PM", "end_time": "12:30 PM", "capacity": 60},
+        )
+        self.assertEqual(slot_added.status_code, 201)
+        slot_id = slot_added.json()["id"]
+
+        slot_deleted = self.client.delete(f"/api/v1/menus/{ITEM_ID}/slots/{slot_id}")
+        self.assertEqual(slot_deleted.status_code, 200)
+
     @patch(
         "services.analytics.get_summary_raw",
         return_value={

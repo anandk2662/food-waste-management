@@ -63,7 +63,10 @@ export default function StudentDashboardPage() {
       b.status === "ready" || b.status === "preparing" || b.status === "ordered"
   );
   const lunchMenu =
-    menus.find((m) => m.mealType === "lunch") ?? menus[0];
+    menus.find((m) => m.dateLabel === "Today" && m.mealType === "lunch") ??
+    menus.find((m) => m.dateLabel === "Today" && m.status !== "closed") ??
+    menus.find((m) => m.mealType === "lunch") ??
+    menus[0];
 
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {

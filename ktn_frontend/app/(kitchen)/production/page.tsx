@@ -1,19 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, ClipboardList, Edit3 } from "lucide-react";
+import React, { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { CalendarDays, Check, ClipboardList, Edit3 } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
 import {
   getRemainingQty,
   getTotalPreorders,
   useKitchenStore,
 } from "@/lib/kitchen-store";
+import { useToast } from "@/components/toast-provider";
+
+function toLocalIso(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+const emptySubscribe = () => () => {};
+let cachedTomorrowIso = "";
+
+function getTomorrowIsoSnapshot(): string {
+  if (!cachedTomorrowIso) {
+    const tmrw = new Date();
+    tmrw.setDate(tmrw.getDate() + 1);
+    cachedTomorrowIso = toLocalIso(tmrw);
+  }
+  return cachedTomorrowIso;
+}
 
 export default function ProductionPage() {
-  const { production, updateProduction } = useKitchenStore();
+  const { production, productionDate, setProductionDate, updateProduction } =
+    useKitchenStore();
+  const toast = useToast();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [plannedInput, setPlannedInput] = useState(0);
   const [preparedInput, setPreparedInput] = useState(0);
+  const tomorrowIso = useSyncExternalStore(
+    emptySubscribe,
+    getTomorrowIsoSnapshot,
+    () => ""
+  );
 
   const startEdit = (id: string, planned: number, prepared: number) => {
     setEditingId(id);
@@ -21,8 +49,9 @@ export default function ProductionPage() {
     setPreparedInput(prepared);
   };
 
-  const saveEdit = (id: string) => {
-    updateProduction(id, plannedInput, preparedInput);
+  const saveEdit = async (id: string) => {
+    await updateProduction(id, plannedInput, preparedInput);
+    toast.success("Batch production targets saved.", "Production Updated");
     setEditingId(null);
   };
 
@@ -33,7 +62,7 @@ export default function ProductionPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
               <ClipboardList className="w-3.5 h-3.5" />
-              Demand & Batch Preparation
+              Demand &amp; Batch Preparation
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
               Production Reconciliation
@@ -43,8 +72,52 @@ export default function ProductionPage() {
               Record planned and actual prepared batches below.
             </p>
           </div>
+
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#162A17] border border-[#90A955]/20 p-1 self-start">
+            <button
+              type="button"
+              onClick={() => setProductionDate("")}
+              className={`h-8 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                productionDate === ""
+                  ? "bg-[#90A955] text-[#0D1B0E]"
+                  : "text-[#9CB092] hover:text-white"
+              }`}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              Today
+            </button>
+            {tomorrowIso && (
+              <button
+                type="button"
+                onClick={() => setProductionDate(tomorrowIso)}
+                className={`h-8 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                  productionDate === tomorrowIso
+                    ? "bg-[#E9F4A3] text-[#132613]"
+                    : "text-[#9CB092] hover:text-white"
+                }`}
+              >
+                Tomorrow
+              </button>
+            )}
+          </div>
         </div>
 
+        {production.length === 0 ? (
+          <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-8 text-center space-y-3">
+            <p className="font-display text-2xl font-bold text-white">
+              No dishes scheduled for {productionDate ? productionDate : "today"}
+            </p>
+            <p className="text-xs text-[#9CB092]">
+              Create a menu and add food items under Menus &amp; Slots to start tracking demand.
+            </p>
+            <Link
+              href="/menus"
+              className="inline-flex h-10 px-5 rounded-full bg-[#90A955] text-[#0D1B0E] font-bold text-xs items-center hover:bg-[#E9F4A3]"
+            >
+              Go to Menus &amp; Slots
+            </Link>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {production.map((item) => {
             const totalPre = getTotalPreorders(item);
@@ -211,6 +284,7 @@ export default function ProductionPage() {
             );
           })}
         </div>
+        )}
       </div>
     </KitchenShell>
   );

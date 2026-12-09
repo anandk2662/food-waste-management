@@ -253,9 +253,20 @@ function formatTimeShort(iso: string): string {
   return dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function toLocalIso(dt: Date): string {
+  const yyyy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 function formatDateLabel(dateStr: string): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const today = toLocalIso(now);
   if (dateStr === today) return "Today";
+  const tmrw = new Date(now);
+  tmrw.setDate(now.getDate() + 1);
+  if (dateStr === toLocalIso(tmrw)) return "Tomorrow";
   const dt = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(dt.getTime())) return dateStr;
   return dt.toLocaleDateString([], { month: "short", day: "numeric" });

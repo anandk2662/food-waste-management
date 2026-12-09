@@ -4,13 +4,25 @@ from fastapi import HTTPException, status
 
 from repository.menu import (
     cancel_or_remove_menu,
+    create_meal_item,
     create_menu_from_template,
+    create_pickup_slot,
+    delete_meal_item,
+    delete_pickup_slot,
     get_menu_by_id_raw,
     list_menus_raw,
     set_menu_status,
+    update_meal_item,
     update_menu_fields,
 )
-from schemas.menu import MenuCreateRequest, MenuUpdateRequest, WindowStatus
+from schemas.menu import (
+    MealItemCreateRequest,
+    MealItemUpdateRequest,
+    MenuCreateRequest,
+    MenuUpdateRequest,
+    PickupSlotCreateRequest,
+    WindowStatus,
+)
 
 
 def _compute_window_status(menu: dict, now: datetime) -> tuple[WindowStatus, str]:
@@ -101,6 +113,7 @@ def create_menu(data: MenuCreateRequest) -> dict:
         title=data.title,
         open_at=open_at,
         close_at=close_at,
+        copy_from_latest=data.copy_from_latest,
     )
     return get_menu_detail(menu_id)
 
@@ -123,12 +136,17 @@ def update_menu(menu_id: str, data: MenuUpdateRequest) -> dict:
         )
 
     local_tz = datetime.now().astimezone().tzinfo
+    target_date = data.menu_date or existing["menu_date"]
     open_at = existing["pre_order_open_at"]
     close_at = existing["pre_order_close_at"]
+
     if data.open_time is not None:
-        open_at = datetime.combine(open_at.date(), _parse_clock(data.open_time), tzinfo=local_tz)
-    if data.close_time is not None:
-        close_at = datetime.combine(existing["menu_date"], _parse_clock(data.close_time), tzinfo=local_tz)
+        open_date = min(open_at.date(), target_date)
+        open_at = datetime.combine(open_date, _parse_clock(data.open_time), tzinfo=local_tz)
+    if data.close_time is not None or data.menu_date is not None:
+        close_clock = _parse_clock(data.close_time) if data.close_time is not None else close_at.astimezone(local_tz).time()
+        close_at = datetime.combine(target_date, close_clock, tzinfo=local_tz)
+
     if close_at <= open_at:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -138,8 +156,10 @@ def update_menu(menu_id: str, data: MenuUpdateRequest) -> dict:
     update_menu_fields(
         menu_id,
         title=data.title,
+        meal_type=data.meal_type,
+        menu_date=data.menu_date,
         open_at=open_at if data.open_time is not None else None,
-        close_at=close_at if data.close_time is not None else None,
+        close_at=close_at if (data.close_time is not None or data.menu_date is not None) else None,
         status_val=data.status,
     )
     return get_menu_detail(menu_id)
@@ -152,6 +172,76 @@ def remove_menu(menu_id: str) -> dict:
             detail="Menu not found",
         )
     return {"message": "Menu cancelled"}
+
+
+def add_menu_item(menu_id: str, data: MealItemCreateRequest) -> dict:
+    return create_meal_item(menu_id, data.model_dump())
+
+
+def edit_menu_item(menu_id: str, item_id: str, data: MealItemUpdateRequest) -> dict:
+    updates = data.model_dump(exclude_none=True)
+    if not updates:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No dish fields provided to update",
+        )
+    updated = update_meal_item(menu_id, item_id, updates)
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dish not found in this menu",
+        )
+    return updated
+
+
+def remove_menu_item(menu_id: str, item_id: str) -> dict:
+    if not delete_meal_item(menu_id, item_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dish not found in this menu",
+        )
+    return {"message": "Dish removed from menu"}
+
+
+def add_pickup_slot(menu_id: str, data: PickupSlotCreateRequest) -> dict:
+    menu = get_menu_by_id_raw(menu_id)
+    if not menu:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Menu not found",
+        )
+    local_tz = datetime.now().astimezone().tzinfo
+    start_t = _parse_clock(data.start_time)
+    end_t = _parse_clock(data.end_time)
+    w_start = datetime.combine(menu["menu_date"], start_t, tzinfo=local_tz)
+    w_end = datetime.combine(menu["menu_date"], end_t, tzinfo=local_tz)
+    if w_end <= w_start:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Slot end time must be after start time",
+        )
+    label = (
+        data.label.strip()
+        if data.label and data.label.strip()
+        else f"{w_start.strftime('%I:%M').lstrip('0')} – {w_end.strftime('%I:%M %p').lstrip('0')}"
+    )
+    return create_pickup_slot(
+        menu_id=menu_id,
+        label=label,
+        window_start=w_start,
+        window_end=w_end,
+        counter=data.counter,
+        capacity=data.capacity,
+    )
+
+
+def remove_pickup_slot(menu_id: str, slot_id: str) -> dict:
+    if not delete_pickup_slot(menu_id, slot_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pickup slot not found in this menu",
+        )
+    return {"message": "Pickup slot deleted"}
 
 
 def get_menu_detail(menu_id: str) -> dict:
