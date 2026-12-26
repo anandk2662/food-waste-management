@@ -19,7 +19,7 @@ export default function KitchenLoginPage() {
   }, [isAuthenticated, isLoading, router, user]);
 
   return (
-    <AuroraBackdrop className="min-h-screen bg-[#0D1B0E]">
+    <AuroraBackdrop className="min-h-screen bg-[#0F0D0B]">
       <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md">
           <LoginForm />

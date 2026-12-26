@@ -226,23 +226,23 @@ export default function TokensQueuePage() {
       <div className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
               <QrCode className="w-3.5 h-3.5" />
               Token Verification &amp; Rack Pickup Queue
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
               Scan, Pack &amp; Redeem Pickup
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full bg-[#162A17] border border-[#90A955]/25 px-4 h-12 w-full lg:w-96">
-            <Search className="w-4 h-4 text-[#90A955]" />
+          <div className="flex items-center gap-2 rounded-full bg-[#1C1814] border border-[#F97316]/25 px-4 h-12 w-full lg:w-96">
+            <Search className="w-4 h-4 text-[#F97316]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search token, student name, ID, or dish..."
-              className="flex-1 bg-transparent text-sm text-white placeholder:text-[#5F7358] focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none"
             />
           </div>
         </div>
@@ -250,17 +250,17 @@ export default function TokensQueuePage() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           {/* Left: Live QR Scanner & Verification Card */}
           <div className="xl:col-span-4 space-y-4">
-            <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 space-y-4">
+            <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                     Instant Pickup Check-In
                   </p>
-                  <h3 className="font-display text-2xl font-bold text-white">
+                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
                     QR &amp; Token Scanner
                   </h3>
                 </div>
-                <span className="w-10 h-10 rounded-full bg-[#233F21] text-[#E9F4A3] flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-[#29221B] text-[#FDE68A] flex items-center justify-center">
                   <Camera className="w-5 h-5" />
                 </span>
               </div>
@@ -268,7 +268,7 @@ export default function TokensQueuePage() {
               <button
                 type="button"
                 onClick={() => setScanning((value) => !value)}
-                className="w-full h-12 rounded-full bg-[#90A955] text-[#0D1B0E] font-bold text-sm hover:bg-[#E9F4A3] transition-colors cursor-pointer"
+                className="w-full h-12 rounded-full bg-[#F97316] text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] transition-colors cursor-pointer"
               >
                 {scanning ? "Stop Camera Scanner" : "Start Camera Scanner"}
               </button>
@@ -276,13 +276,13 @@ export default function TokensQueuePage() {
               {scanning && (
                 <div
                   id={scannerRegionId}
-                  className="overflow-hidden rounded-2xl bg-black border border-[#90A955]/30"
+                  className="overflow-hidden rounded-2xl bg-black border border-[#F97316]/30"
                 />
               )}
 
               <div className="flex gap-2">
-                <div className="flex-1 flex items-center gap-2 rounded-full bg-[#0D1B0E] border border-[#90A955]/25 px-4">
-                  <QrCode className="w-4 h-4 text-[#90A955] shrink-0" />
+                <div className="flex-1 flex items-center gap-2 rounded-full bg-[#120F0D] border border-[#F97316]/25 px-4">
+                  <QrCode className="w-4 h-4 text-[#F97316] shrink-0" />
                   <input
                     value={manualCode}
                     onChange={(event) => setManualCode(event.target.value)}
@@ -290,14 +290,14 @@ export default function TokensQueuePage() {
                       if (event.key === "Enter") void verifyPayload(manualCode);
                     }}
                     placeholder="FWR-LCH-4829 or VERDANT:..."
-                    className="h-12 w-full bg-transparent text-sm text-white placeholder:text-[#5F7358] focus:outline-none"
+                    className="h-12 w-full bg-transparent text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   disabled={verifying}
                   onClick={() => void verifyPayload(manualCode)}
-                  className="h-12 px-5 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3] disabled:opacity-60 cursor-pointer shrink-0"
+                  className="h-12 px-5 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {verifying ? "..." : "Verify"}
                 </button>
@@ -305,7 +305,7 @@ export default function TokensQueuePage() {
             </div>
 
             {verified && (
-              <div className="rounded-[2rem] bg-[#E9F4A3] text-[#132613] p-6 space-y-4 shadow-2xl">
+              <div className="rounded-[2rem] bg-[#FDE68A] text-[#0F0D0B] p-6 space-y-4 shadow-2xl">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider">
                     {verified.payment_status === "paid" ? (
@@ -381,7 +381,7 @@ export default function TokensQueuePage() {
                     type="button"
                     disabled={verifying}
                     onClick={() => void confirmCounterCollection()}
-                    className="w-full h-12 rounded-full bg-[#132613] text-[#E9F4A3] hover:bg-[#1D351E] font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-lg"
+                    className="w-full h-12 rounded-full bg-[#0F0D0B] text-[#FDE68A] hover:bg-[#1D351E] font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-lg"
                   >
                     <Wallet className="w-4 h-4" />
                     {verifying
@@ -403,16 +403,16 @@ export default function TokensQueuePage() {
                   onClick={() => setStatusFilter(st)}
                   className={`shrink-0 h-10 px-4 rounded-full text-xs font-bold capitalize transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     statusFilter === st
-                      ? "bg-white text-[#132613]"
-                      : "bg-[#162A17] text-[#B5C6AC] hover:bg-[#233F21]"
+                      ? "bg-white text-[#0F0D0B]"
+                      : "bg-[#1C1814] text-[#D6CFC7] hover:bg-[#29221B]"
                   }`}
                 >
                   <span>{st}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                       statusFilter === st
-                        ? "bg-[#132613]/15 text-[#132613]"
-                        : "bg-[#0D1B0E] text-[#90A955]"
+                        ? "bg-[#0F0D0B]/15 text-[#0F0D0B]"
+                        : "bg-[#120F0D] text-[#F97316]"
                     }`}
                   >
                     {counts[st]}
@@ -422,11 +422,11 @@ export default function TokensQueuePage() {
             </div>
 
             {filtered.length === 0 ? (
-              <div className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/15 p-8 text-center">
-                <p className="font-display text-2xl font-bold text-white">
+              <div className="rounded-[1.75rem] bg-[#1C1814] border border-[#F97316]/15 p-8 text-center">
+                <p className="font-display text-2xl font-bold text-[#FAF6F0]">
                   No tokens match this filter
                 </p>
-                <p className="text-xs text-[#9CB092] mt-1">
+                <p className="text-xs text-[#B8AFA6] mt-1">
                   Try switching status filters or clearing your search query.
                 </p>
               </div>
@@ -435,12 +435,12 @@ export default function TokensQueuePage() {
                 {filtered.map((tok) => {
                   const pillColor =
                     tok.status === "ready"
-                      ? "bg-[#E9F4A3] text-[#132613]"
+                      ? "bg-[#FDE68A] text-[#0F0D0B]"
                       : tok.status === "collected"
-                      ? "bg-[#90A955]/25 text-[#C6DC76]"
+                      ? "bg-[#F97316]/25 text-[#FDE68A]"
                       : tok.status === "no-show"
-                      ? "bg-[#E87A64]/20 text-[#E87A64]"
-                      : "bg-[#233F21] text-white";
+                      ? "bg-[#F43F5E]/20 text-[#FDA4AF]"
+                      : "bg-[#29221B] text-[#FAF6F0]";
 
                   const isFinal =
                     tok.status === "collected" || tok.status === "no-show";
@@ -453,11 +453,11 @@ export default function TokensQueuePage() {
                   return (
                     <div
                       key={tok.id}
-                      className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/20 p-5 flex flex-col justify-between gap-4"
+                      className="rounded-[1.75rem] bg-[#1C1814] border border-[#F97316]/20 p-5 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-sm font-bold text-[#E9F4A3]">
+                          <span className="font-mono text-sm font-bold text-[#FDE68A]">
                             {tok.tokenCode}
                           </span>
                           <span
@@ -468,40 +468,40 @@ export default function TokensQueuePage() {
                         </div>
 
                         <div>
-                          <h3 className="font-display text-2xl font-bold text-white leading-tight">
+                          <h3 className="font-display text-2xl font-bold text-[#FAF6F0] leading-tight">
                             {tok.customerName}
                           </h3>
-                          <p className="text-xs text-[#9CB092] capitalize">
+                          <p className="text-xs text-[#B8AFA6] capitalize">
                             {tok.customerRole} • {tok.institutionalId}
                           </p>
                         </div>
 
-                        <div className="rounded-2xl bg-[#0D1B0E] p-3.5 space-y-1.5 text-xs">
+                        <div className="rounded-2xl bg-[#120F0D] p-3.5 space-y-1.5 text-xs">
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#9CB092]">Order</span>
-                            <span className="font-bold text-white text-right">
+                            <span className="text-[#B8AFA6]">Order</span>
+                            <span className="font-bold text-[#FAF6F0] text-right">
                               {tok.quantity}x {tok.itemName} ({tok.portion})
                             </span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#9CB092]">Pickup Slot</span>
-                            <span className="text-[#E9F4A3] font-semibold inline-flex items-center gap-1">
+                            <span className="text-[#B8AFA6]">Pickup Slot</span>
+                            <span className="text-[#FDE68A] font-semibold inline-flex items-center gap-1">
                               <Clock className="w-3 h-3" />
                               {tok.pickupSlot} • {tok.counter}
                             </span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#9CB092]">Rack / Shelf</span>
-                            <span className="text-[#C6DC76] font-semibold">
+                            <span className="text-[#B8AFA6]">Rack / Shelf</span>
+                            <span className="text-[#FDE68A] font-semibold">
                               {tok.rackSlot || "Unassigned"}
                             </span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span className="text-[#9CB092]">Payment</span>
+                            <span className="text-[#B8AFA6]">Payment</span>
                             <span
                               className={`font-bold ${
                                 tok.paymentStatus === "paid"
-                                  ? "text-[#C6DC76]"
+                                  ? "text-[#FDE68A]"
                                   : "text-[#F2C94C]"
                               }`}
                             >
@@ -514,8 +514,8 @@ export default function TokensQueuePage() {
 
                         {!isFinal && (
                           <div className="flex gap-2">
-                            <div className="flex-1 flex items-center gap-2 rounded-full bg-[#0D1B0E] border border-[#90A955]/20 px-3">
-                              <MapPin className="w-3.5 h-3.5 text-[#90A955] shrink-0" />
+                            <div className="flex-1 flex items-center gap-2 rounded-full bg-[#120F0D] border border-[#F97316]/20 px-3">
+                              <MapPin className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
                               <input
                                 value={draftRack}
                                 onChange={(e) =>
@@ -533,7 +533,7 @@ export default function TokensQueuePage() {
                                   }
                                 }}
                                 placeholder="Rack B - Shelf 3"
-                                className="h-9 w-full bg-transparent text-xs text-white placeholder:text-[#5F7358] focus:outline-none"
+                                className="h-9 w-full bg-transparent text-xs text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none"
                               />
                             </div>
                             <button
@@ -545,7 +545,7 @@ export default function TokensQueuePage() {
                                   tok.rackSlot || "Rack A - Shelf 1"
                                 )
                               }
-                              className="h-9 px-3.5 rounded-full bg-[#233F21] hover:bg-[#90A955] text-[#E9F4A3] hover:text-[#0D1B0E] font-bold text-xs transition-colors cursor-pointer shrink-0"
+                              className="h-9 px-3.5 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] font-bold text-xs transition-colors cursor-pointer shrink-0"
                             >
                               Assign Rack
                             </button>
@@ -562,7 +562,7 @@ export default function TokensQueuePage() {
                               onClick={() =>
                                 void handleStatusChange(tok.id, "preparing")
                               }
-                              className="col-span-2 h-10 rounded-full bg-[#233F21] hover:bg-[#90A955] text-[#E9F4A3] hover:text-[#0D1B0E] font-bold text-xs cursor-pointer transition-colors"
+                              className="col-span-2 h-10 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] font-bold text-xs cursor-pointer transition-colors"
                             >
                               Start Preparing
                             </button>
@@ -574,7 +574,7 @@ export default function TokensQueuePage() {
                               onClick={() =>
                                 void handleStatusChange(tok.id, "ready")
                               }
-                              className="col-span-2 h-10 rounded-full bg-[#90A955] text-[#0D1B0E] font-bold text-xs hover:bg-[#E9F4A3] cursor-pointer transition-colors"
+                              className="col-span-2 h-10 rounded-full bg-[#F97316] text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A] cursor-pointer transition-colors"
                             >
                               Mark Ready for Pickup
                             </button>
@@ -585,7 +585,7 @@ export default function TokensQueuePage() {
                             onClick={() =>
                               void handleStatusChange(tok.id, "collected")
                             }
-                            className="h-10 rounded-full bg-white text-[#132613] font-bold text-xs hover:bg-[#E9F4A3] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="h-10 rounded-full bg-white text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             {tok.paymentStatus === "pending"
@@ -598,14 +598,14 @@ export default function TokensQueuePage() {
                             onClick={() =>
                               void handleStatusChange(tok.id, "no-show")
                             }
-                            className="h-10 rounded-full bg-[#E87A64]/15 text-[#E87A64] hover:bg-[#E87A64]/25 font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="h-10 rounded-full bg-[#F43F5E]/15 text-[#FDA4AF] hover:bg-[#F43F5E]/25 font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <UserX className="w-3.5 h-3.5" />
                             No-Show
                           </button>
                         </div>
                       ) : (
-                        <div className="text-xs font-semibold text-[#9CB092] text-center py-2 rounded-full bg-[#0D1B0E]">
+                        <div className="text-xs font-semibold text-[#B8AFA6] text-center py-2 rounded-full bg-[#120F0D]">
                           {tok.status === "collected"
                             ? "✓ Token Redeemed & Attendance Logged"
                             : "Marked as No-Show"}

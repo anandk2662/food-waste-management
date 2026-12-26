@@ -36,11 +36,11 @@ interface AdminUser {
 }
 
 const ROLE_BADGES: Record<AccountRole, string> = {
-  student: "bg-[#C9D89D] text-[#132613]",
-  faculty: "bg-[#CFE1CE] text-[#132613]",
-  kitchen: "bg-[#90A955] text-[#0D1B0E]",
-  counter: "bg-[#EADFC8] text-[#132613]",
-  admin: "bg-[#E9F4A3] text-[#132613]",
+  student: "bg-[#FAF6F0] text-[#0F0D0B]",
+  faculty: "bg-[#FED7AA] text-[#0F0D0B]",
+  kitchen: "bg-[#F97316] text-[#0F0D0B]",
+  counter: "bg-[#F5E6D3] text-[#0F0D0B]",
+  admin: "bg-[#FDE68A] text-[#0F0D0B]",
 };
 
 export default function AdminUsersPage() {
@@ -201,12 +201,12 @@ export default function AdminUsersPage() {
   return (
     <KitchenShell>
       {!isAdmin ? (
-        <div className="rounded-[2rem] bg-[#162A17] border border-[#E87A64]/30 p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
-          <ShieldCheck className="w-10 h-10 text-[#E87A64] mx-auto" />
-          <h2 className="font-display text-3xl font-bold text-white">
+        <div className="rounded-[2rem] bg-[#1C1814] border border-[#F43F5E]/30 p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
+          <ShieldCheck className="w-10 h-10 text-[#FDA4AF] mx-auto" />
+          <h2 className="font-display text-3xl font-bold text-[#FAF6F0]">
             Admin Access Required
           </h2>
-          <p className="text-sm text-[#9CB092]">
+          <p className="text-sm text-[#B8AFA6]">
             Only Canteen Administrators can view and provision Student, Faculty,
             Kitchen, Counter, and Admin accounts.
           </p>
@@ -216,12 +216,12 @@ export default function AdminUsersPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
                 <Users className="w-3.5 h-3.5" />
-                Admin Directory & Provisioning
+                Admin Directory &amp; Provisioning
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
-                Users & Staff Accounts
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+                Users &amp; Staff Accounts
               </h2>
             </div>
 
@@ -229,7 +229,7 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 onClick={() => void fetchUsers()}
-                className="w-11 h-11 rounded-full bg-[#162A17] border border-[#90A955]/20 flex items-center justify-center text-[#90A955] hover:bg-[#233F21] cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#1C1814] border border-[#FAF6F0]/15 flex items-center justify-center text-[#F97316] hover:bg-[#29221B] cursor-pointer"
                 title="Refresh list"
               >
                 <RefreshCw
@@ -239,7 +239,7 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
-                className="h-11 px-5 rounded-full bg-white text-[#132613] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#E9F4A3] cursor-pointer shadow-lg"
+                className="h-11 px-5 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#FDE68A] cursor-pointer shadow-lg"
               >
                 <UserPlus className="w-4 h-4" />
                 Add User / Staff
@@ -249,29 +249,29 @@ export default function AdminUsersPage() {
 
           {/* Stats Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-3xl bg-[#E9F4A3] text-[#132613] p-5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+            <div className="rounded-3xl bg-[#FAF6F0] text-[#0F0D0B] p-5 shadow-lg">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
                 Campus Users (Student / Faculty)
               </p>
               <p className="font-display text-4xl font-bold mt-1">
                 {userPortalCount}
               </p>
             </div>
-            <div className="rounded-3xl bg-[#C9D89D] text-[#132613] p-5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+            <div className="rounded-3xl bg-[#FDE68A] text-[#0F0D0B] p-5 shadow-lg">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
                 Operations Staff (Kitchen / Counter / Admin)
               </p>
               <p className="font-display text-4xl font-bold mt-1">
                 {staffCount}
               </p>
             </div>
-            <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/20 p-5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
+            <div className="rounded-3xl bg-[#1C1814] border border-[#FAF6F0]/10 p-5 shadow-lg">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                 Active Accounts
               </p>
-              <p className="font-display text-4xl font-bold text-white mt-1">
+              <p className="font-display text-4xl font-bold text-[#FAF6F0] mt-1">
                 {users.filter((u) => u.is_active).length}
-                <span className="text-xl text-[#9CB092]">
+                <span className="text-xl text-[#B8AFA6]">
                   {" "}
                   / {users.length}
                 </span>
@@ -281,14 +281,14 @@ export default function AdminUsersPage() {
 
           {/* Search & Filter Bar */}
           <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1 flex items-center gap-2 rounded-full bg-[#162A17] border border-[#90A955]/20 px-4 h-11">
-              <Search className="w-4 h-4 text-[#9CB092]" />
+            <div className="flex-1 flex items-center gap-2 rounded-full bg-[#1C1814] border border-[#FAF6F0]/12 px-4 h-11">
+              <Search className="w-4 h-4 text-[#B8AFA6]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by ID, name, or email..."
-                className="flex-1 bg-transparent text-sm text-white placeholder:text-[#7E9275] focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none"
               />
             </div>
 
@@ -302,8 +302,8 @@ export default function AdminUsersPage() {
                   onClick={() => setRoleFilter(r)}
                   className={`shrink-0 h-11 px-4 rounded-full text-xs font-bold capitalize transition-colors cursor-pointer ${
                     roleFilter === r
-                      ? "bg-white text-[#132613]"
-                      : "bg-[#162A17] text-[#B5C6AC] hover:bg-[#233F21]"
+                      ? "bg-[#FAF6F0] text-[#0F0D0B]"
+                      : "bg-[#1C1814] text-[#D6CFC7] hover:bg-[#29221B]"
                   }`}
                 >
                   {r}
@@ -313,20 +313,20 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Directory Table */}
-          <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 overflow-x-auto">
+          <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-5 overflow-x-auto shadow-lg">
             {loading ? (
-              <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#9CB092]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#90A955]" />
+              <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#B8AFA6]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
                 <span>Loading accounts...</span>
               </div>
             ) : filteredUsers.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#9CB092]">
+              <p className="py-10 text-center text-sm text-[#B8AFA6]">
                 No matching accounts found.
               </p>
             ) : (
               <table className="w-full text-left border-collapse min-w-[680px]">
                 <thead>
-                  <tr className="border-b border-[#90A955]/15 text-[11px] uppercase tracking-wider text-[#9CB092]">
+                  <tr className="border-b border-[#FAF6F0]/10 text-[11px] uppercase tracking-wider text-[#B8AFA6]">
                     <th className="py-2.5 pr-3">Account</th>
                     <th className="py-2.5 px-3">Institutional ID</th>
                     <th className="py-2.5 px-3">Role</th>
@@ -334,14 +334,14 @@ export default function AdminUsersPage() {
                     <th className="py-2.5 pl-3 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#90A955]/10 text-sm">
+                <tbody className="divide-y divide-[#FAF6F0]/8 text-sm">
                   {filteredUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#192F1A]/60">
+                    <tr key={u.id} className="hover:bg-[#29221B]/50">
                       <td className="py-3.5 pr-3">
-                        <p className="font-semibold text-white">{u.name}</p>
-                        <p className="text-xs text-[#9CB092]">{u.email}</p>
+                        <p className="font-semibold text-[#FAF6F0]">{u.name}</p>
+                        <p className="text-xs text-[#B8AFA6]">{u.email}</p>
                       </td>
-                      <td className="py-3.5 px-3 font-mono text-xs text-[#E9F4A3]">
+                      <td className="py-3.5 px-3 font-mono text-xs text-[#FDE68A]">
                         {u.institutional_id}
                       </td>
                       <td className="py-3.5 px-3">
@@ -351,7 +351,7 @@ export default function AdminUsersPage() {
                           {u.role}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-[#C4D3BC]">
+                      <td className="py-3.5 px-3 text-xs text-[#D6CFC7]">
                         {u.department || "—"}
                       </td>
                       <td className="py-3.5 pl-3 text-right">
@@ -361,8 +361,8 @@ export default function AdminUsersPage() {
                           disabled={u.id === currentStaff?.id}
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                             u.is_active
-                              ? "bg-[#90A955]/20 text-[#C6DC76] hover:bg-[#E87A64]/20 hover:text-[#E87A64]"
-                              : "bg-[#E87A64]/20 text-[#E87A64] hover:bg-[#90A955]/20 hover:text-[#C6DC76]"
+                              ? "bg-[#F97316]/20 text-[#FDE68A] hover:bg-[#F43F5E]/20 hover:text-[#FDA4AF]"
+                              : "bg-[#F43F5E]/20 text-[#FDA4AF] hover:bg-[#F97316]/20 hover:text-[#FDE68A]"
                           }`}
                         >
                           {u.is_active ? "Active" : "Inactive"}
@@ -380,34 +380,34 @@ export default function AdminUsersPage() {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
               <form
                 onSubmit={handleCreateAccount}
-                className="w-full max-w-lg rounded-[2rem] bg-[#162A17] border border-[#90A955]/30 p-6 space-y-4 max-h-[92vh] overflow-y-auto"
+                className="w-full max-w-lg rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/15 p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-display text-2xl font-bold text-white">
+                    <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
                       Add User or Staff Account
                     </h3>
-                    <p className="text-xs text-[#9CB092]">
+                    <p className="text-xs text-[#B8AFA6]">
                       Provision campus diners or kitchen/counter personnel
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="w-9 h-9 rounded-full bg-[#0D1B0E] flex items-center justify-center text-white cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#0D1B0E] border border-[#90A955]/15">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#120F0D] border border-[#FAF6F0]/10">
                   <button
                     type="button"
                     onClick={() => handleGroupChange("user")}
                     className={`h-10 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                       accountGroup === "user"
-                        ? "bg-[#90A955] text-[#0D1B0E]"
-                        : "text-[#9CB092] hover:text-white"
+                        ? "bg-[#F97316] text-[#0F0D0B]"
+                        : "text-[#B8AFA6] hover:text-[#FAF6F0]"
                     }`}
                   >
                     Campus User (Student / Faculty)
@@ -417,8 +417,8 @@ export default function AdminUsersPage() {
                     onClick={() => handleGroupChange("staff")}
                     className={`h-10 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                       accountGroup === "staff"
-                        ? "bg-[#E9F4A3] text-[#132613]"
-                        : "text-[#9CB092] hover:text-white"
+                        ? "bg-[#FDE68A] text-[#0F0D0B]"
+                        : "text-[#B8AFA6] hover:text-[#FAF6F0]"
                     }`}
                   >
                     Staff (Kitchen / Counter / Admin)
@@ -445,8 +445,8 @@ export default function AdminUsersPage() {
                         onClick={() => setRole(item.id)}
                         className={`px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
                           role === item.id
-                            ? "bg-white text-[#132613]"
-                            : "bg-[#0D1B0E] text-[#B5C6AC] hover:text-white"
+                            ? "bg-[#FAF6F0] text-[#0F0D0B]"
+                            : "bg-[#120F0D] text-[#D6CFC7] hover:text-[#FAF6F0]"
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -458,7 +458,7 @@ export default function AdminUsersPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
                       Institutional ID
                     </label>
                     <input
@@ -473,11 +473,11 @@ export default function AdminUsersPage() {
                           : "STU-2026-1044"
                       }
                       required
-                      className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3.5 text-sm text-white focus:outline-none"
+                      className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-3.5 text-sm text-[#FAF6F0] focus:outline-none focus:border-[#F97316]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
                       Department / Station
                     </label>
                     <input
@@ -489,13 +489,13 @@ export default function AdminUsersPage() {
                           ? "Counter B / Main Kitchen"
                           : "Computer Science"
                       }
-                      className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3.5 text-sm text-white focus:outline-none"
+                      className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-3.5 text-sm text-[#FAF6F0] focus:outline-none focus:border-[#F97316]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
                     Full Name
                   </label>
                   <input
@@ -504,12 +504,12 @@ export default function AdminUsersPage() {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-4 text-sm text-white focus:outline-none"
+                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-4 text-sm text-[#FAF6F0] focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
                     Institutional Email
                   </label>
                   <input
@@ -518,12 +518,12 @@ export default function AdminUsersPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@campus.edu"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-4 text-sm text-white focus:outline-none"
+                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-4 text-sm text-[#FAF6F0] focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
                     Temporary Password (min 6 chars)
                   </label>
                   <div className="relative">
@@ -533,13 +533,13 @@ export default function AdminUsersPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 pl-4 pr-11 text-sm text-white focus:outline-none"
+                      className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 pl-4 pr-11 text-sm text-[#FAF6F0] focus:outline-none focus:border-[#F97316]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-[#9CB092] hover:text-[#E9F4A3] hover:bg-[#192F1A] transition-colors cursor-pointer"
+                      className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-[#B8AFA6] hover:text-[#FDE68A] hover:bg-[#29221B] transition-colors cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -553,7 +553,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-12 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full h-12 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? (
                     <>

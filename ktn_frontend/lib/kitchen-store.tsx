@@ -409,6 +409,19 @@ const EMPTY_DATA: KitchenData = {
   analyticsWaste: null,
 };
 
+const LEGACY_BG_MAP: Record<string, string> = {
+  "#C9D89D": "#FAF6F0",
+  "#E9F4A3": "#FDE68A",
+  "#CFE1CE": "#FED7AA",
+  "#EADFC8": "#F5E6D3",
+  "#E7C8BA": "#E7D7C1",
+};
+
+function normalizeCardBg(bg?: string): string {
+  if (!bg) return "#FAF6F0";
+  return LEGACY_BG_MAP[bg.toUpperCase()] ?? bg;
+}
+
 async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
   const prodQuery = productionDate
     ? `/api/v1/kitchen/production?menu_date=${encodeURIComponent(productionDate)}`
@@ -456,7 +469,7 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
       servedCounter: p.served_counter,
       wastedQty: p.wasted_qty,
       redistributedQty: p.redistributed_qty,
-      cardBg: p.card_bg || "#C9D89D",
+      cardBg: normalizeCardBg(p.card_bg),
     })),
     tokens: tokens
       .filter((t) => t.status !== "cancelled")
@@ -535,7 +548,7 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
         category: it.category,
         artwork: it.artwork,
         imageUrl: it.image_url ?? "",
-        cardBg: it.card_bg || "#C9D89D",
+        cardBg: normalizeCardBg(it.card_bg),
         portions: it.portions?.length ? it.portions : ["Half", "Regular", "Large"],
         unit: it.unit,
         price: it.price,

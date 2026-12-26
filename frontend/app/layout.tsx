@@ -5,9 +5,9 @@ import { StudentStoreProvider } from "@/lib/student-store";
 import { ToastProvider } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
-  title: "Verdant Canteen — Demand-Aware Campus Dining",
+  title: "Saffron Table — Demand-Aware Campus Dining",
   description:
-    "Pre-order campus meals, skip pickup queues with instant QR tokens, and help cut food waste.",
+    "Pre-order campus meals, skip pickup queues with instant QR passes, and eliminate kitchen food waste.",
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="min-h-full bg-[#0D1B0E] text-[#F4F7EF] font-sans flex flex-col">
+      <body className="min-h-full bg-[#0F0D0B] text-[#FAF6F0] font-sans flex flex-col">
         <ToastProvider>
           <AuthProvider>
             <StudentStoreProvider>{children}</StudentStoreProvider>

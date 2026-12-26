@@ -5,134 +5,132 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Award,
-  GraduationCap,
-  Leaf,
+  Building2,
+  Flame,
   LogIn,
   LogOut,
+  Mail,
+  Recycle,
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
 import { StudentShell } from "@/components/student-shell";
-import { useAuth } from "@/lib/auth/auth-context";
 import { useStudentStore } from "@/lib/student-store";
+import { useAuth } from "@/lib/auth/auth-context";
+import { useToast } from "@/components/toast-provider";
 
 export default function ProfilePage() {
-  const router = useRouter();
+  const { user, bookings } = useStudentStore();
   const { isAuthenticated, logout } = useAuth();
-  const { user, switchUserRole, bookings } = useStudentStore();
+  const router = useRouter();
+  const toast = useToast();
+
+  const onTimeRate = Math.round(
+    (user.onTimePickups / Math.max(1, user.mealsPreordered)) * 100
+  );
 
   const handleLogout = async () => {
     await logout();
-    router.push("/login");
+    toast.info("Signed out cleanly. See you next meal!", "Session Ended");
+    router.replace("/login");
   };
 
   return (
     <StudentShell>
-      <div className="space-y-6">
-        <div className="rounded-[2rem] bg-gradient-to-br from-[#233F21] to-[#162A17] border border-[#90A955]/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+            <UserCheck className="w-3.5 h-3.5" />
+            Campus Dining Profile &amp; Sustainability Impact
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+            {user.name}
+          </h2>
+        </div>
+
+        {/* Identity Card */}
+        <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-lg">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#E9F4A3] text-[#132613] font-display font-bold text-2xl sm:text-3xl flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#0F0D0B] font-display text-2xl font-bold flex items-center justify-center shrink-0">
               {user.name
                 .split(" ")
                 .map((n) => n[0])
                 .join("")
                 .slice(0, 2)}
             </div>
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#90A955] text-[#0D1B0E] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider">
-                <ShieldCheck className="w-3 h-3" />
-                {user.role}
-              </span>
-              <h2 className="font-display text-3xl font-bold text-white mt-1">
-                {user.name}
-              </h2>
-              <p className="text-xs text-[#C4D3BC]">
-                {user.institutionalId} • {user.department}
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F97316] text-[#0F0D0B] text-[10px] font-bold uppercase tracking-wider">
+                  {user.role}
+                </span>
+                <span className="text-xs font-mono text-[#F59E0B]">
+                  {user.institutionalId}
+                </span>
+              </div>
+              <p className="text-xs text-[#D6CFC7] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[#F97316]" />
+                {user.department}
               </p>
-              <p className="text-xs text-[#90A955] mt-0.5">{user.email}</p>
+              <p className="text-xs text-[#B8AFA6] flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-[#F97316]" />
+                {user.email}
+              </p>
             </div>
           </div>
 
-          {!isAuthenticated && (
-            <div className="flex items-center gap-2 p-1 rounded-full bg-[#0D1B0E] border border-[#90A955]/20 self-start sm:self-center">
-              <button
-                type="button"
-                onClick={() => switchUserRole("student")}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  user.role === "student"
-                    ? "bg-[#90A955] text-[#0D1B0E]"
-                    : "text-[#9CB092]"
-                }`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                Student
-              </button>
-              <button
-                type="button"
-                onClick={() => switchUserRole("faculty")}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  user.role === "faculty"
-                    ? "bg-[#90A955] text-[#0D1B0E]"
-                    : "text-[#9CB092]"
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                Faculty
-              </button>
-            </div>
-          )}
+          <div className="rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/10 px-4 py-3 text-xs text-[#D6CFC7] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#F97316]" />
+            {isAuthenticated ? "Verified Campus SSO" : "Authenticated Campus Account"}
+          </div>
         </div>
 
+        {/* Sustainability KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-3xl bg-[#E9F4A3] text-[#132613] p-5">
-            <Leaf className="w-6 h-6 text-[#4C762D] mb-2" />
-            <p className="font-display text-4xl font-bold">
-              {user.foodWasteSavedKg} kg
-            </p>
-            <p className="text-xs font-semibold text-[#233F21] mt-1">
-              Estimated food waste prevented via pre-orders
-            </p>
-          </div>
-
-          <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/20 p-5">
-            <Award className="w-6 h-6 text-[#90A955] mb-2" />
-            <p className="font-display text-4xl font-bold text-white">
+          <div className="rounded-[2rem] bg-[#FAF6F0] text-[#0F0D0B] p-5 space-y-2 shadow-lg">
+            <Flame className="w-6 h-6 text-[#F97316]" />
+            <p className="font-display text-4xl font-bold leading-none">
               {user.mealsPreordered}
             </p>
-            <p className="text-xs text-[#9CB092] mt-1">
-              Total pre-ordered campus meals ({bookings.length} recent)
+            <p className="text-xs font-bold uppercase tracking-wider text-[#29221B]/80">
+              Meals Pre-Ordered
             </p>
           </div>
 
-          <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/20 p-5">
-            <ShieldCheck className="w-6 h-6 text-[#E9F4A3] mb-2" />
-            <p className="font-display text-4xl font-bold text-white">
-              {user.mealsPreordered > 0
-                ? Math.round((user.onTimePickups / user.mealsPreordered) * 100)
-                : 100}
-              %
+          <div className="rounded-[2rem] bg-[#FDE68A] text-[#0F0D0B] p-5 space-y-2 shadow-lg">
+            <Recycle className="w-6 h-6 text-[#9A3412]" />
+            <p className="font-display text-4xl font-bold leading-none">
+              {user.foodWasteSavedKg} kg
             </p>
-            <p className="text-xs text-[#9CB092] mt-1">
-              On-time token collection rate
+            <p className="text-xs font-bold uppercase tracking-wider text-[#29221B]/80">
+              Food Waste Avoided
+            </p>
+          </div>
+
+          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 text-[#FAF6F0] p-5 space-y-2 shadow-lg">
+            <Award className="w-6 h-6 text-[#F97316]" />
+            <p className="font-display text-4xl font-bold leading-none text-[#F97316]">
+              {onTimeRate}%
+            </p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#B8AFA6]">
+              On-Time QR Pickups
             </p>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#162A17] border border-[#90A955]/20 p-5 flex flex-wrap items-center justify-between gap-4">
+        {/* Session Footer */}
+        <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-xl font-bold text-white">
-              Session & Preferences
-            </h3>
-            <p className="text-xs text-[#9CB092]">
-              {isAuthenticated
-                ? "Authenticated via campus session cookie."
-                : "Not signed in — previewing sample data."}
+            <p className="text-sm font-bold text-[#FAF6F0]">
+              Active Bookings: {bookings.length}
+            </p>
+            <p className="text-xs text-[#B8AFA6]">
+              Pre-ordering before cutoff guarantees lower pricing and saves kitchen prep surplus.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/feedback"
-              className="h-10 px-4 rounded-full bg-[#233F21] text-[#E9F4A3] text-xs font-bold inline-flex items-center hover:bg-[#90A955] hover:text-[#0D1B0E] transition-colors"
+              className="h-10 px-4 rounded-full bg-[#29221B] text-[#FAF6F0] text-xs font-bold inline-flex items-center hover:bg-[#F97316] hover:text-[#0F0D0B] transition-colors"
             >
               My Feedback
             </Link>
@@ -140,7 +138,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="h-10 px-4 rounded-full bg-[#E87A64]/15 text-[#E87A64] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E87A64]/25 transition-colors cursor-pointer"
+                className="h-10 px-4 rounded-full bg-[#F43F5E]/15 text-[#FDA4AF] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#F43F5E]/25 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out
@@ -148,7 +146,7 @@ export default function ProfilePage() {
             ) : (
               <Link
                 href="/login"
-                className="h-10 px-4 rounded-full bg-white text-[#132613] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E9F4A3] transition-colors"
+                className="h-10 px-4 rounded-full bg-[#FAF6F0] text-[#0F0D0B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FDE68A] transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In

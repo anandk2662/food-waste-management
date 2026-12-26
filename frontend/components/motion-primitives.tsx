@@ -4,8 +4,8 @@ import React, { useRef, useState } from "react";
 import { motion } from "motion/react";
 
 /**
- * Lightweight ambient aurora backdrop in Leafy Green Garden tones.
- * Uses GPU-friendly opacity & transform only so mobile scrolling stays 60fps.
+ * Lightweight ambient espresso & burnt-saffron aurora backdrop.
+ * GPU-composited radial glows keep mobile scrolling smooth at 60fps.
  */
 export function AuroraBackdrop({
   children,
@@ -20,9 +20,9 @@ export function AuroraBackdrop({
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        <div className="absolute -top-36 -left-32 w-[420px] h-[420px] rounded-full bg-[#90A955]/14 blur-[110px]" />
-        <div className="absolute top-1/3 -right-40 w-[380px] h-[380px] rounded-full bg-[#E9F4A3]/10 blur-[120px]" />
-        <div className="absolute -bottom-32 left-1/4 w-[360px] h-[360px] rounded-full bg-[#4C762D]/16 blur-[110px]" />
+        <div className="absolute -top-40 -left-32 w-[440px] h-[440px] rounded-full bg-[#F97316]/12 blur-[125px]" />
+        <div className="absolute top-1/3 -right-40 w-[390px] h-[390px] rounded-full bg-[#F59E0B]/10 blur-[130px]" />
+        <div className="absolute -bottom-36 left-1/4 w-[360px] h-[360px] rounded-full bg-[#EA580C]/10 blur-[120px]" />
       </div>
       <div className="relative z-10">{children}</div>
     </div>
@@ -30,12 +30,12 @@ export function AuroraBackdrop({
 }
 
 /**
- * Aceternity-inspired interactive spotlight card with smooth hover glow.
+ * Aceternity-inspired interactive warm spotlight surface.
  */
 export function SpotlightSurface({
   children,
   className = "",
-  spotlightColor = "rgba(233, 244, 163, 0.14)",
+  spotlightColor = "rgba(249, 115, 22, 0.12)",
   onClick,
   role,
   tabIndex,
@@ -87,9 +87,6 @@ export function SpotlightSurface({
   );
 }
 
-/**
- * Smooth entrance animation wrapper inspired by Framer & ReactBits reveals.
- */
 export function FadeInView({
   children,
   delay = 0,
@@ -103,7 +100,7 @@ export function FadeInView({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.3, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

@@ -4,13 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  Banknote,
   CheckCircle2,
+  ChefHat,
   Clock,
+  CreditCard,
   MapPin,
   QrCode,
   Sparkles,
-  Utensils,
+  Timer,
 } from "lucide-react";
 import { StudentShell } from "@/components/student-shell";
 import { DishArtwork } from "@/components/dish-artwork";
@@ -20,311 +21,293 @@ import {
   useStudentStore,
 } from "@/lib/student-store";
 
-const STEPS: { key: BookingStatus; label: string }[] = [
-  { key: "ordered", label: "Ordered" },
-  { key: "preparing", label: "Preparing" },
-  { key: "ready", label: "Ready" },
-  { key: "collected", label: "Collected" },
+const STEPS: { key: BookingStatus; label: string; desc: string }[] = [
+  { key: "ordered", label: "Ordered", desc: "Token locked & counted in batch" },
+  { key: "preparing", label: "Preparing", desc: "Chef preparing your portion" },
+  { key: "ready", label: "Ready", desc: "Warm on assigned counter rack" },
+  { key: "collected", label: "Collected", desc: "QR verified • Enjoy meal" },
 ];
 
-export default function PickupTokenPage() {
-  const {
-    bookings,
-    advanceBookingStatus,
-    fetchBookingToken,
-    isLiveBackend,
-  } = useStudentStore();
-  const activeBookings = bookings.filter((b) => b.status !== "cancelled");
-  const [selectedId, setSelectedId] = useState<string>(
-    activeBookings[0]?.id ?? ""
-  );
-  const [tokenDetail, setTokenDetail] = useState<BookingTokenDetail | null>(
-    null
-  );
+export default function PickupPage() {
+  const { bookings, menuItems, fetchBookingToken } = useStudentStore();
 
-  const currentBooking =
-    activeBookings.find((b) => b.id === selectedId) ?? activeBookings[0];
+  const liveBookings = bookings.filter((b) => b.status !== "cancelled");
+  const [selectedId, setSelectedId] = useState<string>("");
+  const [tokenDetail, setTokenDetail] = useState<BookingTokenDetail | null>(null);
+
+  const activeBooking =
+    liveBookings.find((b) => b.id === selectedId) ??
+    liveBookings.find(
+      (b) => b.status === "ready" || b.status === "preparing" || b.status === "ordered"
+    ) ??
+    liveBookings[0];
 
   useEffect(() => {
-    let active = true;
-    if (!currentBooking || !isLiveBackend) {
-      return () => {
-        active = false;
-      };
-    }
-    void fetchBookingToken(currentBooking.id).then((res) => {
-      if (active) setTokenDetail(res);
+    if (!activeBooking) return;
+    let cancelled = false;
+    void fetchBookingToken(activeBooking.id).then((detail) => {
+      if (!cancelled) setTokenDetail(detail);
     });
     return () => {
-      active = false;
+      cancelled = true;
     };
-  }, [currentBooking, fetchBookingToken, isLiveBackend]);
+  }, [activeBooking, fetchBookingToken]);
 
-  const activeTokenDetail =
-    isLiveBackend && tokenDetail?.booking_id === currentBooking?.id
-      ? tokenDetail
-      : null;
+  const currentStepIdx = activeBooking
+    ? Math.max(
+        0,
+        STEPS.findIndex((s) => s.key === activeBooking.status)
+      )
+    : 0;
 
-  const activeStepIdx = currentBooking
-    ? STEPS.findIndex((s) => s.key === currentBooking.status)
-    : -1;
+  const qrPayloadString = activeBooking
+    ? tokenDetail && tokenDetail.booking_id === activeBooking.id
+      ? tokenDetail.qr_payload
+      : JSON.stringify({
+          type: "FWR_PICKUP_TOKEN",
+          token_code: activeBooking.tokenCode,
+          booking_id: activeBooking.id,
+          item_name: activeBooking.itemName,
+          portion: activeBooking.portion,
+          quantity: activeBooking.quantity,
+          total_price: activeBooking.totalPrice,
+          payment_mode: activeBooking.paymentMode,
+          payment_status: activeBooking.paymentStatus,
+          pickup_slot: activeBooking.pickupSlotLabel,
+          counter: activeBooking.counter,
+          rack_slot: activeBooking.rackSlot,
+        })
+    : "";
 
-  const qrSeed = activeTokenDetail?.qr_payload ?? currentBooking?.tokenCode ?? "";
+  const matchedItem = activeBooking
+    ? menuItems.find((m) => m.id === activeBooking.itemId)
+    : undefined;
 
   return (
     <StudentShell>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
-              <QrCode className="w-3.5 h-3.5" />
-              Digital Token & Queue Status
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
-              Fast Pickup Pass
-            </h2>
-          </div>
-
-          {activeBookings.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto no-scrollbar">
-              {activeBookings.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => setSelectedId(b.id)}
-                  className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                    currentBooking?.id === b.id
-                      ? "bg-[#90A955] text-[#0D1B0E] border-[#90A955]"
-                      : "bg-[#162A17] text-[#B5C6AC] border-[#90A955]/20"
-                  }`}
-                >
-                  {b.tokenCode}
-                </button>
-              ))}
-            </div>
-          )}
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+            <QrCode className="w-3.5 h-3.5" />
+            Digital Token &amp; Fast Pickup Pass
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+            Fast-Track Rack Collection
+          </h2>
         </div>
 
-        {!currentBooking ? (
-          <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-8 text-center space-y-4">
-            <Utensils className="w-10 h-10 text-[#90A955] mx-auto" />
-            <h3 className="font-display text-2xl font-bold text-white">
-              No active meal token
-            </h3>
-            <p className="text-sm text-[#9CB092] max-w-sm mx-auto">
-              Pre-order a meal from today&apos;s menu to receive your digital QR
-              token and skip the counter queue.
+        {!activeBooking ? (
+          <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-8 text-center space-y-3">
+            <p className="font-display text-2xl font-bold text-[#FAF6F0]">
+              No active pickup tokens
             </p>
             <Link
               href="/menu"
-              className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3]"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A]"
             >
-              Browse Today&apos;s Menu
+              Pre-Order A Meal
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* QR Pass Card */}
-            <div className="lg:col-span-5 rounded-[2rem] bg-gradient-to-b from-[#90A955] to-[#6E8B3D] text-[#132613] p-6 text-center shadow-2xl space-y-5">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
-                <span className="px-3 py-1 rounded-full bg-[#132613] text-[#E9F4A3]">
-                  {currentBooking.counter}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-white/80 text-[#132613]">
-                  {activeTokenDetail?.token_status ?? currentBooking.status}
-                </span>
+            {/* Digital QR Pass Card */}
+            <div className="lg:col-span-5 rounded-[2.25rem] bg-gradient-to-br from-[#FAF6F0] via-[#FDE68A] to-[#F59E0B] text-[#0F0D0B] p-6 sm:p-7 space-y-5 shadow-2xl">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A3412]">
+                    {activeBooking.mealType} PASS • {activeBooking.dateLabel}
+                  </span>
+                  <h3 className="font-display text-3xl font-bold mt-0.5">
+                    {activeBooking.tokenCode}
+                  </h3>
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="rounded-full bg-[#0F0D0B] text-[#FDE68A] px-3 py-1 text-[11px] font-bold uppercase">
+                    {activeBooking.status}
+                  </span>
+                  <span className="rounded-full bg-white/90 text-[#0F0D0B] px-2.5 py-0.5 text-[10px] font-bold">
+                    {activeBooking.paymentStatus === "paid"
+                      ? `Paid Online • ₹${activeBooking.totalPrice}`
+                      : `Walk-in Due ₹${activeBooking.totalPrice}`}
+                  </span>
+                </div>
               </div>
 
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#132613]/75">
-                  {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
-                    ? "Pre-Paid • Show at Pickup Counter"
-                    : `Pay ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice} at Counter • Show QR`}
+              <div className="bg-white rounded-3xl p-5 flex flex-col items-center gap-3 shadow-inner">
+                <div className="p-2 rounded-2xl border-2 border-dashed border-[#0F0D0B]/15 bg-white">
+                  <QRCodeSVG
+                    value={qrPayloadString}
+                    size={168}
+                    level="M"
+                    fgColor="#0F0D0B"
+                    bgColor="#FFFFFF"
+                  />
+                </div>
+                <p className="text-[11px] font-semibold text-[#29221B] text-center">
+                  Show QR at {activeBooking.counter} • Scan checks pre-paid booking &amp; order items
                 </p>
-                <h3 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-0.5">
-                  {currentBooking.tokenCode}
-                </h3>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#132613] text-[#E9F4A3] px-3.5 py-1 text-xs font-bold">
-                  <Banknote className="w-3.5 h-3.5 text-[#90A955]" />
-                  {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
-                    ? `Paid • ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice}`
-                    : `Due at Counter • ₹${activeTokenDetail?.total_price ?? currentBooking.totalPrice}`}
-                </span>
               </div>
 
-              {/* QRCodeSVG generates a standards-compliant, scannable matrix.
-                  The exact qr_payload is sent to the backend for redemption. */}
-              <div className="p-4 rounded-3xl bg-white inline-block shadow-xl">
-                <QRCodeSVG
-                  value={qrSeed}
-                  size={180}
-                  level="M"
-                  marginSize={2}
-                  fgColor="#132613"
-                  bgColor="#FFFFFF"
-                />
+              {/* Payment & Order Summary */}
+              <div className="rounded-2xl bg-[#0F0D0B]/10 p-3.5 text-xs font-medium text-[#0F0D0B] space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <CreditCard className="w-3.5 h-3.5" />
+                    Order Verification
+                  </span>
+                  <span className="font-bold">
+                    {activeBooking.paymentStatus === "paid"
+                      ? "PAID ONLINE"
+                      : `₹${activeBooking.totalPrice} DUE`}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#29221B]">
+                  {activeBooking.itemName} ({activeBooking.portion}) ×{" "}
+                  {activeBooking.quantity} — Total ₹{activeBooking.totalPrice}
+                </p>
               </div>
 
-              <div className="rounded-2xl bg-[#132613]/10 p-3.5 text-left space-y-1.5">
-                <div className="flex justify-between text-xs gap-2">
-                  <span className="font-medium text-[#132613]/75">Food Item</span>
-                  <span className="font-bold text-right">
-                    {currentBooking.quantity}x {currentBooking.itemName} (
-                    {currentBooking.portion})
-                  </span>
+              <div className="flex items-center gap-3.5 bg-white/70 rounded-2xl p-3.5">
+                <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  <DishArtwork
+                    artwork={activeBooking.artwork}
+                    imageUrl={matchedItem?.imageUrl}
+                    alt={activeBooking.itemName}
+                    className="w-12 h-12"
+                  />
                 </div>
-                <div className="flex justify-between text-xs gap-2">
-                  <span className="font-medium text-[#132613]/75">
-                    Amount / Mode
-                  </span>
-                  <span className="font-bold text-right">
-                    ₹{activeTokenDetail?.total_price ?? currentBooking.totalPrice} •{" "}
-                    {(activeTokenDetail?.payment_status ?? currentBooking.paymentStatus) === "paid"
-                      ? "Paid"
-                      : "Pay at Counter"}
-                  </span>
-                </div>
-                <div className="flex justify-between text-xs gap-2">
-                  <span className="font-medium text-[#132613]/75">
-                    Pickup Window
-                  </span>
-                  <span className="font-bold text-right">
-                    {currentBooking.pickupSlotLabel}
-                  </span>
-                </div>
-                <div className="flex justify-between text-xs pt-1 border-t border-[#132613]/10 gap-2">
-                  <span className="font-medium text-[#132613]/75">
-                    Rack/Shelf Box
-                  </span>
-                  <span className="font-bold text-right">
-                    {activeTokenDetail?.rack_slot ?? currentBooking.rackSlot}
-                  </span>
+                <div>
+                  <h4 className="font-display text-lg font-bold leading-tight">
+                    {activeBooking.itemName}
+                  </h4>
+                  <p className="text-xs font-semibold text-[#29221B]">
+                    {activeBooking.portion} • Qty {activeBooking.quantity} •{" "}
+                    {activeBooking.counter}
+                    {activeBooking.rackSlot &&
+                    activeBooking.rackSlot !== "Unassigned"
+                      ? ` (${activeBooking.rackSlot})`
+                      : ""}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Live Queue & Stepper Panel */}
+            {/* Live Progress + Queue Estimator */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 sm:p-6 space-y-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-16 h-16 rounded-2xl bg-[#E9F4A3] flex items-center justify-center shrink-0">
-                      <DishArtwork
-                        artwork={currentBooking.artwork}
-                        className="w-14 h-14"
-                      />
-                    </div>
-                    <div>
-                      <p className="text-xs text-[#90A955] font-bold uppercase tracking-wider">
-                        {currentBooking.menuTitle}
-                      </p>
-                      <h4 className="font-display text-2xl font-bold text-white">
-                        {currentBooking.itemName}
-                      </h4>
-                      <p className="text-xs text-[#9CB092]">
-                        {currentBooking.portion} Portion • Qty{" "}
-                        {currentBooking.quantity}
-                      </p>
-                    </div>
+              {liveBookings.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {liveBookings.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setSelectedId(b.id)}
+                      className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        activeBooking.id === b.id
+                          ? "bg-[#F97316] text-[#0F0D0B]"
+                          : "bg-[#1C1814] text-[#B8AFA6] hover:text-[#FAF6F0]"
+                      }`}
+                    >
+                      {b.tokenCode} • {b.itemName}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-5 sm:p-6 space-y-5 shadow-lg">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#F97316]">
+                      Live Kitchen &amp; Queue Status
+                    </p>
+                    <h3 className="font-display text-2xl font-bold text-[#FAF6F0] mt-0.5">
+                      Pickup Slot: {activeBooking.pickupSlotLabel}
+                    </h3>
                   </div>
 
-                  {currentBooking.status !== "collected" && (
-                    <div className="text-right">
-                      <p className="font-display text-2xl font-bold text-[#E9F4A3]">
-                        #{currentBooking.queuePosition ?? 1}
-                      </p>
-                      <p className="text-[11px] text-[#9CB092]">in queue</p>
+                  {activeBooking.status !== "collected" ? (
+                    <div className="rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/10 px-4 py-2.5 flex items-center gap-3">
+                      <Timer className="w-5 h-5 text-[#F59E0B]" />
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wider text-[#B8AFA6]">
+                          Est. Counter Wait
+                        </p>
+                        <p className="font-display text-lg font-bold text-[#FAF6F0]">
+                          {activeBooking.estWaitMins ?? 2} mins • Queue #
+                          {activeBooking.queuePosition ?? 1}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-[#38BDF8]/15 px-4 py-2.5 flex items-center gap-2 text-[#7DD3FC] text-xs font-bold">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Redeemed at {activeBooking.redeemedAt}
                     </div>
                   )}
                 </div>
 
-                {/* Progress Stepper */}
-                <div className="grid grid-cols-4 gap-2">
+                {/* Stepper */}
+                <div className="space-y-3">
                   {STEPS.map((step, idx) => {
-                    const completed = idx <= activeStepIdx;
-                    const current = idx === activeStepIdx;
+                    const done = idx <= currentStepIdx;
+                    const isCurrent = idx === currentStepIdx;
                     return (
-                      <div key={step.key} className="space-y-2">
+                      <div
+                        key={step.key}
+                        className={`rounded-2xl p-3.5 border flex items-center gap-3.5 transition-colors ${
+                          isCurrent
+                            ? "bg-[#29221B] border-[#F97316]/60"
+                            : done
+                            ? "bg-[#120F0D] border-[#F59E0B]/30"
+                            : "bg-[#120F0D]/40 border-[#FAF6F0]/5 opacity-60"
+                        }`}
+                      >
                         <div
-                          className={`h-2 rounded-full transition-all ${
-                            completed ? "bg-[#90A955]" : "bg-[#233F21]"
-                          } ${current ? "ring-2 ring-[#E9F4A3]/60" : ""}`}
-                        />
-                        <div className="flex items-center gap-1">
-                          {completed && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#90A955] shrink-0" />
-                          )}
-                          <span
-                            className={`text-[11px] font-bold ${
-                              completed ? "text-white" : "text-[#6D8166]"
-                            }`}
-                          >
-                            {step.label}
-                          </span>
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                            done
+                              ? "bg-[#F97316] text-[#0F0D0B]"
+                              : "bg-[#1C1814] text-[#78716C]"
+                          }`}
+                        >
+                          {done ? "✓" : idx + 1}
                         </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-display text-base font-bold text-[#FAF6F0]">
+                            {step.label}
+                          </p>
+                          <p className="text-xs text-[#B8AFA6]">{step.desc}</p>
+                        </div>
+                        {isCurrent && activeBooking.status === "preparing" && (
+                          <ChefHat className="w-4 h-4 text-[#F59E0B] animate-pulse shrink-0" />
+                        )}
                       </div>
                     );
                   })}
                 </div>
 
-                {/* Queue Metadata */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-[#0D1B0E] border border-[#90A955]/15 p-3.5 flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-[#90A955] shrink-0" />
-                    <div>
-                      <p className="text-[11px] text-[#9CB092]">
-                        Estimated Wait
-                      </p>
-                      <p className="font-display text-lg font-bold text-white">
-                        {currentBooking.status === "collected"
-                          ? "Collected"
-                          : `${currentBooking.estWaitMins ?? 2} mins`}
-                      </p>
-                    </div>
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2 text-xs text-[#B8AFA6]">
+                    <MapPin className="w-3.5 h-3.5 text-[#F97316]" />
+                    {activeBooking.counter} •{" "}
+                    {activeBooking.rackSlot &&
+                    activeBooking.rackSlot !== "Unassigned"
+                      ? activeBooking.rackSlot
+                      : "Rack assigned when ready"}
                   </div>
-                  <div className="rounded-2xl bg-[#0D1B0E] border border-[#90A955]/15 p-3.5 flex items-center gap-3">
-                    <MapPin className="w-5 h-5 text-[#E9F4A3] shrink-0" />
-                    <div>
-                      <p className="text-[11px] text-[#9CB092]">
-                        Pickup Counter
-                      </p>
-                      <p className="font-display text-lg font-bold text-white">
-                        {currentBooking.counter}
-                      </p>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#90A955]/15">
-                  {!isLiveBackend && currentBooking.status !== "collected" ? (
-                    <button
-                      type="button"
-                      onClick={() => advanceBookingStatus(currentBooking.id)}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#233F21] hover:bg-[#90A955] text-[#E9F4A3] hover:text-[#0D1B0E] px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Simulate Next Kitchen Stage
-                    </button>
-                  ) : currentBooking.status === "collected" ? (
+                  {activeBooking.status === "collected" ? (
                     <Link
                       href="/feedback"
-                      className="inline-flex items-center gap-2 rounded-full bg-white text-[#132613] px-5 py-2.5 text-xs font-bold hover:bg-[#E9F4A3]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F0] text-[#0F0D0B] px-4 py-2 text-xs font-bold hover:bg-[#FDE68A]"
                     >
-                      Rate This Meal →
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Rate Meal &amp; Portion
                     </Link>
                   ) : (
-                    <span className="text-xs text-[#9CB092]">
-                      Live kitchen status updates automatically when staff scan
-                      your token.
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[#B8AFA6]">
+                      <Clock className="w-3.5 h-3.5 text-[#F59E0B]" />
+                      Counter staff scans your QR code on arrival
                     </span>
                   )}
-
-                  <Link
-                    href="/bookings"
-                    className="text-xs font-semibold text-[#90A955] hover:text-[#E9F4A3]"
-                  >
-                    Manage all bookings
-                  </Link>
                 </div>
               </div>
             </div>

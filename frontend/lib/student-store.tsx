@@ -491,7 +491,17 @@ async function fetchStudentData(): Promise<StudentData> {
         isAvailable: it.is_available ?? true,
         surplusDiscountPct: it.surplus_discount_pct ?? 0,
         portions: it.portions,
-        cardBg: it.card_bg || "#C9D89D",
+        cardBg:
+          (
+            {
+              "#C9D89D": "#FAF6F0",
+              "#E9F4A3": "#FDE68A",
+              "#CFE1CE": "#FED7AA",
+              "#EADFC8": "#F5E6D3",
+              "#E7C8BA": "#E7D7C1",
+            } as Record<string, string>
+          )[(it.card_bg || "").toUpperCase()] ??
+          (it.card_bg || "#FAF6F0"),
         artwork: safeArtwork(it.artwork),
         imageUrl: it.image_url ?? "",
       }))

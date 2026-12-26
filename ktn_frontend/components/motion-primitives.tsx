@@ -16,9 +16,9 @@ export function AuroraBackdrop({
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        <div className="absolute -top-36 -left-32 w-[420px] h-[420px] rounded-full bg-[#90A955]/14 blur-[110px]" />
-        <div className="absolute top-1/3 -right-40 w-[380px] h-[380px] rounded-full bg-[#E9F4A3]/10 blur-[120px]" />
-        <div className="absolute -bottom-32 left-1/4 w-[360px] h-[360px] rounded-full bg-[#4C762D]/16 blur-[110px]" />
+        <div className="absolute -top-40 -left-32 w-[440px] h-[440px] rounded-full bg-[#F97316]/12 blur-[125px]" />
+        <div className="absolute top-1/3 -right-40 w-[390px] h-[390px] rounded-full bg-[#F59E0B]/10 blur-[130px]" />
+        <div className="absolute -bottom-36 left-1/4 w-[360px] h-[360px] rounded-full bg-[#EA580C]/10 blur-[120px]" />
       </div>
       <div className="relative z-10">{children}</div>
     </div>
@@ -28,7 +28,7 @@ export function AuroraBackdrop({
 export function SpotlightSurface({
   children,
   className = "",
-  spotlightColor = "rgba(233, 244, 163, 0.12)",
+  spotlightColor = "rgba(249, 115, 22, 0.11)",
   style,
 }: {
   children: React.ReactNode;

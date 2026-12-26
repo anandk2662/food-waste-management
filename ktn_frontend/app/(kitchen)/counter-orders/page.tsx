@@ -69,14 +69,14 @@ export default function CounterOrdersPage() {
     <KitchenShell>
       <div className="space-y-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#90A955]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
             <ShoppingCart className="w-3.5 h-3.5" />
             On-Demand Counter POS
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
             Walk-In Counter Orders
           </h2>
-          <p className="text-xs sm:text-sm text-[#9CB092] mt-1">
+          <p className="text-xs sm:text-sm text-[#B8AFA6] mt-1">
             Availability is checked live against remaining prepared stock after
             pre-orders.
           </p>
@@ -98,7 +98,7 @@ export default function CounterOrdersPage() {
                   disabled={availableLeft <= 0}
                   onClick={() => addToCart(item.id, rem)}
                   style={{ backgroundColor: item.cardBg }}
-                  className="text-left rounded-[1.6rem] p-4 text-[#132613] flex flex-col justify-between min-h-[140px] hover:-translate-y-0.5 transition-transform disabled:opacity-50 cursor-pointer shadow-lg"
+                  className="text-left rounded-[1.6rem] p-4 text-[#0F0D0B] flex flex-col justify-between min-h-[140px] hover:-translate-y-0.5 transition-transform disabled:opacity-50 cursor-pointer shadow-lg"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -114,11 +114,11 @@ export default function CounterOrdersPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 mt-2 border-t border-[#132613]/15">
+                  <div className="flex items-center justify-between pt-3 mt-2 border-t border-[#0F0D0B]/15">
                     <span className="text-xs font-bold">
                       {availableLeft} {item.unit} available
                     </span>
-                    <span className="w-8 h-8 rounded-full bg-[#132613] text-[#E9F4A3] flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-full bg-[#0F0D0B] text-[#FDE68A] flex items-center justify-center">
                       <Plus className="w-4 h-4" />
                     </span>
                   </div>
@@ -129,16 +129,16 @@ export default function CounterOrdersPage() {
 
           {/* Right 5 Cols: Active POS Ticket + Recent Counter Queue */}
           <div className="xl:col-span-5 space-y-5">
-            <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/25 p-5 space-y-4">
+            <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/25 p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-2xl font-bold text-white">
+                <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
                   Current Counter Ticket
                 </h3>
                 {cart.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setCart([])}
-                    className="text-xs font-semibold text-[#E87A64] inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-semibold text-[#FDA4AF] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Clear
@@ -147,7 +147,7 @@ export default function CounterOrdersPage() {
               </div>
 
               {cartDetails.length === 0 ? (
-                <div className="rounded-2xl bg-[#0D1B0E] p-6 text-center text-xs text-[#9CB092]">
+                <div className="rounded-2xl bg-[#120F0D] p-6 text-center text-xs text-[#B8AFA6]">
                   Tap available meals on the left to build an on-demand counter
                   order.
                 </div>
@@ -158,13 +158,13 @@ export default function CounterOrdersPage() {
                     return (
                       <div
                         key={prod.id}
-                        className="rounded-2xl bg-[#0D1B0E] p-3 flex items-center justify-between gap-2"
+                        className="rounded-2xl bg-[#120F0D] p-3 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-white truncate">
+                          <p className="text-sm font-bold text-[#FAF6F0] truncate">
                             {prod.name}
                           </p>
-                          <p className="text-xs text-[#90A955]">
+                          <p className="text-xs text-[#F97316]">
                             ₹{prod.price * quantity}
                           </p>
                         </div>
@@ -172,7 +172,7 @@ export default function CounterOrdersPage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(prod.id, -1, rem)}
-                            className="w-7 h-7 rounded-full bg-[#192F1A] text-white flex items-center justify-center cursor-pointer"
+                            className="w-7 h-7 rounded-full bg-[#29221B] text-[#FAF6F0] flex items-center justify-center cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -182,7 +182,7 @@ export default function CounterOrdersPage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(prod.id, 1, rem)}
-                            className="w-7 h-7 rounded-full bg-[#233F21] text-[#E9F4A3] flex items-center justify-center cursor-pointer"
+                            className="w-7 h-7 rounded-full bg-[#29221B] text-[#FDE68A] flex items-center justify-center cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -191,9 +191,9 @@ export default function CounterOrdersPage() {
                     );
                   })}
 
-                  <div className="pt-3 border-t border-[#90A955]/15 flex items-center justify-between">
-                    <span className="text-sm text-[#9CB092]">Total</span>
-                    <span className="font-display text-3xl font-bold text-[#E9F4A3]">
+                  <div className="pt-3 border-t border-[#F97316]/15 flex items-center justify-between">
+                    <span className="text-sm text-[#B8AFA6]">Total</span>
+                    <span className="font-display text-3xl font-bold text-[#FDE68A]">
                       ₹{cartTotal}
                     </span>
                   </div>
@@ -201,7 +201,7 @@ export default function CounterOrdersPage() {
                   <button
                     type="button"
                     onClick={handleCheckout}
-                    className="w-full h-12 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3] transition-colors cursor-pointer"
+                    className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] transition-colors cursor-pointer"
                   >
                     Create Counter Order
                   </button>
@@ -210,21 +210,21 @@ export default function CounterOrdersPage() {
             </div>
 
             {/* Active Counter Queue */}
-            <div className="rounded-[2rem] bg-[#162A17] border border-[#90A955]/20 p-5 space-y-3">
-              <h3 className="font-display text-xl font-bold text-white">
+            <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 space-y-3">
+              <h3 className="font-display text-xl font-bold text-[#FAF6F0]">
                 Active Counter Queue
               </h3>
               <div className="space-y-2.5">
                 {counterOrders.map((order) => (
                   <div
                     key={order.id}
-                    className="rounded-2xl bg-[#0D1B0E] p-3.5 flex items-center justify-between gap-2"
+                    className="rounded-2xl bg-[#120F0D] p-3.5 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <span className="font-mono text-xs font-bold text-[#90A955]">
+                      <span className="font-mono text-xs font-bold text-[#F97316]">
                         {order.orderNumber} • {order.createdAt}
                       </span>
-                      <p className="text-xs font-semibold text-white mt-0.5">
+                      <p className="text-xs font-semibold text-[#FAF6F0] mt-0.5">
                         {order.items
                           .map((i) => `${i.quantity}x ${i.name}`)
                           .join(", ")}
@@ -234,12 +234,12 @@ export default function CounterOrdersPage() {
                       <button
                         type="button"
                         onClick={() => advanceCounterOrder(order.id)}
-                        className="shrink-0 px-3 py-1.5 rounded-full bg-[#233F21] hover:bg-[#90A955] text-[#E9F4A3] hover:text-[#0D1B0E] text-[11px] font-bold cursor-pointer"
+                        className="shrink-0 px-3 py-1.5 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] text-[11px] font-bold cursor-pointer"
                       >
                         {order.status === "preparing" ? "Ready" : "Collect"}
                       </button>
                     ) : (
-                      <span className="text-[11px] font-bold text-[#90A955]">
+                      <span className="text-[11px] font-bold text-[#F97316]">
                         Served
                       </span>
                     )}

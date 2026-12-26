@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="18" fill="#132613" />
-  <circle cx="32" cy="32" r="24" fill="#90A955" fill-opacity="0.2" />
+  <rect width="64" height="64" rx="18" fill="#0F0D0B" />
+  <circle cx="32" cy="32" r="24" fill="#F97316" fill-opacity="0.18" />
   <path
-    d="M44 19C30 19 20 27 20 39C20 42.5 21.2 45 23 47C29 45 45 38 45 21C45 20 44.6 19 44 19Z"
-    fill="#E9F4A3"
+    d="M32 14C24 22 20 29 20 36C20 43.2 25.4 49 32 49C38.6 49 44 43.2 44 36C44 29 40 22 32 14Z"
+    fill="#F97316"
   />
   <path
-    d="M21 46C25 38 31 32 39 27"
-    stroke="#132613"
-    stroke-width="3"
-    stroke-linecap="round"
+    d="M32 25C28.5 29 27 33 27 36.5C27 40.1 29.2 43 32 43C34.8 43 37 40.1 37 36.5C37 33 35.5 29 32 25Z"
+    fill="#FDE68A"
   />
 </svg>

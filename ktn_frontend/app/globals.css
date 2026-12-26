@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -9,24 +9,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  /* Leafy Green Garden Palette Tokens */
-  --color-forest-950: #0d1b0e;
-  --color-forest-900: #132613;
-  --color-forest-850: #192f1a;
-  --color-forest-800: #233f21;
-  --color-forest-700: #3a5e2a;
-  --color-leaf-600: #4c762d;
-  --color-sage-500: #90a955;
-  --color-lime-300: #c6dc76;
-  --color-cream-200: #e9f4a3;
-  --color-oat-200: #eadfc8;
-  --color-clay-200: #e7c8ba;
-  --color-mint-200: #cfe1ce;
-  --color-coral-400: #e87a64;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -53,24 +38,24 @@
 }
 
 :root {
-  --background: #0d1b0e;
-  --foreground: #f4f7ef;
-  --card: #162a17;
-  --card-foreground: #f4f7ef;
-  --popover: #192f1a;
-  --popover-foreground: #f4f7ef;
-  --primary: #90a955;
-  --primary-foreground: #0d1b0e;
-  --secondary: #233f21;
-  --secondary-foreground: #e9f4a3;
-  --muted: #1b311c;
-  --muted-foreground: #9cb092;
-  --accent: #e9f4a3;
-  --accent-foreground: #132613;
-  --destructive: #e87a64;
-  --border: rgba(144, 169, 85, 0.18);
-  --input: rgba(144, 169, 85, 0.22);
-  --ring: #90a955;
+  --background: #0f0d0b;
+  --foreground: #faf6f0;
+  --card: #1c1814;
+  --card-foreground: #faf6f0;
+  --popover: #221d18;
+  --popover-foreground: #faf6f0;
+  --primary: #f97316;
+  --primary-foreground: #0f0d0b;
+  --secondary: #29221b;
+  --secondary-foreground: #fde68a;
+  --muted: #181411;
+  --muted-foreground: #b8afa6;
+  --accent: #f59e0b;
+  --accent-foreground: #0f0d0b;
+  --destructive: #f43f5e;
+  --border: rgba(250, 246, 240, 0.1);
+  --input: rgba(245, 158, 11, 0.22);
+  --ring: #f97316;
   --radius: 1rem;
 }
 
@@ -80,17 +65,17 @@
   }
   html {
     @apply font-sans scroll-smooth;
-    background-color: #0d1b0e;
-    color: #f4f7ef;
+    background-color: #0f0d0b;
+    color: #faf6f0;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#90A955] selection:text-[#0D1B0E];
+    @apply bg-background text-foreground antialiased selection:bg-[#F97316] selection:text-[#0F0D0B];
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 ::-webkit-scrollbar {
@@ -101,11 +86,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(144, 169, 85, 0.28);
+  background: rgba(249, 115, 22, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(144, 169, 85, 0.5);
+  background: rgba(249, 115, 22, 0.52);
 }
 
 .no-scrollbar::-webkit-scrollbar {

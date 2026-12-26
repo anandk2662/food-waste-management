@@ -5,9 +5,9 @@ import { KitchenStoreProvider } from "@/lib/kitchen-store";
 import { ToastProvider } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
-  title: "Verdant Kitchen Ops — Demand-Aware Food & Waste Console",
+  title: "Saffron Ops — Kitchen Demand & Waste Console",
   description:
-    "Kitchen & admin operations console for pre-order demand, prep tracking, token verification, counter orders, and waste reduction.",
+    "Kitchen & admin operations console for confirmed demand, batch prep, QR token redemption, counter POS, and waste tracking.",
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="min-h-full bg-[#0D1B0E] text-[#F4F7EF] font-sans flex flex-col">
+      <body className="min-h-full bg-[#0F0D0B] text-[#FAF6F0] font-sans flex flex-col">
         <ToastProvider>
           <AuthProvider>
             <KitchenStoreProvider>{children}</KitchenStoreProvider>
