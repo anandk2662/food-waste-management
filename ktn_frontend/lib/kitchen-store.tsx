@@ -178,6 +178,8 @@ export interface ManagedMenuItem {
   preorderQuota: number;
   remainingPreorderQuota: number;
   orderableInAdvance: boolean;
+  isAvailable: boolean;
+  surplusDiscountPct: number;
   wasteSavedPct: number;
 }
 
@@ -307,6 +309,8 @@ interface ApiMenuItem {
   preorder_quota?: number | null;
   remaining_preorder_quota: number;
   orderable_in_advance: boolean;
+  is_available?: boolean;
+  surplus_discount_pct?: number;
   waste_saved_pct: number;
 }
 
@@ -542,6 +546,8 @@ async function fetchKitchenData(productionDate?: string): Promise<KitchenData> {
         preorderQuota: it.preorder_quota ?? it.remaining_preorder_quota,
         remainingPreorderQuota: it.remaining_preorder_quota,
         orderableInAdvance: it.orderable_in_advance,
+        isAvailable: it.is_available ?? true,
+        surplusDiscountPct: it.surplus_discount_pct ?? 0,
         wasteSavedPct: it.waste_saved_pct,
       })),
       slots: m.pickup_slots.map((s) => ({
@@ -630,6 +636,25 @@ interface KitchenStoreContextValue {
     imageUrl?: string;
     copyFromLatest?: boolean;
   }) => Promise<{ ok: boolean; error?: string }>;
+  scheduleBulkMenus: (params: {
+    title: string;
+    mealType: MealPeriod;
+    scheduleMode: "week" | "month" | "custom";
+    startDate?: string;
+    daysCount?: number;
+    weekdays: number[];
+    openTime: string;
+    closeTime: string;
+    imageUrl?: string;
+    sourceMenuId?: string;
+    copyFromLatest?: boolean;
+    skipExisting?: boolean;
+  }) => Promise<{
+    ok: boolean;
+    createdCount?: number;
+    skippedCount?: number;
+    error?: string;
+  }>;
   updateMenu: (
     menuId: string,
     params: {
@@ -662,6 +687,8 @@ interface KitchenStoreContextValue {
       prepTag: string;
       preorderQuota: number;
       orderableInAdvance: boolean;
+      isAvailable?: boolean;
+      surplusDiscountPct?: number;
       wasteSavedPct: number;
     }
   ) => Promise<{ ok: boolean; error?: string }>;
@@ -685,6 +712,8 @@ interface KitchenStoreContextValue {
       prepTag: string;
       preorderQuota: number;
       orderableInAdvance: boolean;
+      isAvailable: boolean;
+      surplusDiscountPct: number;
       wasteSavedPct: number;
     }>
   ) => Promise<{ ok: boolean; error?: string }>;
@@ -973,6 +1002,55 @@ export function KitchenStoreProvider({
     }
   };
 
+  const scheduleBulkMenus: KitchenStoreContextValue["scheduleBulkMenus"] = async ({
+    title,
+    mealType,
+    scheduleMode,
+    startDate,
+    daysCount = 7,
+    weekdays,
+    openTime,
+    closeTime,
+    imageUrl = "",
+    sourceMenuId,
+    copyFromLatest = true,
+    skipExisting = true,
+  }) => {
+    try {
+      const res = await apiFetch<{
+        created_count: number;
+        skipped_dates: string[];
+      }>("/api/v1/menus/bulk-schedule", {
+        method: "POST",
+        body: JSON.stringify({
+          title,
+          meal_type: mealType,
+          schedule_mode: scheduleMode,
+          ...(startDate ? { start_date: startDate } : {}),
+          days_count: daysCount,
+          weekdays,
+          open_time: openTime,
+          close_time: closeTime,
+          image_url: imageUrl,
+          ...(sourceMenuId ? { source_menu_id: sourceMenuId } : {}),
+          copy_from_latest: copyFromLatest,
+          skip_existing: skipExisting,
+        }),
+      });
+      await refresh();
+      return {
+        ok: true,
+        createdCount: res.created_count,
+        skippedCount: res.skipped_dates?.length ?? 0,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: errorMessage(err, "Could not schedule recurring menus."),
+      };
+    }
+  };
+
   const updateMenu: KitchenStoreContextValue["updateMenu"] = async (
     menuId,
     { title, mealType, menuDate, openTime, closeTime, imageUrl, status }
@@ -1031,6 +1109,8 @@ export function KitchenStoreProvider({
           prep_tag: p.prepTag,
           preorder_quota: p.preorderQuota,
           orderable_in_advance: p.orderableInAdvance,
+          is_available: p.isAvailable ?? true,
+          surplus_discount_pct: p.surplusDiscountPct ?? 0,
           waste_saved_pct: p.wasteSavedPct,
         }),
       });
@@ -1067,6 +1147,10 @@ export function KitchenStoreProvider({
           ...(p.preorderQuota !== undefined ? { preorder_quota: p.preorderQuota } : {}),
           ...(p.orderableInAdvance !== undefined
             ? { orderable_in_advance: p.orderableInAdvance }
+            : {}),
+          ...(p.isAvailable !== undefined ? { is_available: p.isAvailable } : {}),
+          ...(p.surplusDiscountPct !== undefined
+            ? { surplus_discount_pct: p.surplusDiscountPct }
             : {}),
           ...(p.wasteSavedPct !== undefined ? { waste_saved_pct: p.wasteSavedPct } : {}),
         }),
@@ -1182,6 +1266,7 @@ export function KitchenStoreProvider({
         recordRedistribution,
         toggleMenuStatus,
         addMenu,
+        scheduleBulkMenus,
         updateMenu,
         deleteMenu,
         addMenuItem,

@@ -541,7 +541,7 @@ class AuthMenusBookingsTests(unittest.TestCase):
     @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
     @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
     @patch("services.booking.create_cart_bookings_with_tokens")
-    def test_payment_mode_online_rejected_and_cart_checkout_succeeds(
+    def test_pay_at_counter_preorder_rejected_and_online_cart_checkout_succeeds(
         self,
         mock_create_cart,
         _mock_id,
@@ -552,8 +552,8 @@ class AuthMenusBookingsTests(unittest.TestCase):
             json={"identifier": "STU-2026-0418", "password": "password123", "portal_state": "user"},
         )
 
-        # Online payment is rejected cleanly with 400 Coming Soon message
-        res_online_single = self.client.post(
+        # Anti-prank: Pay at Counter is disabled for advance pre-orders
+        res_pac_single = self.client.post(
             "/api/v1/bookings",
             json={
                 "menu_id": str(MENU_ID),
@@ -561,16 +561,16 @@ class AuthMenusBookingsTests(unittest.TestCase):
                 "pickup_slot_id": str(SLOT_ID),
                 "portion": "Regular",
                 "quantity": 1,
-                "payment_mode": "online",
+                "payment_mode": "pay_at_counter",
             },
         )
-        self.assertEqual(res_online_single.status_code, 400)
-        self.assertIn("coming soon", res_online_single.json()["detail"].lower())
+        self.assertEqual(res_pac_single.status_code, 400)
+        self.assertIn("disabled", res_pac_single.json()["detail"].lower())
 
-        res_online_cart = self.client.post(
+        res_pac_cart = self.client.post(
             "/api/v1/bookings/checkout-cart",
             json={
-                "payment_mode": "online",
+                "payment_mode": "pay_at_counter",
                 "items": [
                     {
                         "menu_id": str(MENU_ID),
@@ -582,10 +582,10 @@ class AuthMenusBookingsTests(unittest.TestCase):
                 ],
             },
         )
-        self.assertEqual(res_online_cart.status_code, 400)
-        self.assertIn("coming soon", res_online_cart.json()["detail"].lower())
+        self.assertEqual(res_pac_cart.status_code, 400)
+        self.assertIn("disabled", res_pac_cart.json()["detail"].lower())
 
-        # Pay at counter cart checkout creates multi-item orders + QR tokens
+        # Pre-paid online cart checkout creates multi-item paid orders + QR tokens
         now = datetime.now(timezone.utc)
         mock_create_cart.return_value = [
             {
@@ -601,8 +601,8 @@ class AuthMenusBookingsTests(unittest.TestCase):
                 "portion": "Regular",
                 "quantity": 2,
                 "total_price": 150.0,
-                "payment_mode": "pay_at_counter",
-                "payment_status": "pending",
+                "payment_mode": "online",
+                "payment_status": "paid",
                 "choice_notes": "",
                 "status": "ordered",
                 "token_code": "FWR-LCH-9102",
@@ -622,7 +622,7 @@ class AuthMenusBookingsTests(unittest.TestCase):
         res_cart = self.client.post(
             "/api/v1/bookings/checkout-cart",
             json={
-                "payment_mode": "pay_at_counter",
+                "payment_mode": "online",
                 "items": [
                     {
                         "menu_id": str(MENU_ID),
@@ -637,10 +637,90 @@ class AuthMenusBookingsTests(unittest.TestCase):
         self.assertEqual(res_cart.status_code, 201)
         data = res_cart.json()
         self.assertEqual(len(data), 1)
-        self.assertEqual(data[0]["payment_mode"], "pay_at_counter")
-        self.assertEqual(data[0]["payment_status"], "pending")
+        self.assertEqual(data[0]["payment_mode"], "online")
+        self.assertEqual(data[0]["payment_status"], "paid")
         self.assertEqual(data[0]["total_price"], 150.0)
         self.assertEqual(data[0]["token_code"], "FWR-LCH-9102")
+
+    @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
+    @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)
+    @patch("services.menus.menu_exists_for_date", return_value=False)
+    @patch("services.menus.create_menu_from_template")
+    @patch("services.menus.get_menu_by_id_raw")
+    def test_bulk_schedule_weekly_menus_and_unavailable_item_quota(
+        self,
+        mock_get_raw,
+        mock_create_tmpl,
+        _mock_exists,
+        _mock_id,
+        _mock_ident,
+    ):
+        self.client.headers["X-Portal"] = "staff"
+        self.client.post(
+            "/api/v1/auth/login",
+            json={"identifier": "KTN-CHEF-04", "password": "password123", "portal_state": "kitchen"},
+        )
+        now = datetime.now(timezone.utc)
+        mock_create_tmpl.return_value = str(MENU_ID)
+        mock_get_raw.return_value = {
+            "id": MENU_ID,
+            "menu_date": date.today(),
+            "meal_type": "lunch",
+            "title": "Weekday Harvest",
+            "image_url": "",
+            "pre_order_open_at": now - timedelta(hours=1),
+            "pre_order_close_at": now + timedelta(hours=3),
+            "status": "open",
+            "items": [
+                {
+                    "id": ITEM_ID,
+                    "menu_id": MENU_ID,
+                    "name": "Unavailable Dish",
+                    "watermark": "Dish",
+                    "subtitle": "",
+                    "description": "",
+                    "category": "Mains",
+                    "artwork": "thali",
+                    "image_url": "",
+                    "card_bg": "#C9D89D",
+                    "portions": ["Regular"],
+                    "unit": "plate",
+                    "price": 75.0,
+                    "counter_price": 90.0,
+                    "calories": 400,
+                    "dietary_tag": "Veg",
+                    "prep_tag": "Fresh",
+                    "preorder_quota": 50,
+                    "remaining_preorder_quota": 40,
+                    "orderable_in_advance": True,
+                    "is_available": False,
+                    "surplus_discount_pct": 0,
+                    "rating": 4.8,
+                    "review_count": 10,
+                    "waste_saved_pct": 92,
+                    "meal_period": "lunch",
+                }
+            ],
+            "pickup_slots": [],
+        }
+
+        res_sched = self.client.post(
+            "/api/v1/menus/bulk-schedule",
+            json={
+                "title": "Weekday Harvest",
+                "meal_type": "lunch",
+                "schedule_mode": "week",
+                "start_date": date.today().isoformat(),
+                "weekdays": [0, 1, 2, 3, 4, 5, 6],
+                "open_time": "07:00 AM",
+                "close_time": "11:15 AM",
+            },
+        )
+        self.assertEqual(res_sched.status_code, 201)
+        payload = res_sched.json()
+        self.assertEqual(payload["created_count"], 7)
+        self.assertEqual(payload["menus"][0]["items"][0]["remaining_preorder_quota"], 0)
+        self.assertFalse(payload["menus"][0]["items"][0]["is_available"])
 
     @patch("services.auth.get_user_by_identifier", side_effect=_fake_get_by_identifier)
     @patch("core.dependencies.get_user_by_id", side_effect=_fake_get_by_id)

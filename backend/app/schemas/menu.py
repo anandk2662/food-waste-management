@@ -30,6 +30,8 @@ class MealItemOut(BaseModel):
     preorder_quota: int | None = None
     remaining_preorder_quota: int
     orderable_in_advance: bool
+    is_available: bool = True
+    surplus_discount_pct: int = 0
     rating: float
     review_count: int
     waste_saved_pct: int
@@ -54,6 +56,8 @@ class MealItemCreateRequest(BaseModel):
     prep_tag: str = Field(default="Smart Pick", max_length=60)
     preorder_quota: int = Field(default=50, ge=0, le=10000)
     orderable_in_advance: bool = True
+    is_available: bool = True
+    surplus_discount_pct: int = Field(default=0, ge=0, le=80)
     waste_saved_pct: int = Field(default=92, ge=0, le=100)
 
 
@@ -75,6 +79,8 @@ class MealItemUpdateRequest(BaseModel):
     prep_tag: str | None = Field(default=None, max_length=60)
     preorder_quota: int | None = Field(default=None, ge=0, le=10000)
     orderable_in_advance: bool | None = None
+    is_available: bool | None = None
+    surplus_discount_pct: int | None = Field(default=None, ge=0, le=80)
     waste_saved_pct: int | None = Field(default=None, ge=0, le=100)
 
 
@@ -134,3 +140,28 @@ class MenuSummaryOut(BaseModel):
     cutoff_remaining: str
     items: list[MealItemOut]
     pickup_slots: list[PickupSlotOut]
+
+
+ScheduleMode = Literal["week", "month", "custom"]
+
+
+class MenuScheduleRequest(BaseModel):
+    title: str = Field(min_length=2, max_length=150)
+    meal_type: MealPeriod
+    schedule_mode: ScheduleMode = "week"
+    start_date: date | None = None
+    days_count: int = Field(default=7, ge=1, le=31)
+    # 0 = Monday ... 6 = Sunday
+    weekdays: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6], min_length=1)
+    open_time: str = Field(default="07:00 AM", min_length=3, max_length=10)
+    close_time: str = Field(default="11:15 AM", min_length=3, max_length=10)
+    image_url: str = Field(default="", max_length=1000)
+    source_menu_id: UUID | None = None
+    copy_from_latest: bool = True
+    skip_existing: bool = True
+
+
+class BulkMenuScheduleOut(BaseModel):
+    created_count: int
+    skipped_dates: list[date]
+    menus: list[MenuSummaryOut]

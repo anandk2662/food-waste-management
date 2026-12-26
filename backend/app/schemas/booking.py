@@ -18,7 +18,7 @@ class BookingCreateRequest(BaseModel):
     portion: PortionSize = "Regular"
     quantity: int = Field(default=1, ge=1, le=5)
     choice_notes: str = Field(default="", max_length=250)
-    payment_mode: PaymentMode = "pay_at_counter"
+    payment_mode: PaymentMode = "online"
 
 
 class CartCheckoutItemIn(BaseModel):
@@ -32,7 +32,7 @@ class CartCheckoutItemIn(BaseModel):
 
 class CartCheckoutRequest(BaseModel):
     items: list[CartCheckoutItemIn] = Field(min_length=1, max_length=25)
-    payment_mode: PaymentMode = "pay_at_counter"
+    payment_mode: PaymentMode = "online"
 
 
 class RackSlotUpdateRequest(BaseModel):

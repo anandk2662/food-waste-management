@@ -6,10 +6,6 @@ ALTER TABLE bookings
 
 DROP INDEX IF EXISTS uq_bookings_user_menu_active;
 
-CREATE UNIQUE INDEX uq_bookings_user_menu_active
-    ON bookings (user_id, menu_id)
-    WHERE status IN ('ordered', 'preparing', 'ready');
-
 CREATE TABLE IF NOT EXISTS notifications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

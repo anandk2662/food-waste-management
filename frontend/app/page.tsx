@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   BarChart3,
@@ -18,6 +19,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { DishArtwork } from "@/components/dish-artwork";
+import { AuroraBackdrop, FadeInView } from "@/components/motion-primitives";
 import type { DishArtworkId } from "@/lib/student-store";
 
 const SLIDES = [
@@ -146,7 +148,7 @@ export default function LandingPage() {
   const slide = SLIDES[slideIdx];
 
   return (
-    <div className="min-h-screen bg-[#0D1B0E] text-[#F4F7EF] overflow-x-hidden">
+    <AuroraBackdrop className="min-h-screen bg-[#0D1B0E] text-[#F4F7EF] overflow-x-hidden">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-[#90A955]/15 bg-[#0D1B0E]/85 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4">
@@ -226,25 +228,34 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                {/* Display Title */}
-                <div className="relative z-10 text-center my-5">
-                  <p className="font-display text-4xl sm:text-5xl font-semibold text-[#233F21]/85 leading-none tracking-tight">
-                    {slide.line1}
-                  </p>
-                  <h2 className="font-display text-6xl sm:text-7xl font-bold text-[#132613] leading-[0.9] tracking-tight mt-1">
-                    {slide.line2}
-                  </h2>
-                </div>
+                {/* Display Title + Dish Illustration with Smooth Spring Transition */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={slideIdx}
+                    initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="relative z-10 text-center my-5">
+                      <p className="font-display text-4xl sm:text-5xl font-semibold text-[#233F21]/85 leading-none tracking-tight">
+                        {slide.line1}
+                      </p>
+                      <h2 className="font-display text-6xl sm:text-7xl font-bold text-[#132613] leading-[0.9] tracking-tight mt-1">
+                        {slide.line2}
+                      </h2>
+                    </div>
 
-                {/* Dish Illustration */}
-                <div className="relative z-10 flex items-center justify-center my-3">
-                  <div className="drop-shadow-[0_24px_30px_rgba(19,38,19,0.28)] transition-all duration-300">
-                    <DishArtwork
-                      artwork={slide.artwork}
-                      className="w-48 h-48 sm:w-56 sm:h-56"
-                    />
-                  </div>
-                </div>
+                    <div className="relative z-10 flex items-center justify-center my-3">
+                      <div className="drop-shadow-[0_24px_30px_rgba(19,38,19,0.28)]">
+                        <DishArtwork
+                          artwork={slide.artwork}
+                          className="w-48 h-48 sm:w-56 sm:h-56"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
 
                 {/* Slide Indicators */}
                 <div className="relative z-10 flex items-center justify-center gap-2 mb-4">
@@ -290,7 +301,7 @@ export default function LandingPage() {
             </div>
 
             {/* Hero Copy & CTAs */}
-            <div className="lg:col-span-6 lg:order-1 space-y-6">
+            <FadeInView className="lg:col-span-6 lg:order-1 space-y-6">
               <span className="inline-flex items-center gap-2 rounded-full bg-[#162A17] border border-[#90A955]/30 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#90A955]">
                 <Leaf className="w-3.5 h-3.5" />
                 Demand-Aware Campus Canteen
@@ -310,7 +321,7 @@ export default function LandingPage() {
               {/* Highlight Chips */}
               <div className="flex flex-wrap gap-2.5">
                 <span className="rounded-full bg-[#162A17] border border-[#90A955]/20 px-3.5 py-1.5 text-xs font-semibold text-[#C9D89D]">
-                  ✓ Pre-Order Cutoff Caps
+                  ✓ Pre-Paid Anti-Prank Tokens
                 </span>
                 <span className="rounded-full bg-[#162A17] border border-[#90A955]/20 px-3.5 py-1.5 text-xs font-semibold text-[#C9D89D]">
                   ✓ 15-Min Pickup Windows
@@ -346,7 +357,7 @@ export default function LandingPage() {
                   Sign in here
                 </Link>
               </p>
-            </div>
+            </FadeInView>
           </div>
         </section>
 
@@ -591,6 +602,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </div>
+    </AuroraBackdrop>
   );
 }

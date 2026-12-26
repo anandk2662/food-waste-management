@@ -34,7 +34,7 @@ export function CartDrawer() {
     checkoutCart,
   } = useStudentStore();
   const toast = useToast();
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>("pay_at_counter");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("online");
   const [submitting, setSubmitting] = useState(false);
   const [confirmedOrders, setConfirmedOrders] = useState<Booking[] | null>(null);
 
@@ -43,7 +43,13 @@ export function CartDrawer() {
   const totalItems = cart.reduce((sum, line) => sum + line.quantity, 0);
   const totalAmount = cart.reduce(
     (sum, line) =>
-      sum + getPortionPrice(line.item.price, line.portion) * line.quantity,
+      sum +
+      getPortionPrice(
+        line.item.price,
+        line.portion,
+        line.item.surplusDiscountPct
+      ) *
+        line.quantity,
     0
   );
 
@@ -144,7 +150,7 @@ export function CartDrawer() {
                 className="w-full h-12 rounded-full bg-white text-[#132613] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#E9F4A3]"
               >
                 <QrCode className="w-4 h-4" />
-                Open QR Passes &amp; Counter Pay Info
+                Open Pre-Paid QR Passes
               </Link>
             </div>
           ) : cart.length === 0 ? (
@@ -181,7 +187,11 @@ export function CartDrawer() {
 
               <div className="space-y-3">
                 {cart.map((line) => {
-                  const unitPrice = getPortionPrice(line.item.price, line.portion);
+                  const unitPrice = getPortionPrice(
+                    line.item.price,
+                    line.portion,
+                    line.item.surplusDiscountPct
+                  );
                   return (
                     <div
                       key={line.id}

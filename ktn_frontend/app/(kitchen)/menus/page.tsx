@@ -3,9 +3,13 @@
 import React, { useMemo, useState, useSyncExternalStore } from "react";
 import {
   CalendarDays,
+  CalendarRange,
   Clock,
   Edit3,
+  Eye,
+  EyeOff,
   Plus,
+  Tag,
   Trash2,
   UtensilsCrossed,
   X,
@@ -107,6 +111,7 @@ export default function MenusManagementPage() {
     menus,
     toggleMenuStatus,
     addMenu,
+    scheduleBulkMenus,
     updateMenu,
     deleteMenu,
     addMenuItem,
@@ -150,6 +155,20 @@ export default function MenusManagementPage() {
   } | null>(null);
   const [dishForm, setDishForm] = useState<DishFormState>(EMPTY_DISH_FORM);
   const [savingDish, setSavingDish] = useState(false);
+
+  // Recurring Week / Month Schedule modal
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [schedMode, setSchedMode] = useState<"week" | "month" | "custom">("week");
+  const [schedDays, setSchedDays] = useState("7");
+  const [schedWeekdays, setSchedWeekdays] = useState<number[]>([0, 1, 2, 3, 4]);
+  const [schedTitle, setSchedTitle] = useState("Weekday Harvest Lunch");
+  const [schedMealType, setSchedMealType] = useState<MealPeriod>("lunch");
+  const [schedStartDate, setSchedStartDate] = useState("");
+  const [schedOpenTime, setSchedOpenTime] = useState("07:00 AM");
+  const [schedCloseTime, setSchedCloseTime] = useState("11:15 AM");
+  const [schedSourceId, setSchedSourceId] = useState("");
+  const [schedSkipExisting, setSchedSkipExisting] = useState(true);
+  const [savingSchedule, setSavingSchedule] = useState(false);
 
   // Add pickup slot modal
   const [slotModalMenu, setSlotModalMenu] = useState<ManagedMenu | null>(null);
@@ -209,6 +228,94 @@ export default function MenusManagementPage() {
     setDateFilter("all");
     setTitle("");
     setShowCreate(false);
+  };
+
+  const openScheduleModal = () => {
+    setSchedStartDate(todayIso || tomorrowIso);
+    setSchedSourceId("");
+    setShowSchedule(true);
+  };
+
+  const toggleSchedWeekday = (dayIdx: number) => {
+    setSchedWeekdays((prev) => {
+      if (prev.includes(dayIdx)) {
+        if (prev.length === 1) return prev;
+        return prev.filter((d) => d !== dayIdx);
+      }
+      return [...prev, dayIdx].sort((a, b) => a - b);
+    });
+  };
+
+  const handleScheduleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!schedTitle.trim()) return;
+    setSavingSchedule(true);
+    const res = await scheduleBulkMenus({
+      title: schedTitle.trim(),
+      mealType: schedMealType,
+      scheduleMode: schedMode,
+      startDate: schedStartDate || undefined,
+      daysCount:
+        schedMode === "week"
+          ? 7
+          : schedMode === "month"
+          ? 30
+          : Math.min(31, Math.max(1, Number(schedDays) || 7)),
+      weekdays: schedWeekdays,
+      openTime: schedOpenTime,
+      closeTime: schedCloseTime,
+      sourceMenuId: schedSourceId || undefined,
+      copyFromLatest: true,
+      skipExisting: schedSkipExisting,
+    });
+    setSavingSchedule(false);
+    if (!res.ok) {
+      toast.error(res.error ?? "Could not schedule menus.", "Schedule Failed");
+      return;
+    }
+    toast.success(
+      `Published ${res.createdCount ?? 0} recurring menu(s)${
+        res.skippedCount ? ` (${res.skippedCount} existing skipped)` : ""
+      }.`,
+      "Schedule Published"
+    );
+    setDateFilter("all");
+    setShowSchedule(false);
+  };
+
+  const handleToggleAvailability = async (menuId: string, item: ManagedMenuItem) => {
+    const next = !item.isAvailable;
+    const res = await updateMenuItem(menuId, item.id, { isAvailable: next });
+    if (!res.ok) {
+      toast.error(res.error ?? "Could not update availability.", "Update Failed");
+      return;
+    }
+    toast.info(
+      next
+        ? `${item.name} is now visible in active student menus.`
+        : `${item.name} marked unavailable & hidden from student menus.`,
+      next ? "Dish Available" : "Dish Hidden"
+    );
+  };
+
+  const handleSetSurplusDiscount = async (
+    menuId: string,
+    item: ManagedMenuItem,
+    discountPct: number
+  ) => {
+    const res = await updateMenuItem(menuId, item.id, {
+      surplusDiscountPct: discountPct,
+    });
+    if (!res.ok) {
+      toast.error(res.error ?? "Could not update discount.", "Discount Failed");
+      return;
+    }
+    toast.success(
+      discountPct > 0
+        ? `${item.name} marked with ${discountPct}% Flash Rescue Discount.`
+        : `Cleared surplus discount on ${item.name}.`,
+      discountPct > 0 ? "Flash Surplus Active" : "Discount Cleared"
+    );
   };
 
   const openEditMenu = (m: ManagedMenu) => {
@@ -395,14 +502,24 @@ export default function MenusManagementPage() {
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="h-11 px-5 rounded-full bg-white text-[#132613] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#E9F4A3] cursor-pointer self-start"
-          >
-            <Plus className="w-4 h-4" />
-            Create Meal Menu
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start">
+            <button
+              type="button"
+              onClick={openScheduleModal}
+              className="h-11 px-4 rounded-full bg-[#233F21] border border-[#90A955]/35 text-[#E9F4A3] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#90A955] hover:text-[#0D1B0E] transition-colors cursor-pointer"
+            >
+              <CalendarRange className="w-4 h-4" />
+              Schedule Week / Month
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="h-11 px-5 rounded-full bg-white text-[#132613] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#E9F4A3] cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Create Meal Menu
+            </button>
+          </div>
         </div>
 
         {/* Date Filter Pills */}
@@ -547,51 +664,117 @@ export default function MenusManagementPage() {
                           {m.items.map((item) => (
                             <div
                               key={item.id}
-                              className="rounded-2xl bg-[#0D1B0E] border border-[#90A955]/15 p-3 flex items-center justify-between gap-3"
+                              className={`rounded-2xl bg-[#0D1B0E] border p-3 space-y-2.5 ${
+                                item.isAvailable
+                                  ? "border-[#90A955]/15"
+                                  : "border-[#E87A64]/35 opacity-75"
+                              }`}
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                {item.imageUrl ? (
-                                  /* eslint-disable-next-line @next/next/no-img-element */
-                                  <img
-                                    src={item.imageUrl}
-                                    alt={item.name}
-                                    className="w-10 h-10 rounded-xl shrink-0 object-cover border border-[#90A955]/30"
-                                  />
-                                ) : (
-                                  <span
-                                    style={{ backgroundColor: item.cardBg }}
-                                    className="w-10 h-10 rounded-xl shrink-0 border border-white/10"
-                                  />
-                                )}
-                                <div className="min-w-0">
-                                  <p className="text-sm font-bold text-white truncate">
-                                    {item.name}
-                                  </p>
-                                  <p className="text-[11px] text-[#9CB092] truncate">
-                                    ₹{item.price} pre-order • ₹{item.counterPrice} counter •{" "}
-                                    {item.remainingPreorderQuota}/{item.preorderQuota} left •{" "}
-                                    {item.portions.join("/")}
-                                  </p>
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  {item.imageUrl ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
+                                    <img
+                                      src={item.imageUrl}
+                                      alt={item.name}
+                                      className="w-10 h-10 rounded-xl shrink-0 object-cover border border-[#90A955]/30"
+                                    />
+                                  ) : (
+                                    <span
+                                      style={{ backgroundColor: item.cardBg }}
+                                      className="w-10 h-10 rounded-xl shrink-0 border border-white/10"
+                                    />
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-sm font-bold text-white truncate">
+                                        {item.name}
+                                      </p>
+                                      {!item.isAvailable && (
+                                        <span className="px-2 py-0.5 rounded-full bg-[#E87A64]/20 text-[#E87A64] text-[9px] font-bold uppercase">
+                                          Hidden
+                                        </span>
+                                      )}
+                                      {item.surplusDiscountPct > 0 && (
+                                        <span className="px-2 py-0.5 rounded-full bg-[#E9F4A3] text-[#132613] text-[9px] font-black uppercase">
+                                          -{item.surplusDiscountPct}% Rescue
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-[#9CB092] truncate">
+                                      ₹{item.price} pre-order • ₹{item.counterPrice} counter •{" "}
+                                      {item.remainingPreorderQuota}/{item.preorderQuota} left •{" "}
+                                      {item.portions.join("/")}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleToggleAvailability(m.id, item)}
+                                    title={
+                                      item.isAvailable
+                                        ? "Mark unavailable (hide from student menu)"
+                                        : "Mark available (show in student menu)"
+                                    }
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+                                      item.isAvailable
+                                        ? "bg-[#233F21] text-[#90A955] hover:bg-[#90A955] hover:text-[#0D1B0E]"
+                                        : "bg-[#E87A64]/20 text-[#E87A64] hover:bg-[#E87A64]/35"
+                                    }`}
+                                  >
+                                    {item.isAvailable ? (
+                                      <Eye className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <EyeOff className="w-3.5 h-3.5" />
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditDish(m, item)}
+                                    title={`Edit ${item.name}`}
+                                    className="w-8 h-8 rounded-full bg-[#162A17] text-[#E9F4A3] hover:bg-[#233F21] flex items-center justify-center cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeleteDish(m.id, item)}
+                                    title={`Remove ${item.name}`}
+                                    className="w-8 h-8 rounded-full bg-[#162A17] text-[#E87A64] hover:bg-[#E87A64]/20 flex items-center justify-center cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => openEditDish(m, item)}
-                                  title={`Edit ${item.name}`}
-                                  className="w-8 h-8 rounded-full bg-[#162A17] text-[#E9F4A3] hover:bg-[#233F21] flex items-center justify-center cursor-pointer"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => void handleDeleteDish(m.id, item)}
-                                  title={`Remove ${item.name}`}
-                                  className="w-8 h-8 rounded-full bg-[#162A17] text-[#E87A64] hover:bg-[#E87A64]/20 flex items-center justify-center cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                              {/* Surplus Discount Quick Chips */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#90A955]/10 text-[10px]">
+                                <span className="inline-flex items-center gap-1 text-[#9CB092] font-semibold">
+                                  <Tag className="w-3 h-3 text-[#90A955]" />
+                                  Surplus Rescue Discount:
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  {[0, 20, 35, 50].map((pct) => (
+                                    <button
+                                      key={pct}
+                                      type="button"
+                                      onClick={() =>
+                                        void handleSetSurplusDiscount(m.id, item, pct)
+                                      }
+                                      className={`px-2 py-0.5 rounded-full font-bold cursor-pointer transition-colors ${
+                                        item.surplusDiscountPct === pct
+                                          ? pct === 0
+                                            ? "bg-[#233F21] text-white"
+                                            : "bg-[#E9F4A3] text-[#132613]"
+                                          : "bg-[#162A17] text-[#9CB092] hover:text-white"
+                                      }`}
+                                    >
+                                      {pct === 0 ? "Normal" : `-${pct}%`}
+                                    </button>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           ))}
@@ -1314,6 +1497,249 @@ export default function MenusManagementPage() {
                 className="w-full h-12 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3] disabled:opacity-60 cursor-pointer"
               >
                 {savingSlot ? "Adding..." : "Add Pickup Window"}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* Fixed Weekly / Monthly Menu Scheduler Modal */}
+        {showSchedule && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+            <form
+              onSubmit={handleScheduleSubmit}
+              className="w-full max-w-lg rounded-[2rem] bg-[#162A17] border border-[#90A955]/30 p-6 space-y-4 my-auto shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#90A955]">
+                    Recurring Fixed Menu
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-white">
+                    Schedule Week / Month Menus
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSchedule(false)}
+                  className="w-9 h-9 rounded-full bg-[#0D1B0E] flex items-center justify-center text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Cadence Switch */}
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#0D1B0E] border border-[#90A955]/20">
+                {(
+                  [
+                    { id: "week", label: "Week (7 Days)" },
+                    { id: "month", label: "Month (30 Days)" },
+                    { id: "custom", label: "Custom Days" },
+                  ] as const
+                ).map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setSchedMode(mode.id)}
+                    className={`h-9 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                      schedMode === mode.id
+                        ? "bg-[#E9F4A3] text-[#132613]"
+                        : "text-[#9CB092] hover:text-white"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    Menu Title
+                  </label>
+                  <input
+                    type="text"
+                    value={schedTitle}
+                    onChange={(e) => setSchedTitle(e.target.value)}
+                    placeholder="Fixed Harvest Lunch"
+                    required
+                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3.5 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    Meal Period
+                  </label>
+                  <select
+                    value={schedMealType}
+                    onChange={(e) =>
+                      setSchedMealType(e.target.value as MealPeriod)
+                    }
+                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-sm text-white"
+                  >
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="snacks">Snacks</option>
+                    <option value="dinner">Dinner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={schedStartDate}
+                    min={todayIso || undefined}
+                    onChange={(e) => setSchedStartDate(e.target.value)}
+                    required
+                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    Opens At
+                  </label>
+                  <input
+                    type="text"
+                    value={schedOpenTime}
+                    onChange={(e) => setSchedOpenTime(e.target.value)}
+                    className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-xs text-white"
+                  />
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                    {schedMode === "custom" ? "Days / Cutoff" : "Cutoff Time"}
+                  </label>
+                  {schedMode === "custom" ? (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={schedDays}
+                        onChange={(e) => setSchedDays(e.target.value)}
+                        className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-2.5 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={schedCloseTime}
+                        onChange={(e) => setSchedCloseTime(e.target.value)}
+                        className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-2.5 text-xs text-white"
+                      />
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={schedCloseTime}
+                      onChange={(e) => setSchedCloseTime(e.target.value)}
+                      className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-xs text-white"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Active Weekdays */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#9CB092]">
+                    Repeat On Weekdays
+                  </span>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSchedWeekdays([0, 1, 2, 3, 4])}
+                      className="px-2 py-0.5 rounded-full bg-[#0D1B0E] text-[#E9F4A3] text-[10px] font-bold cursor-pointer"
+                    >
+                      Mon–Fri
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSchedWeekdays([0, 1, 2, 3, 4, 5])}
+                      className="px-2 py-0.5 rounded-full bg-[#0D1B0E] text-[#C6DC76] text-[10px] font-bold cursor-pointer"
+                    >
+                      Mon–Sat
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSchedWeekdays([0, 1, 2, 3, 4, 5, 6])}
+                      className="px-2 py-0.5 rounded-full bg-[#0D1B0E] text-[#9CB092] text-[10px] font-bold cursor-pointer"
+                    >
+                      All
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-7 gap-1.5">
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+                    (lbl, idx) => {
+                      const active = schedWeekdays.includes(idx);
+                      return (
+                        <button
+                          key={lbl}
+                          type="button"
+                          onClick={() => toggleSchedWeekday(idx)}
+                          className={`h-9 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                            active
+                              ? "bg-[#90A955] text-[#0D1B0E]"
+                              : "bg-[#0D1B0E] text-[#7D9175]"
+                          }`}
+                        >
+                          {lbl}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#9CB092] mb-1">
+                  Clone Fixed Dishes &amp; Slots From
+                </label>
+                <select
+                  value={schedSourceId}
+                  onChange={(e) => setSchedSourceId(e.target.value)}
+                  className="w-full h-11 rounded-2xl bg-[#0D1B0E] border border-[#90A955]/25 px-3 text-xs text-white"
+                >
+                  <option value="">
+                    Latest {schedMealType} menu (automatic)
+                  </option>
+                  {menus
+                    .filter((x) => x.items.length > 0)
+                    .map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.title} • {x.date} ({x.items.length} dishes)
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-[#C9D89D] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={schedSkipExisting}
+                  onChange={(e) => setSchedSkipExisting(e.target.checked)}
+                  className="rounded accent-[#90A955]"
+                />
+                <span>Skip dates that already have a {schedMealType} menu</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={savingSchedule}
+                className="w-full h-12 rounded-full bg-white text-[#132613] font-bold text-sm hover:bg-[#E9F4A3] disabled:opacity-60 cursor-pointer shadow-xl"
+              >
+                {savingSchedule
+                  ? "Publishing Schedule..."
+                  : `Publish ${
+                      schedMode === "week"
+                        ? "Weekly"
+                        : schedMode === "month"
+                        ? "Monthly"
+                        : `${schedDays}-Day`
+                    } Fixed Menu`}
               </button>
             </form>
           </div>

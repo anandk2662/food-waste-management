@@ -5,11 +5,13 @@ from fastapi import APIRouter, Depends, Query, status
 
 from core.dependencies import KITCHEN_ROLES, get_current_user, require_roles
 from schemas.menu import (
+    BulkMenuScheduleOut,
     MealItemCreateRequest,
     MealItemOut,
     MealItemUpdateRequest,
     MealPeriod,
     MenuCreateRequest,
+    MenuScheduleRequest,
     MenuStatusRequest,
     MenuSummaryOut,
     MenuUpdateRequest,
@@ -27,6 +29,7 @@ from services.menus import (
     remove_menu,
     remove_menu_item,
     remove_pickup_slot,
+    schedule_fixed_menus,
     update_menu,
 )
 
@@ -59,6 +62,14 @@ def create_new_menu(
     _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
 ):
     return create_menu(data)
+
+
+@router.post("/bulk-schedule", response_model=BulkMenuScheduleOut, status_code=status.HTTP_201_CREATED)
+def create_scheduled_menus(
+    data: MenuScheduleRequest,
+    _staff: dict = Depends(require_roles(*KITCHEN_ROLES)),
+):
+    return schedule_fixed_menus(data)
 
 
 @router.patch("/{menu_id}", response_model=MenuSummaryOut)

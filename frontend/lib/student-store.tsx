@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { apiFetch } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -52,6 +53,8 @@ export interface MenuItem {
   remainingPreorderQuota: number;
   unit: string;
   orderableInAdvance: boolean;
+  isAvailable: boolean;
+  surplusDiscountPct: number;
   portions: PortionSize[];
   cardBg: string;
   artwork: DishArtworkId;
@@ -189,6 +192,8 @@ interface ApiMealItem {
   prep_tag: string;
   remaining_preorder_quota: number;
   orderable_in_advance: boolean;
+  is_available?: boolean;
+  surplus_discount_pct?: number;
   rating: number;
   review_count: number;
   waste_saved_pct: number;
@@ -362,8 +367,13 @@ const PORTION_MULTIPLIER: Record<PortionSize, number> = {
   Large: 1.3,
 };
 
-export function getPortionPrice(basePrice: number, portion: PortionSize): number {
-  return Math.round(basePrice * PORTION_MULTIPLIER[portion]);
+export function getPortionPrice(
+  basePrice: number,
+  portion: PortionSize,
+  surplusDiscountPct = 0
+): number {
+  const raw = basePrice * PORTION_MULTIPLIER[portion];
+  return Math.round((raw * (100 - Math.max(0, surplusDiscountPct))) / 100);
 }
 
 function mapApiBooking(b: ApiBookingOut): Booking {
@@ -478,6 +488,8 @@ async function fetchStudentData(): Promise<StudentData> {
         remainingPreorderQuota: it.remaining_preorder_quota,
         unit: it.unit,
         orderableInAdvance: it.orderable_in_advance,
+        isAvailable: it.is_available ?? true,
+        surplusDiscountPct: it.surplus_discount_pct ?? 0,
         portions: it.portions,
         cardBg: it.card_bg || "#C9D89D",
         artwork: safeArtwork(it.artwork),
@@ -512,6 +524,51 @@ async function fetchStudentData(): Promise<StudentData> {
 const BACKEND_OFFLINE_MESSAGE =
   "Not connected to the campus server. Check that the backend is running and refresh.";
 
+const CART_STORAGE_KEY = "verdant_cart_v1";
+const EMPTY_CART: CartItem[] = [];
+const cartListeners = new Set<() => void>();
+let cachedCartRaw: string | null = null;
+let cachedCartSnapshot: CartItem[] = EMPTY_CART;
+
+function subscribeCart(listener: () => void): () => void {
+  cartListeners.add(listener);
+  return () => cartListeners.delete(listener);
+}
+
+function getCartSnapshot(): CartItem[] {
+  if (typeof window === "undefined") return EMPTY_CART;
+  try {
+    const raw = window.sessionStorage.getItem(CART_STORAGE_KEY);
+    if (raw === cachedCartRaw) return cachedCartSnapshot;
+    cachedCartRaw = raw;
+    if (!raw) {
+      cachedCartSnapshot = EMPTY_CART;
+      return cachedCartSnapshot;
+    }
+    const parsed = JSON.parse(raw) as CartItem[];
+    cachedCartSnapshot = Array.isArray(parsed) ? parsed : EMPTY_CART;
+    return cachedCartSnapshot;
+  } catch {
+    return EMPTY_CART;
+  }
+}
+
+function writeCartSnapshot(updater: (prev: CartItem[]) => CartItem[]): void {
+  const current = getCartSnapshot();
+  const next = updater(current);
+  try {
+    const raw = JSON.stringify(next);
+    cachedCartRaw = raw;
+    cachedCartSnapshot = next;
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(CART_STORAGE_KEY, raw);
+    }
+  } catch {
+    cachedCartSnapshot = next;
+  }
+  cartListeners.forEach((fn) => fn());
+}
+
 export function StudentStoreProvider({
   children,
 }: {
@@ -526,7 +583,11 @@ export function StudentStoreProvider({
   const [feedbackList, setFeedbackList] = useState<FeedbackEntry[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useSyncExternalStore(
+    subscribeCart,
+    getCartSnapshot,
+    () => EMPTY_CART
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
@@ -589,8 +650,29 @@ export function StudentStoreProvider({
         if (active) setIsLiveBackend(false);
       });
 
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void fetchStudentData()
+          .then((data) => {
+            if (active) applyData(data);
+          })
+          .catch(() => {});
+      }
+    }, 20000);
+
+    const onFocus = () => {
+      void fetchStudentData()
+        .then((data) => {
+          if (active) applyData(data);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener("focus", onFocus);
+
     return () => {
       active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
     };
   }, [isAuthenticated, applyData]);
 
@@ -602,7 +684,7 @@ export function StudentStoreProvider({
     choiceNotes = "",
   }) => {
     const key = `${item.id}:${portion}:${slot.id}`;
-    setCart((prev) => {
+    writeCartSnapshot((prev) => {
       const existing = prev.find((c) => c.id === key);
       if (existing) {
         return prev.map((c) =>
@@ -620,7 +702,7 @@ export function StudentStoreProvider({
   };
 
   const updateCartItemQty = (cartItemId: string, delta: number) => {
-    setCart((prev) =>
+    writeCartSnapshot((prev) =>
       prev
         .map((c) =>
           c.id === cartItemId
@@ -632,13 +714,13 @@ export function StudentStoreProvider({
   };
 
   const removeFromCart = (cartItemId: string) => {
-    setCart((prev) => prev.filter((c) => c.id !== cartItemId));
+    writeCartSnapshot((prev) => prev.filter((c) => c.id !== cartItemId));
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => writeCartSnapshot(() => EMPTY_CART);
 
   const checkoutCart: StudentStoreContextValue["checkoutCart"] = async (
-    paymentMode = "pay_at_counter"
+    paymentMode = "online"
   ) => {
     if (!isAuthenticated || !isLiveBackend) {
       throw new Error(BACKEND_OFFLINE_MESSAGE);
@@ -665,7 +747,7 @@ export function StudentStoreProvider({
     );
     const mapped = createdList.map(mapApiBooking);
     setBookings((prev) => [...mapped, ...prev]);
-    setCart([]);
+    writeCartSnapshot(() => EMPTY_CART);
     setCartOpen(false);
     void refreshLiveData();
     return mapped;
@@ -677,7 +759,7 @@ export function StudentStoreProvider({
     quantity,
     slot,
     choiceNotes = "",
-    paymentMode = "pay_at_counter",
+    paymentMode = "online",
   }) => {
     if (!isAuthenticated || !isLiveBackend) {
       throw new Error(BACKEND_OFFLINE_MESSAGE);
@@ -701,7 +783,7 @@ export function StudentStoreProvider({
         id: `notif-${Date.now()}`,
         type: "waste_impact",
         title: `Token ${mapped.tokenCode} Issued`,
-        message: `${quantity}x ${item.name} (${portion}) reserved for ${slot.label} at ${slot.counter}. Pay ₹${mapped.totalPrice} at counter.`,
+        message: `${quantity}x ${item.name} (${portion}) reserved for ${slot.label} at ${slot.counter}. Pre-paid ₹${mapped.totalPrice}.`,
         sentAt: "Just now",
         read: false,
       },

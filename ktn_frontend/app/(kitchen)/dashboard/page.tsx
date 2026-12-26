@@ -14,6 +14,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
+import { FadeInView, SpotlightSurface } from "@/components/motion-primitives";
 import {
   getRemainingQty,
   getTotalPreorders,
@@ -73,83 +74,85 @@ export default function KitchenDashboardPage() {
     <KitchenShell>
       <div className="space-y-6">
         {/* KPI Bento Grid */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Pale Lime Hero Card */}
-          <div className="rounded-[1.75rem] bg-[#E9F4A3] text-[#132613] p-5 flex flex-col justify-between shadow-lg">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
-                Actual Pre-Orders
-              </span>
-              <ClipboardList className="w-5 h-5 text-[#4C762D]" />
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
-                {totalPreorders}
-              </p>
-              <p className="text-xs font-semibold text-[#233F21]/80 mt-1.5">
-                Live confirmed demand (not predicted)
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Sage Card */}
-          <div className="rounded-[1.75rem] bg-[#C9D89D] text-[#132613] p-5 flex flex-col justify-between shadow-lg">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
-                Prepared / Left
-              </span>
-              <Utensils className="w-5 h-5 text-[#233F21]" />
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
-                {totalPrepared}
-                <span className="text-2xl text-[#3A5E2A]">
-                  {" "}
-                  / {totalRemaining}
+        <FadeInView>
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Card 1: Pale Lime Hero Card */}
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#E9F4A3] text-[#132613] p-5 flex flex-col justify-between shadow-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+                  Actual Pre-Orders
                 </span>
-              </p>
-              <p className="text-xs font-semibold text-[#233F21]/80 mt-1.5">
-                Remaining stock ready for counter/pickup
-              </p>
-            </div>
-          </div>
+                <ClipboardList className="w-5 h-5 text-[#4C762D]" />
+              </div>
+              <div className="mt-3">
+                <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
+                  {totalPreorders}
+                </p>
+                <p className="text-xs font-semibold text-[#233F21]/80 mt-1.5">
+                  Live pre-paid confirmed demand
+                </p>
+              </div>
+            </SpotlightSurface>
 
-          {/* Card 3: Dark Forest Surface */}
-          <div className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/25 p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
-                Total Served
-              </span>
-              <CheckCircle2 className="w-5 h-5 text-[#90A955]" />
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
-                {totalServed}
-              </p>
-              <p className="text-xs text-[#9CB092] mt-1.5">
-                Pre-order pickups + counter walk-ins
-              </p>
-            </div>
-          </div>
+            {/* Card 2: Sage Card */}
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#C9D89D] text-[#132613] p-5 flex flex-col justify-between shadow-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#233F21]">
+                  Prepared / Left
+                </span>
+                <Utensils className="w-5 h-5 text-[#233F21]" />
+              </div>
+              <div className="mt-3">
+                <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
+                  {totalPrepared}
+                  <span className="text-2xl text-[#3A5E2A]">
+                    {" "}
+                    / {totalRemaining}
+                  </span>
+                </p>
+                <p className="text-xs font-semibold text-[#233F21]/80 mt-1.5">
+                  Remaining stock ready for counter/pickup
+                </p>
+              </div>
+            </SpotlightSurface>
 
-          {/* Card 4: Waste & Surplus */}
-          <div className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/25 p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#E9F4A3]">
-                Waste Rate
-              </span>
-              <TrendingDown className="w-5 h-5 text-[#90A955]" />
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
-                {wasteRate}%
-              </p>
-              <p className="text-xs text-[#9CB092] mt-1.5">
-                {totalWaste} wasted • {totalRedistributed} redistributed
-              </p>
-            </div>
-          </div>
-        </section>
+            {/* Card 3: Dark Forest Surface */}
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/25 p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
+                  Total Served
+                </span>
+                <CheckCircle2 className="w-5 h-5 text-[#90A955]" />
+              </div>
+              <div className="mt-3">
+                <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
+                  {totalServed}
+                </p>
+                <p className="text-xs text-[#9CB092] mt-1.5">
+                  Pre-order pickups + counter walk-ins
+                </p>
+              </div>
+            </SpotlightSurface>
+
+            {/* Card 4: Waste & Surplus */}
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#162A17] border border-[#90A955]/25 p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E9F4A3]">
+                  Waste Rate
+                </span>
+                <TrendingDown className="w-5 h-5 text-[#90A955]" />
+              </div>
+              <div className="mt-3">
+                <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
+                  {wasteRate}%
+                </p>
+                <p className="text-xs text-[#9CB092] mt-1.5">
+                  {totalWaste} wasted • {totalRedistributed} redistributed
+                </p>
+              </div>
+            </SpotlightSurface>
+          </section>
+        </FadeInView>
 
         {/* Main 12-Col Desktop Workspace */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

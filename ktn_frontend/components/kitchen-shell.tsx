@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   BarChart3,
   ChefHat,
@@ -44,7 +45,8 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user: authUser, logout } = useKitchenAuth();
-  const { staffRole, setStaffRole, staffName, tokens } = useKitchenStore();
+  const { staffRole, setStaffRole, staffName, tokens, menus } = useKitchenStore();
+  const activeMenu = menus.find((m) => m.status !== "closed") ?? menus[0];
 
   const activeRole =
     authUser?.portal_state && authUser.portal_state !== "user"
@@ -199,14 +201,18 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#90A955]">
                     <span className="w-2 h-2 rounded-full bg-[#90A955] animate-pulse" />
-                    Live Lunch Service • 29 Nov
+                    {activeMenu
+                      ? `Live ${activeMenu.mealType} Service • ${activeMenu.date}`
+                      : "Live Kitchen Service"}
                   </span>
-                  <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#E9F4A3] text-[#132613] text-[10px] font-bold">
-                    Cutoff 11:15 AM
-                  </span>
+                  {activeMenu && (
+                    <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#E9F4A3] text-[#132613] text-[10px] font-bold">
+                      Cutoff {activeMenu.closeTime}
+                    </span>
+                  )}
                 </div>
                 <h1 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
-                  Midday Harvest Operations
+                  {activeMenu ? activeMenu.title : "Kitchen & Waste Operations"}
                 </h1>
               </div>
             </div>
@@ -274,14 +280,21 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 rounded-full transition-all ${
+                className={`relative flex items-center gap-2 rounded-full transition-all ${
                   isActive
-                    ? "bg-white text-[#132613] pl-1.5 pr-3.5 py-1.5 font-bold"
+                    ? "text-[#132613] pl-1.5 pr-3.5 py-1.5 font-bold"
                     : "w-10 h-10 justify-center bg-[#1F3521] text-[#D7E3CF]"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="ktnMobileNavActivePill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-md"
+                  />
+                )}
                 <span
-                  className={`flex items-center justify-center rounded-full ${
+                  className={`relative z-10 flex items-center justify-center rounded-full ${
                     isActive
                       ? "w-7 h-7 bg-[#90A955] text-[#0D1B0E]"
                       : "w-4 h-4"
@@ -289,7 +302,9 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                {isActive && <span className="text-xs">{item.label}</span>}
+                {isActive && (
+                  <span className="relative z-10 text-xs">{item.label}</span>
+                )}
               </Link>
             );
           })}

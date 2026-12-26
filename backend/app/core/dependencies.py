@@ -1,3 +1,5 @@
+import threading
+import time
 from typing import Callable
 
 from fastapi import Depends, HTTPException, Request, status
@@ -12,6 +14,35 @@ STAFF_COOKIE = "staff_access_token"
 
 STAFF_ROLES = ("kitchen", "counter", "admin")
 KITCHEN_ROLES = ("kitchen", "admin")
+
+_USER_CACHE_TTL_SECONDS = 30.0
+_USER_CACHE_LOCK = threading.Lock()
+_USER_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def invalidate_user_cache(user_id: str | None = None) -> None:
+    with _USER_CACHE_LOCK:
+        if user_id is None:
+            _USER_CACHE.clear()
+        else:
+            _USER_CACHE.pop(str(user_id), None)
+
+
+def _get_cached_user(user_id: str) -> dict | None:
+    key = str(user_id)
+    now = time.monotonic()
+    with _USER_CACHE_LOCK:
+        entry = _USER_CACHE.get(key)
+        if entry and entry[0] > now:
+            return dict(entry[1])
+
+    user = get_user_by_id(key)
+    if user:
+        with _USER_CACHE_LOCK:
+            if len(_USER_CACHE) > 1000:
+                _USER_CACHE.clear()
+            _USER_CACHE[key] = (now + _USER_CACHE_TTL_SECONDS, dict(user))
+    return user
 
 
 def cookie_name_for(portal_state: str) -> str:
@@ -64,7 +95,7 @@ def get_current_user(request: Request) -> dict:
             detail="Invalid token payload",
         )
 
-    user = get_user_by_id(user_id)
+    user = _get_cached_user(user_id)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

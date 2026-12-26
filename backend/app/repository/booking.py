@@ -70,7 +70,7 @@ def _insert_single_booking_in_tx(
     cur.execute(
         """
         SELECT id, menu_id, name, portion_options, base_price::float8 AS base_price,
-               preorder_quota, orderable_in_advance
+               preorder_quota, orderable_in_advance, is_available, surplus_discount_pct
         FROM meal_items
         WHERE id = %s AND menu_id = %s
         FOR UPDATE;
@@ -83,6 +83,11 @@ def _insert_single_booking_in_tx(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Meal item not found on this menu",
         )
+    if not item.get("is_available", True):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{item['name']} is currently marked unavailable",
+        )
     if not item["orderable_in_advance"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -92,6 +97,22 @@ def _insert_single_booking_in_tx(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Portion '{portion}' is not available for {item['name']}",
+        )
+
+    # Anti-prank cap: limit total active items a single user can hold in one meal period.
+    cur.execute(
+        """
+        SELECT COALESCE(SUM(quantity), 0)::int AS user_active_qty
+        FROM bookings
+        WHERE user_id = %s AND menu_id = %s AND status IN ('ordered', 'preparing', 'ready');
+        """,
+        (user_id, menu_id),
+    )
+    user_active_qty = cur.fetchone()["user_active_qty"]
+    if user_active_qty + quantity > 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Anti-prank cap reached: maximum 6 pre-ordered portions allowed per meal period",
         )
 
     cur.execute(
@@ -142,7 +163,9 @@ def _insert_single_booking_in_tx(
         )
 
     # 4. Insert booking + meal_token atomically
-    unit_price = round(item["base_price"] * PORTION_MULTIPLIER[portion])
+    discount_pct = int(item.get("surplus_discount_pct") or 0)
+    raw_unit_price = item["base_price"] * PORTION_MULTIPLIER[portion]
+    unit_price = round(raw_unit_price * (100 - discount_pct) / 100)
     total_price = float(unit_price * quantity)
     payment_status = "paid" if payment_mode == "online" else "pending"
 

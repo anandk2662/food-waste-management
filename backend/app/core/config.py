@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     neon_branch_id: str = ""
     jwt_secret: str
     jwt_algorithm: str = "HS256"
-    access_token_expiry_minutes: int = Field(default=60)
+    access_token_expiry_minutes: int = Field(default=4320)
     cors_origins: str = (
         "http://localhost:3000,http://localhost:3001,"
         "http://127.0.0.1:3000,http://127.0.0.1:3001"

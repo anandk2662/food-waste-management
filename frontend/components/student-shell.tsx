@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Bell,
   CalendarCheck2,
@@ -17,7 +18,7 @@ import {
   X,
   CheckCheck,
 } from "lucide-react";
-import { useStudentStore } from "@/lib/student-store";
+import { getPortionPrice, useStudentStore } from "@/lib/student-store";
 import { MealDetailModal } from "@/components/meal-detail-modal";
 import { CartDrawer } from "@/components/cart-drawer";
 
@@ -43,12 +44,26 @@ export function StudentShell({
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const cartCount = cart.reduce((sum, c) => sum + c.quantity, 0);
+  const cartTotal = cart.reduce(
+    (sum, c) =>
+      sum +
+      getPortionPrice(c.item.price, c.portion, c.item.surplusDiscountPct) *
+        c.quantity,
+    0
+  );
   const activeReadyBooking = bookings.find(
     (b) => b.status === "ready" || b.status === "preparing" || b.status === "ordered"
   );
 
   return (
-    <div className="min-h-screen bg-[#0D1B0E] text-[#F4F7EF] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#0D1B0E] text-[#F4F7EF] flex flex-col md:flex-row relative">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="absolute -top-32 left-1/4 w-[360px] h-[360px] rounded-full bg-[#90A955]/10 blur-[110px]" />
+        <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] rounded-full bg-[#E9F4A3]/7 blur-[100px]" />
+      </div>
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-[#112212] border-r border-[#90A955]/15 px-5 py-6 justify-between z-30">
         <div className="space-y-8">
@@ -227,12 +242,33 @@ export function StudentShell({
         )}
 
         {/* Page Content */}
-        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-10">
+        <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-36 md:pb-12">
           {children}
         </main>
       </div>
 
-      {/* Floating Bottom Pill Navigation (Mobile Only — matching Design Image 2) */}
+      {/* Floating Cart Quick Bar when items are in Cart */}
+      {cartCount > 0 && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:right-8 z-30 flex justify-center md:justify-end pointer-events-none">
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="pointer-events-auto flex items-center gap-3 rounded-full bg-[#E9F4A3] text-[#132613] pl-4 pr-5 py-2.5 shadow-2xl shadow-black/60 border border-white/40 hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#132613] text-[#E9F4A3] flex items-center justify-center text-xs font-black">
+              {cartCount}
+            </span>
+            <span className="text-xs font-bold">
+              {cartCount} meal{cartCount > 1 ? "s" : ""} in cart • ₹{cartTotal}
+            </span>
+            <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#132613]/10">
+              Checkout →
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Floating Bottom Pill Navigation (Mobile Only) */}
       <nav
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-4 inset-x-0 z-30 flex justify-center px-4 pointer-events-none"
@@ -246,14 +282,21 @@ export function StudentShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 rounded-full transition-all duration-200 ${
+                className={`relative flex items-center gap-2 rounded-full transition-all duration-200 ${
                   isActive
-                    ? "bg-[#FFFFFF] text-[#132613] pl-1.5 pr-4 py-1.5 font-bold shadow-md"
+                    ? "text-[#132613] pl-1.5 pr-4 py-1.5 font-bold"
                     : "w-11 h-11 justify-center bg-[#1F3521] text-[#D7E3CF] hover:bg-[#2A452C]"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="mobileNavActivePill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-md"
+                  />
+                )}
                 <span
-                  className={`flex items-center justify-center rounded-full ${
+                  className={`relative z-10 flex items-center justify-center rounded-full ${
                     isActive
                       ? "w-8 h-8 bg-[#90A955] text-[#0D1B0E]"
                       : "w-5 h-5"
@@ -261,7 +304,9 @@ export function StudentShell({
                 >
                   <Icon className="w-4 h-4 stroke-[2.2]" />
                 </span>
-                {isActive && <span className="text-xs">{item.label}</span>}
+                {isActive && (
+                  <span className="relative z-10 text-xs">{item.label}</span>
+                )}
               </Link>
             );
           })}

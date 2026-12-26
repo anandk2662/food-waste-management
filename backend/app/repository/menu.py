@@ -127,6 +127,16 @@ def _insert_default_slots(
         )
 
 
+def menu_exists_for_date(menu_date: date, meal_type: str) -> bool:
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM menus WHERE menu_date = %s AND meal_type = %s LIMIT 1;",
+                (menu_date, meal_type),
+            )
+            return cur.fetchone() is not None
+
+
 def create_menu_from_template(
     *,
     menu_date: date,
@@ -136,9 +146,10 @@ def create_menu_from_template(
     close_at: datetime,
     image_url: str = "",
     copy_from_latest: bool = True,
+    source_menu_id: str | None = None,
 ) -> str:
-    """Create a menu, optionally copying dishes & pickup slots from the latest earlier
-    menu of the same meal type, and ensuring at least default pickup slots exist."""
+    """Create a menu, optionally copying dishes & pickup slots from a specified template
+    menu or the latest earlier menu of the same meal type."""
     try:
         with get_transaction() as conn:
             with conn.cursor() as cur:
@@ -155,7 +166,18 @@ def create_menu_from_template(
                 new_id = row["id"]
 
                 copied_slots = False
-                if copy_from_latest:
+                if source_menu_id:
+                    cur.execute(
+                        """
+                        SELECT m.id, m.menu_date
+                        FROM menus m
+                        WHERE m.id = %s AND m.id <> %s AND m.status <> 'cancelled'
+                        LIMIT 1;
+                        """,
+                        (source_menu_id, new_id),
+                    )
+                    source = cur.fetchone()
+                elif copy_from_latest:
                     cur.execute(
                         """
                         SELECT m.id, m.menu_date
@@ -168,55 +190,58 @@ def create_menu_from_template(
                         (meal_type, new_id),
                     )
                     source = cur.fetchone()
-                    if source:
-                        cur.execute(
-                            """
-                            INSERT INTO meal_items (
-                                menu_id, name, watermark, subtitle, description, category, artwork,
-                                image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
-                                dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
-                                review_count, waste_saved_pct
-                            )
-                            SELECT
-                                %s, name, watermark, subtitle, description, category, artwork,
-                                image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
-                                dietary_tag, prep_tag, preorder_quota, orderable_in_advance, rating,
-                                review_count, waste_saved_pct
-                            FROM meal_items
-                            WHERE menu_id = %s
-                            ORDER BY created_at;
-                            """,
-                            (new_id, source["id"]),
+                else:
+                    source = None
+
+                if source:
+                    cur.execute(
+                        """
+                        INSERT INTO meal_items (
+                            menu_id, name, watermark, subtitle, description, category, artwork,
+                            image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
+                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance,
+                            is_available, surplus_discount_pct, rating, review_count, waste_saved_pct
                         )
-                        cur.execute(
-                            """
-                            INSERT INTO production_records (meal_item_id, planned_qty, prepared_qty)
-                            SELECT id, preorder_quota + 10, preorder_quota + 10
-                            FROM meal_items
-                            WHERE menu_id = %s
-                            ON CONFLICT (meal_item_id) DO NOTHING;
-                            """,
-                            (new_id,),
-                        )
-                        day_shift = (menu_date - source["menu_date"]).days
-                        cur.execute(
-                            """
-                            INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
-                            SELECT %s, label,
-                                   window_start + make_interval(days => %s::int),
-                                   window_end + make_interval(days => %s::int),
-                                   counter, capacity
-                            FROM pickup_slots
-                            WHERE menu_id = %s;
-                            """,
-                            (new_id, day_shift, day_shift, source["id"]),
-                        )
-                        cur.execute(
-                            "SELECT COUNT(*)::int AS slot_count FROM pickup_slots WHERE menu_id = %s;",
-                            (new_id,),
-                        )
-                        slot_count_row = cur.fetchone()
-                        copied_slots = bool(slot_count_row and slot_count_row["slot_count"] > 0)
+                        SELECT
+                            %s, name, watermark, subtitle, description, category, artwork,
+                            image_url, card_bg, portion_options, unit, base_price, counter_price, calories,
+                            dietary_tag, prep_tag, preorder_quota, orderable_in_advance,
+                            is_available, 0, rating, review_count, waste_saved_pct
+                        FROM meal_items
+                        WHERE menu_id = %s
+                        ORDER BY created_at;
+                        """,
+                        (new_id, source["id"]),
+                    )
+                    cur.execute(
+                        """
+                        INSERT INTO production_records (meal_item_id, planned_qty, prepared_qty)
+                        SELECT id, preorder_quota + 10, preorder_quota + 10
+                        FROM meal_items
+                        WHERE menu_id = %s
+                        ON CONFLICT (meal_item_id) DO NOTHING;
+                        """,
+                        (new_id,),
+                    )
+                    day_shift = (menu_date - source["menu_date"]).days
+                    cur.execute(
+                        """
+                        INSERT INTO pickup_slots (menu_id, label, window_start, window_end, counter, capacity)
+                        SELECT %s, label,
+                               window_start + make_interval(days => %s::int),
+                               window_end + make_interval(days => %s::int),
+                               counter, capacity
+                        FROM pickup_slots
+                        WHERE menu_id = %s;
+                        """,
+                        (new_id, day_shift, day_shift, source["id"]),
+                    )
+                    cur.execute(
+                        "SELECT COUNT(*)::int AS slot_count FROM pickup_slots WHERE menu_id = %s;",
+                        (new_id,),
+                    )
+                    slot_count_row = cur.fetchone()
+                    copied_slots = bool(slot_count_row and slot_count_row["slot_count"] > 0)
 
                 if not copied_slots:
                     _insert_default_slots(
@@ -348,6 +373,8 @@ def _fetch_items_for_menus(cur, menu_ids: list) -> dict:
                 ), 0)
             )::int AS remaining_preorder_quota,
             mi.orderable_in_advance,
+            mi.is_available,
+            mi.surplus_discount_pct,
             mi.rating::float8 AS rating,
             mi.review_count,
             mi.waste_saved_pct,
@@ -427,13 +454,14 @@ def create_meal_item(menu_id: str, data: dict) -> dict:
                     menu_id, name, watermark, subtitle, description, category,
                     artwork, image_url, card_bg, portion_options, unit, base_price,
                     counter_price, calories, dietary_tag, prep_tag,
-                    preorder_quota, orderable_in_advance, waste_saved_pct
+                    preorder_quota, orderable_in_advance, is_available,
+                    surplus_discount_pct, waste_saved_pct
                 )
                 VALUES (
                     %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s,
-                    %s, %s, %s
+                    %s, %s, %s, %s, %s
                 )
                 RETURNING id;
                 """,
@@ -456,6 +484,8 @@ def create_meal_item(menu_id: str, data: dict) -> dict:
                     data.get("prep_tag", "Smart Pick").strip(),
                     quota,
                     data.get("orderable_in_advance", True),
+                    data.get("is_available", True),
+                    data.get("surplus_discount_pct", 0),
                     data.get("waste_saved_pct", 92),
                 ),
             )
@@ -493,6 +523,8 @@ def update_meal_item(menu_id: str, item_id: str, updates: dict) -> dict | None:
         "prep_tag": "prep_tag",
         "preorder_quota": "preorder_quota",
         "orderable_in_advance": "orderable_in_advance",
+        "is_available": "is_available",
+        "surplus_discount_pct": "surplus_discount_pct",
         "waste_saved_pct": "waste_saved_pct",
     }
     sets = ["updated_at = NOW()"]

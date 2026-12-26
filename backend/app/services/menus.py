@@ -11,6 +11,7 @@ from repository.menu import (
     delete_pickup_slot,
     get_menu_by_id_raw,
     list_menus_raw,
+    menu_exists_for_date,
     set_menu_status,
     update_meal_item,
     update_menu_fields,
@@ -19,6 +20,7 @@ from schemas.menu import (
     MealItemCreateRequest,
     MealItemUpdateRequest,
     MenuCreateRequest,
+    MenuScheduleRequest,
     MenuUpdateRequest,
     PickupSlotCreateRequest,
     WindowStatus,
@@ -49,10 +51,17 @@ def _hydrate_menu(menu: dict, now: datetime) -> dict:
     window_status, cutoff_remaining = _compute_window_status(menu, now)
     items = []
     for item in menu["items"]:
-        remaining = 0 if window_status == "closed" else item["remaining_preorder_quota"]
+        is_avail = bool(item.get("is_available", True))
+        remaining = (
+            0
+            if (window_status == "closed" or not is_avail)
+            else item["remaining_preorder_quota"]
+        )
         items.append(
             {
                 **item,
+                "is_available": is_avail,
+                "surplus_discount_pct": int(item.get("surplus_discount_pct", 0) or 0),
                 "remaining_preorder_quota": remaining,
             }
         )
@@ -117,6 +126,81 @@ def create_menu(data: MenuCreateRequest) -> dict:
         copy_from_latest=data.copy_from_latest,
     )
     return get_menu_detail(menu_id)
+
+
+def schedule_fixed_menus(data: MenuScheduleRequest) -> dict:
+    """Bulk-create recurring weekly, monthly, or custom-span menus on selected weekdays."""
+    local_tz = datetime.now().astimezone().tzinfo
+    today = date.today()
+    start = data.start_date or today
+    if start < today:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Schedule start date cannot be in the past",
+        )
+
+    total_days = 7 if data.schedule_mode == "week" else (30 if data.schedule_mode == "month" else data.days_count)
+    allowed_weekdays = {d for d in data.weekdays if 0 <= d <= 6}
+    if not allowed_weekdays:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Select at least one weekday",
+        )
+
+    open_clock = _parse_clock(data.open_time)
+    close_clock = _parse_clock(data.close_time)
+    if close_clock <= open_clock:
+        # Still permit opening day-before for future dates, or same-day close > open
+        pass
+
+    created_menus: list[dict] = []
+    skipped_dates: list[date] = []
+    source_id = str(data.source_menu_id) if data.source_menu_id else None
+
+    for offset in range(total_days):
+        target_date = start + timedelta(days=offset)
+        if target_date.weekday() not in allowed_weekdays:
+            continue
+
+        if data.skip_existing and menu_exists_for_date(target_date, data.meal_type):
+            skipped_dates.append(target_date)
+            continue
+
+        open_date = today if target_date <= today + timedelta(days=1) else (target_date - timedelta(days=1))
+        open_at = datetime.combine(open_date, open_clock, tzinfo=local_tz)
+        close_at = datetime.combine(target_date, close_clock, tzinfo=local_tz)
+        if close_at <= open_at:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Pre-order close time must be after the open time",
+            )
+
+        new_id = create_menu_from_template(
+            menu_date=target_date,
+            meal_type=data.meal_type,
+            title=data.title,
+            open_at=open_at,
+            close_at=close_at,
+            image_url=data.image_url,
+            copy_from_latest=data.copy_from_latest,
+            source_menu_id=source_id,
+        )
+        # Chain subsequent dates to the first created/source menu so dishes stay consistent
+        if not source_id:
+            source_id = new_id
+        created_menus.append(get_menu_detail(new_id))
+
+    if not created_menus and not skipped_dates:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No calendar dates matched your selected weekday filter",
+        )
+
+    return {
+        "created_count": len(created_menus),
+        "skipped_dates": skipped_dates,
+        "menus": created_menus,
+    }
 
 
 def change_menu_status(menu_id: str, new_status: str) -> dict:

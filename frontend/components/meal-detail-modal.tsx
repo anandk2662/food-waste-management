@@ -39,7 +39,7 @@ export function MealDetailModal() {
   const [quantity, setQuantity] = useState(1);
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
   const [choiceNotes, setChoiceNotes] = useState("");
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>("pay_at_counter");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("online");
   const [confirmedToken, setConfirmedToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -55,7 +55,11 @@ export function MealDetailModal() {
     ? portion
     : selectedItem.portions[0];
 
-  const unitPrice = getPortionPrice(selectedItem.price, activePortion);
+  const unitPrice = getPortionPrice(
+    selectedItem.price,
+    activePortion,
+    selectedItem.surplusDiscountPct
+  );
   const totalPrice = unitPrice * quantity;
   const counterUnitPrice = getPortionPrice(
     selectedItem.counterPrice,
@@ -63,7 +67,9 @@ export function MealDetailModal() {
   );
 
   const isClosed =
-    selectedItem.remainingPreorderQuota === 0 || !selectedItem.orderableInAdvance;
+    !selectedItem.isAvailable ||
+    selectedItem.remainingPreorderQuota === 0 ||
+    !selectedItem.orderableInAdvance;
 
   const handleClose = () => {
     setConfirmedToken(null);
@@ -71,7 +77,7 @@ export function MealDetailModal() {
     setPortion("Regular");
     setSelectedSlotId("");
     setChoiceNotes("");
-    setPaymentMode("pay_at_counter");
+    setPaymentMode("online");
     setSelectedItem(null);
   };
 
@@ -106,7 +112,7 @@ export function MealDetailModal() {
       });
       setConfirmedToken(created.tokenCode);
       toast.success(
-        `Token ${created.tokenCode} issued • Pay ₹${created.totalPrice} at counter`,
+        `Token ${created.tokenCode} issued • Pre-paid ₹${created.totalPrice}`,
         "Pre-Order Confirmed"
       );
     } catch (err) {
@@ -192,9 +198,9 @@ export function MealDetailModal() {
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#9CB092]">Payment at Counter</span>
+                <span className="text-[#9CB092]">Payment Status</span>
                 <span className="font-semibold text-[#E9F4A3]">
-                  ₹{totalPrice} • Show QR token to pay &amp; collect
+                  Pre-Paid ₹{totalPrice} • Show QR at rack pickup
                 </span>
               </div>
               <div className="flex justify-between text-xs">

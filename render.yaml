@@ -16,7 +16,7 @@ services:
       - key: JWT_ALGORITHM
         value: HS256
       - key: ACCESS_TOKEN_EXPIRY_MINUTES
-        value: "60"
+        value: "4320"
       - key: CORS_ORIGINS
         sync: false
       - key: COOKIE_SECURE

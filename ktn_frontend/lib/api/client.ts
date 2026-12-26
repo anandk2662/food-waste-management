@@ -1,5 +1,11 @@
+// In the browser we always hit same-origin /api/v1/* (proxied by Next.js
+// to BACKEND_URL / NEXT_PUBLIC_API_URL) so JWT cookies stay first-party.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  typeof window !== "undefined"
+    ? ""
+    : process.env.BACKEND_URL ??
+      process.env.NEXT_PUBLIC_API_URL ??
+      "http://localhost:8000";
 
 export class ApiError extends Error {
   status: number;

@@ -17,10 +17,13 @@ from services.notifications import notify_user
 
 
 def _validate_payment_mode(payment_mode: str) -> None:
-    if payment_mode == "online":
+    if payment_mode != "online":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Online payment is coming soon. Please choose Pay at Counter.",
+            detail=(
+                "Pay at Counter is disabled for advance pre-orders to prevent fake bookings. "
+                "Please complete online payment."
+            ),
         )
 
 
@@ -55,7 +58,7 @@ def place_booking(data: BookingCreateRequest, current_user: dict) -> dict:
         message=(
             f"{created['quantity']}x {created['item_name']} ({created['portion']}) "
             f"reserved for {created['pickup_slot_label']} at {created['counter']}. "
-            f"Pay ₹{created['total_price']:.0f} at counter."
+            f"Pre-paid ₹{created['total_price']:.0f} — ready for QR rack pickup."
         ),
     )
     return _enrich_booking(created, datetime.now(timezone.utc))
@@ -70,7 +73,7 @@ def place_cart_bookings(data: CartCheckoutRequest, current_user: dict) -> list[d
     )
     now = datetime.now(timezone.utc)
     if created_rows:
-        total_due = sum(float(r["total_price"]) for r in created_rows)
+        total_paid = sum(float(r["total_price"]) for r in created_rows)
         tokens_str = ", ".join(r["token_code"] for r in created_rows)
         notify_user(
             user_id=str(current_user["id"]),
@@ -78,7 +81,7 @@ def place_cart_bookings(data: CartCheckoutRequest, current_user: dict) -> list[d
             title=f"{len(created_rows)} Cart Items Pre-Ordered",
             message=(
                 f"Tokens issued: {tokens_str}. "
-                f"Show your QR pass & pay ₹{total_due:.0f} at counter."
+                f"Pre-paid ₹{total_paid:.0f} — show your QR pass at pickup."
             ),
         )
     return [_enrich_booking(r, now) for r in created_rows]

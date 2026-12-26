@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RegisterForm } from "@/components/register-form";
+import { AuroraBackdrop } from "@/components/motion-primitives";
 import { useAuth } from "@/lib/auth/auth-context";
 
 export default function RegisterPage() {
@@ -16,10 +17,12 @@ export default function RegisterPage() {
   }, [isAuthenticated, isLoading, router]);
 
   return (
-    <div className="min-h-screen bg-[#0D1B0E] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md">
-        <RegisterForm />
+    <AuroraBackdrop className="min-h-screen bg-[#0D1B0E]">
+      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-md">
+          <RegisterForm />
+        </div>
       </div>
-    </div>
+    </AuroraBackdrop>
   );
 }

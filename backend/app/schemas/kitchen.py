@@ -23,6 +23,8 @@ class ProductionItemOut(BaseModel):
     unit: str
     price: float
     card_bg: str
+    is_available: bool = True
+    surplus_discount_pct: int = 0
     preorder_half: int
     preorder_regular: int
     preorder_large: int

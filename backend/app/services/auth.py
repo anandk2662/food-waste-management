@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 
+from core.dependencies import invalidate_user_cache
 from core.security import hash_password, verify_password
 from repository.user import (
     create_user_record,
@@ -116,4 +117,5 @@ def admin_set_user_status(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
+    invalidate_user_cache(target_user_id)
     return updated

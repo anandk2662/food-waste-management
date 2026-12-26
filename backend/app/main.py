@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import logging
+import threading
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,7 +19,7 @@ from api.routes import (
     users,
 )
 from core.config import settings
-from db.connection import ensure_schema, pool
+from db.connection import ensure_schema, pool, warm_pool
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ async def lifespan(_app: FastAPI):
         ensure_schema()
     except Exception as exc:  # pragma: no cover - defensive startup guard
         logger.warning("Could not verify schema migrations on startup: %s", exc)
+    threading.Thread(target=warm_pool, daemon=True).start()
     yield
     pool.close()
 
@@ -71,6 +73,7 @@ app.include_router(media.router)
 
 
 @app.get("/health")
+@app.get("/api/v1/health")
 def status():
     return {"status": "ok"}
 
