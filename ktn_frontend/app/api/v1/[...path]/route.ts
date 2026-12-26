@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const BACKEND_ORIGIN = (
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000"
+  "https://food-waste-management-npc6.onrender.com"
 ).replace(/\/+$/, "");
 
 function rewriteCookieForFirstParty(

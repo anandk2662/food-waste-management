@@ -5,7 +5,7 @@ export const API_BASE_URL =
     ? ""
     : process.env.BACKEND_URL ??
       process.env.NEXT_PUBLIC_API_URL ??
-      "http://localhost:8000";
+      "https://food-waste-management-npc6.onrender.com";
 
 export class ApiError extends Error {
   status: number;
@@ -38,7 +38,7 @@ export async function apiFetch<T>(
   } catch {
     throw new ApiError(
       0,
-      "Unable to reach the backend server. Ensure FastAPI is running on port 8000."
+      "Unable to reach the backend server. Please wait a moment and try again."
     );
   }
 
