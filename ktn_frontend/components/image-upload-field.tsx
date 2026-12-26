@@ -48,14 +48,14 @@ export function ImageUploadField({
  <label className="block text-xs font-semibold text-muted-ink">
  {label}
  </label>
- <span className="text-[10px] font-medium text-[#F59E0B]">
+ <span className="text-[10px] font-medium text-accent">
  Cloudinary or Image URL
  </span>
  </div>
 
  <div className="flex items-center gap-3">
  {value ? (
- <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#F97316]/35 bg-elevated shrink-0">
+ <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-line-strong bg-elevated shrink-0">
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img
  src={value}
@@ -76,7 +76,7 @@ export function ImageUploadField({
  type="button"
  disabled={uploading}
  onClick={() => fileInputRef.current?.click()}
- className="w-16 h-16 rounded-2xl border border-dashed border-[#F97316]/45 bg-elevated hover:bg-elevated text-[#F97316] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-60"
+ className="w-16 h-16 rounded-2xl border border-dashed border-line-strong bg-elevated hover:bg-elevated text-accent flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-60"
  >
  {uploading ? (
  <Loader2 className="w-5 h-5 animate-spin" />
@@ -95,14 +95,14 @@ export function ImageUploadField({
  value={value}
  onChange={(e) => onChange(e.target.value)}
  placeholder={placeholder}
- className="w-full h-10 rounded-2xl bg-elevated border border-line px-3 text-xs text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-10 rounded-2xl bg-elevated border border-line px-3 text-xs text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  <div className="flex items-center justify-between gap-2">
  <button
  type="button"
  disabled={uploading}
  onClick={() => fileInputRef.current?.click()}
- className="text-[11px] font-bold text-[#F97316] hover:text-ink inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+ className="text-[11px] font-bold text-accent hover:text-ink inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
  >
  {uploading ? (
  <>

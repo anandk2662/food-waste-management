@@ -83,7 +83,7 @@ export function CartDrawer() {
  {/* Header */}
  <div className="p-5 border-b border-line flex items-center justify-between gap-3">
  <div className="flex items-center gap-2.5">
- <span className="w-10 h-10 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center">
+ <span className="w-10 h-10 rounded-full bg-cta text-cta-ink flex items-center justify-center">
  <ShoppingCart className="w-5 h-5" />
  </span>
  <div>
@@ -109,10 +109,10 @@ export function CartDrawer() {
  {/* Body */}
  <div className="flex-1 overflow-y-auto p-5 space-y-4">
  {confirmedOrders ? (
- <div className="rounded-3xl bg-card border border-[#F97316]/30 p-5 text-center space-y-4">
- <CheckCircle2 className="w-10 h-10 text-[#F97316] mx-auto" />
+ <div className="rounded-3xl bg-card border border-line p-5 text-center space-y-4">
+ <CheckCircle2 className="w-10 h-10 text-accent mx-auto" />
  <div>
- <p className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+ <p className="text-xs font-bold uppercase tracking-wider text-accent">
  Pre-Orders Confirmed
  </p>
  <h3 className="font-display text-2xl font-bold text-ink mt-1">
@@ -127,7 +127,7 @@ export function CartDrawer() {
  className="rounded-2xl bg-elevated border border-line p-3 flex items-center justify-between gap-2 text-xs"
  >
  <div>
- <p className="font-mono font-bold text-[#F97316]">
+ <p className="font-mono font-bold text-accent">
  {b.tokenCode}
  </p>
  <p className="text-ink font-semibold">
@@ -137,7 +137,7 @@ export function CartDrawer() {
  {b.pickupSlotLabel} • {b.counter}
  </p>
  </div>
- <span className="font-display text-base font-bold text-[#F97316]">
+ <span className="font-display text-base font-bold text-accent">
  ₹{b.totalPrice}
  </span>
  </div>
@@ -147,7 +147,7 @@ export function CartDrawer() {
  <Link
  href="/pickup"
  onClick={handleClose}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#F97316] hover:text-[#09090B]"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-cta hover:text-cta-ink"
  >
  <QrCode className="w-4 h-4" />
  Open Pre-Paid QR Passes
@@ -155,7 +155,7 @@ export function CartDrawer() {
  </div>
  ) : cart.length === 0 ? (
  <div className="rounded-3xl bg-card border border-line p-8 text-center space-y-3 my-8">
- <ShoppingCart className="w-9 h-9 text-[#F97316] mx-auto opacity-80" />
+ <ShoppingCart className="w-9 h-9 text-accent mx-auto opacity-80" />
  <h3 className="font-display text-2xl font-bold text-ink">
  Your meal cart is empty
  </h3>
@@ -165,7 +165,7 @@ export function CartDrawer() {
  <Link
  href="/menu"
  onClick={handleClose}
- className="inline-flex h-10 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs items-center hover:bg-[#F97316] hover:text-[#09090B]"
+ className="inline-flex h-10 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs items-center hover:bg-cta hover:text-cta-ink"
  >
  Browse Menu
  </Link>
@@ -230,7 +230,7 @@ export function CartDrawer() {
  <button
  type="button"
  onClick={() => updateCartItemQty(line.id, -1)}
- className="w-6 h-6 rounded-full flex items-center justify-center text-ink hover:text-[#F97316] cursor-pointer"
+ className="w-6 h-6 rounded-full flex items-center justify-center text-ink hover:text-accent cursor-pointer"
  >
  <Minus className="w-3 h-3" />
  </button>
@@ -240,13 +240,13 @@ export function CartDrawer() {
  <button
  type="button"
  onClick={() => updateCartItemQty(line.id, 1)}
- className="w-6 h-6 rounded-full flex items-center justify-center text-ink hover:text-[#F97316] cursor-pointer"
+ className="w-6 h-6 rounded-full flex items-center justify-center text-ink hover:text-accent cursor-pointer"
  >
  <Plus className="w-3 h-3" />
  </button>
  </div>
 
- <span className="font-display text-lg font-bold text-[#F97316]">
+ <span className="font-display text-lg font-bold text-accent">
  ₹{unitPrice * line.quantity}
  </span>
  </div>
@@ -272,7 +272,7 @@ export function CartDrawer() {
  <div className="p-5 border-t border-line bg-elevated space-y-3">
  <div className="flex items-center justify-between text-sm">
  <span className="text-muted-ink font-semibold">Total Payable</span>
- <span className="font-display text-2xl font-bold text-[#F97316]">
+ <span className="font-display text-2xl font-bold text-accent">
  ₹{totalAmount}
  </span>
  </div>
@@ -281,7 +281,7 @@ export function CartDrawer() {
  type="button"
  disabled={submitting}
  onClick={handleCheckout}
- className="w-full h-13 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F97316] hover:text-[#09090B] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 "
+ className="w-full h-13 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 "
  >
  {submitting ? (
  <>

@@ -69,7 +69,7 @@ export default function CounterOrdersPage() {
  <KitchenShell>
  <div className="space-y-6">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <ShoppingCart className="w-3.5 h-3.5" />
  On-Demand Counter POS
  </span>
@@ -118,7 +118,7 @@ export default function CounterOrdersPage() {
  <span className="text-xs font-bold">
  {availableLeft} {item.unit} available
  </span>
- <span className="w-8 h-8 rounded-full bg-canvas text-[#F97316] flex items-center justify-center">
+ <span className="w-8 h-8 rounded-full bg-canvas text-accent flex items-center justify-center">
  <Plus className="w-4 h-4" />
  </span>
  </div>
@@ -129,7 +129,7 @@ export default function CounterOrdersPage() {
 
  {/* Right 5 Cols: Active POS Ticket + Recent Counter Queue */}
  <div className="xl:col-span-5 space-y-5">
- <div className="rounded-[2rem] bg-card border border-[#F97316]/25 p-5 space-y-4">
+ <div className="rounded-[2rem] bg-card border border-line p-5 space-y-4">
  <div className="flex items-center justify-between">
  <h3 className="font-display text-2xl font-bold text-ink">
  Current Counter Ticket
@@ -164,7 +164,7 @@ export default function CounterOrdersPage() {
  <p className="text-sm font-bold text-ink truncate">
  {prod.name}
  </p>
- <p className="text-xs text-[#F97316]">
+ <p className="text-xs text-accent">
  ₹{prod.price * quantity}
  </p>
  </div>
@@ -182,7 +182,7 @@ export default function CounterOrdersPage() {
  <button
  type="button"
  onClick={() => updateCartQty(prod.id, 1, rem)}
- className="w-7 h-7 rounded-full bg-elevated text-[#F97316] flex items-center justify-center cursor-pointer"
+ className="w-7 h-7 rounded-full bg-elevated text-accent flex items-center justify-center cursor-pointer"
  >
  <Plus className="w-3.5 h-3.5" />
  </button>
@@ -191,9 +191,9 @@ export default function CounterOrdersPage() {
  );
  })}
 
- <div className="pt-3 border-t border-[#F97316]/15 flex items-center justify-between">
+ <div className="pt-3 border-t border-accent/15 flex items-center justify-between">
  <span className="text-sm text-muted-ink">Total</span>
- <span className="font-display text-3xl font-bold text-[#F97316]">
+ <span className="font-display text-3xl font-bold text-accent">
  ₹{cartTotal}
  </span>
  </div>
@@ -201,7 +201,7 @@ export default function CounterOrdersPage() {
  <button
  type="button"
  onClick={handleCheckout}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F97316] hover:text-[#09090B] transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink transition-colors cursor-pointer"
  >
  Create Counter Order
  </button>
@@ -210,7 +210,7 @@ export default function CounterOrdersPage() {
  </div>
 
  {/* Active Counter Queue */}
- <div className="rounded-[2rem] bg-card border border-[#F97316]/20 p-5 space-y-3">
+ <div className="rounded-[2rem] bg-card border border-line p-5 space-y-3">
  <h3 className="font-display text-xl font-bold text-ink">
  Active Counter Queue
  </h3>
@@ -221,7 +221,7 @@ export default function CounterOrdersPage() {
  className="rounded-2xl bg-elevated p-3.5 flex items-center justify-between gap-2"
  >
  <div>
- <span className="font-mono text-xs font-bold text-[#F97316]">
+ <span className="font-mono text-xs font-bold text-accent">
  {order.orderNumber} • {order.createdAt}
  </span>
  <p className="text-xs font-semibold text-ink mt-0.5">
@@ -234,12 +234,12 @@ export default function CounterOrdersPage() {
  <button
  type="button"
  onClick={() => advanceCounterOrder(order.id)}
- className="shrink-0 px-3 py-1.5 rounded-full bg-elevated hover:bg-[#F97316] text-[#F97316] hover:text-[#09090B] text-[11px] font-bold cursor-pointer"
+ className="shrink-0 px-3 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] text-[11px] font-bold cursor-pointer"
  >
  {order.status === "preparing" ? "Ready" : "Collect"}
  </button>
  ) : (
- <span className="text-[11px] font-bold text-[#F97316]">
+ <span className="text-[11px] font-bold text-accent">
  Served
  </span>
  )}

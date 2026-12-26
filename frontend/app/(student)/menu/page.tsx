@@ -192,7 +192,7 @@ export default function StudentMenuPage() {
  <FadeInView>
  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <UtensilsCrossed className="w-3.5 h-3.5" />
  Live Kitchen Selection
  </span>
@@ -213,7 +213,7 @@ export default function StudentMenuPage() {
  <button
  type="button"
  onClick={() => void refreshLiveData()}
- className="w-9 h-9 rounded-full bg-card border border-line flex items-center justify-center text-[#F59E0B] hover:bg-elevated cursor-pointer shrink-0"
+ className="w-9 h-9 rounded-full bg-card border border-line flex items-center justify-center text-accent hover:bg-elevated cursor-pointer shrink-0"
  title="Refresh menus"
  >
  <RefreshCw
@@ -242,7 +242,7 @@ export default function StudentMenuPage() {
  onClick={() => setSelectedDate("all")}
  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
  activeDate === "all"
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -271,19 +271,19 @@ export default function StudentMenuPage() {
  }
  className={`shrink-0 min-w-[205px] sm:min-w-[230px] rounded-2xl p-3.5 text-left border transition-all cursor-pointer ${
  selected
- ? "bg-elevated border-[#F97316] "
- : "bg-card border-line hover:border-[#F97316]/45"
+ ? "bg-elevated border-accent "
+ : "bg-card border-line hover:border-line-strong"
  }`}
  >
  <div className="flex items-center justify-between gap-2">
- <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">
+ <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
  {m.mealType} • {m.dateLabel}
  </span>
  <span
  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
  isClosing
- ? "bg-[#FDE68A] text-[#09090B] animate-pulse"
- : "bg-[#F97316]/20 text-[#FDBA74]"
+ ? "bg-accent text-accent-ink animate-pulse"
+ : "bg-accent-soft text-[#FDBA74]"
  }`}
  >
  {isClosing ? "Closing Soon" : "Open"}
@@ -293,7 +293,7 @@ export default function StudentMenuPage() {
  {m.title}
  </p>
  <p className="text-[11px] text-muted-ink mt-1 flex items-center gap-1">
- <Clock className="w-3 h-3 text-[#F97316]" />
+ <Clock className="w-3 h-3 text-accent" />
  {m.cutoffRemaining}
  </p>
  </button>
@@ -305,8 +305,8 @@ export default function StudentMenuPage() {
  {/* Search + Dietary & Surplus Chips */}
  <div className="space-y-3">
  <div className="flex flex-col sm:flex-row gap-3">
- <div className="flex-1 flex items-center gap-2.5 rounded-full bg-card border border-line px-4 h-11 focus-within:border-[#F97316]">
- <Search className="w-4 h-4 text-[#F97316] shrink-0" />
+ <div className="flex-1 flex items-center gap-2.5 rounded-full bg-card border border-line px-4 h-11 focus-within:border-accent">
+ <Search className="w-4 h-4 text-accent shrink-0" />
  <input
  type="text"
  value={query}
@@ -364,8 +364,8 @@ export default function StudentMenuPage() {
  className={`shrink-0 h-8 px-3.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border transition-colors cursor-pointer ${
  active
  ? chip.id === "surplus"
- ? "bg-[#FDE68A] text-[#09090B] border-[#FDE68A]"
- : "bg-[#F97316] text-[#09090B] border-[#F97316]"
+ ? "bg-accent text-accent-ink border-[#FDE68A]"
+ : "bg-cta text-cta-ink border-accent"
  : "bg-card border-line text-muted-ink hover:text-ink"
  }`}
  >
@@ -399,7 +399,7 @@ export default function StudentMenuPage() {
  setQuery("");
  if (dateTabs.length > 1) setSelectedDate("all");
  }}
- className="mt-2 h-9 px-4 rounded-full bg-[#F97316] text-[#09090B] text-xs font-bold cursor-pointer"
+ className="mt-2 h-9 px-4 rounded-full bg-cta text-cta-ink text-xs font-bold cursor-pointer"
  >
  Show All Upcoming Dates
  </button>
@@ -427,7 +427,7 @@ export default function StudentMenuPage() {
  setSelectedItem(item);
  }
  }}
- className="group rounded-[1.85rem] bg-card border border-line hover:border-[#F97316]/60 p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 cursor-pointer h-full"
+ className="group rounded-[1.85rem] bg-card border border-line hover:border-line-strong p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 cursor-pointer h-full"
  >
  <div className="space-y-3">
  <div className="relative h-36 rounded-2xl bg-elevated border border-line overflow-hidden flex items-center justify-center">
@@ -438,18 +438,18 @@ export default function StudentMenuPage() {
  className="w-28 h-28 group-hover:scale-105 transition-transform duration-300 "
  />
 
- <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-elevated border border-line text-[#F97316] text-[10px] font-bold uppercase tracking-wider ">
+ <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-elevated border border-line text-accent text-[10px] font-bold uppercase tracking-wider ">
  {item.mealPeriod}
  {parentMenu ? ` • ${parentMenu.dateLabel}` : ""}
  </span>
 
  {hasSurplus ? (
- <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F97316] text-[#09090B] text-[10px] font-black uppercase tracking-wider shadow">
+ <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-cta text-cta-ink text-[10px] font-black uppercase tracking-wider shadow">
  Rescue -{item.surplusDiscountPct}%
  </span>
  ) : (
  <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-card text-ink text-[11px] font-bold">
- <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+ <Star className="w-3 h-3 fill-accent text-accent" />
  {item.rating}
  </span>
  )}
@@ -473,7 +473,7 @@ export default function StudentMenuPage() {
  <div className="flex items-center justify-between pt-3 border-t border-line gap-2">
  <div>
  <div className="flex items-baseline gap-1.5">
- <span className="font-display text-2xl font-bold text-[#F97316]">
+ <span className="font-display text-2xl font-bold text-accent">
  ₹{finalPrice}
  </span>
  {hasSurplus && (
@@ -490,7 +490,7 @@ export default function StudentMenuPage() {
  <button
  type="button"
  onClick={(e) => handleQuickAdd(e, item)}
- className="h-10 px-4 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-[#F97316] hover:text-[#09090B] active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shadow"
+ className="h-10 px-4 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-cta hover:text-cta-ink active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shadow"
  >
  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
  Add

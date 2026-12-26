@@ -81,7 +81,7 @@ export default function WasteRedistributionPage() {
  <KitchenShell>
  <div className="space-y-6">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <Recycle className="w-3.5 h-3.5" />
  Leftovers, Waste & Surplus Tracking
  </span>
@@ -127,7 +127,7 @@ export default function WasteRedistributionPage() {
  <select
  value={activeWasteItemId}
  onChange={(e) => setWasteItemId(e.target.value)}
- className="w-full h-11 rounded-2xl bg-elevated border border-[#F97316]/25 px-3 text-sm text-ink focus:outline-none"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3 text-sm text-ink focus:outline-none"
  >
  {production.map((p) => (
  <option key={p.id} value={p.id}>
@@ -145,7 +145,7 @@ export default function WasteRedistributionPage() {
  min={1}
  value={wasteQty}
  onChange={(e) => setWasteQty(Number(e.target.value))}
- className="w-full h-11 rounded-2xl bg-elevated border border-[#F97316]/25 px-3 text-sm font-bold text-ink focus:outline-none"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3 text-sm font-bold text-ink focus:outline-none"
  />
  </div>
  </div>
@@ -183,10 +183,10 @@ export default function WasteRedistributionPage() {
  {/* Record Surplus Redistribution Form */}
  <form
  onSubmit={handleRedistSubmit}
- className="rounded-[2rem] bg-card border border-[#F97316]/30 p-5 sm:p-6 space-y-4"
+ className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4"
  >
  <div className="flex items-center gap-2.5">
- <span className="w-10 h-10 rounded-2xl bg-[#F97316]/20 text-[#F97316] flex items-center justify-center">
+ <span className="w-10 h-10 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
  <HeartHandshake className="w-5 h-5" />
  </span>
  <div>
@@ -209,7 +209,7 @@ export default function WasteRedistributionPage() {
  <select
  value={activeRedItemId}
  onChange={(e) => setRedItemId(e.target.value)}
- className="w-full h-11 rounded-2xl bg-elevated border border-[#F97316]/25 px-3 text-sm text-ink focus:outline-none"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3 text-sm text-ink focus:outline-none"
  >
  {production.map((p) => (
  <option key={p.id} value={p.id}>
@@ -227,7 +227,7 @@ export default function WasteRedistributionPage() {
  min={1}
  value={redQty}
  onChange={(e) => setRedQty(Number(e.target.value))}
- className="w-full h-11 rounded-2xl bg-elevated border border-[#F97316]/25 px-3 text-sm font-bold text-ink focus:outline-none"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3 text-sm font-bold text-ink focus:outline-none"
  />
  </div>
  </div>
@@ -241,13 +241,13 @@ export default function WasteRedistributionPage() {
  value={redDestination}
  onChange={(e) => setRedDestination(e.target.value)}
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-[#F97316]/25 px-4 text-sm text-ink focus:outline-none"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink focus:outline-none"
  />
  </div>
 
  <button
  type="submit"
- className="w-full h-12 rounded-full bg-[#FDE68A] text-[#09090B] font-bold text-sm hover:bg-[#F97316] transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-accent text-accent-ink font-bold text-sm hover:bg-accent transition-colors cursor-pointer"
  >
  Record Surplus Redistribution
  </button>
@@ -256,7 +256,7 @@ export default function WasteRedistributionPage() {
 
  {/* History Lists */}
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
- <div className="rounded-[2rem] bg-card border border-[#F97316]/20 p-5 space-y-3">
+ <div className="rounded-[2rem] bg-card border border-line p-5 space-y-3">
  <h3 className="font-display text-xl font-bold text-ink">
  Recent Waste Entries
  </h3>
@@ -279,7 +279,7 @@ export default function WasteRedistributionPage() {
  ))}
  </div>
 
- <div className="rounded-[2rem] bg-card border border-[#F97316]/20 p-5 space-y-3">
+ <div className="rounded-[2rem] bg-card border border-line p-5 space-y-3">
  <h3 className="font-display text-xl font-bold text-ink">
  Redistributed Surplus Entries
  </h3>
@@ -296,7 +296,7 @@ export default function WasteRedistributionPage() {
  {r.recordedBy} • {r.recordedAt}
  </p>
  </div>
- <span className="px-3 py-1 rounded-full bg-[#F97316]/25 text-[#F97316] text-xs font-bold">
+ <span className="px-3 py-1 rounded-full bg-accent/25 text-accent text-xs font-bold">
  +{r.quantity} {r.unit}
  </span>
  </div>

@@ -24,11 +24,11 @@ export function StudentAuthGuard({
  <>
  {blocked && (
  <div className="fixed inset-0 z-50 bg-canvas text-ink flex flex-col items-center justify-center gap-4 p-6">
- <div className="w-14 h-14 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center ">
+ <div className="w-14 h-14 rounded-2xl bg-cta text-cta-ink flex items-center justify-center ">
  <Flame className="w-7 h-7 stroke-[2.3]" />
  </div>
  <div className="flex items-center gap-2 text-sm font-semibold text-muted-ink">
- <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
+ <Loader2 className="w-4 h-4 animate-spin text-accent" />
  <span>
  {isLoading
  ? "Verifying campus session..."

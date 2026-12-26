@@ -51,7 +51,7 @@ export default function FeedbackPage() {
  <StudentShell>
  <div className="space-y-6">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <MessageSquareHeart className="w-3.5 h-3.5" />
  Meal Quality &amp; Portion Feedback
  </span>
@@ -68,7 +68,7 @@ export default function FeedbackPage() {
  <div className="lg:col-span-6 rounded-[2rem] bg-card border border-line p-5 sm:p-6 ">
  {!activePending ? (
  <div className="py-8 text-center space-y-2">
- <CheckCircle2 className="w-10 h-10 text-[#F97316] mx-auto" />
+ <CheckCircle2 className="w-10 h-10 text-accent mx-auto" />
  <h3 className="font-display text-2xl font-bold text-ink">
  All collected meals reviewed!
  </h3>
@@ -87,7 +87,7 @@ export default function FeedbackPage() {
  onClick={() => setSelectedBookingId(b.id)}
  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
  activePending.id === b.id
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "bg-elevated text-muted-ink"
  }`}
  >
@@ -105,7 +105,7 @@ export default function FeedbackPage() {
  />
  </div>
  <div>
- <p className="text-[11px] font-mono text-[#F59E0B]">
+ <p className="text-[11px] font-mono text-accent">
  {activePending.tokenCode} • Collected{" "}
  {activePending.redeemedAt}
  </p>
@@ -129,12 +129,12 @@ export default function FeedbackPage() {
  key={star}
  type="button"
  onClick={() => setRating(star)}
- className="w-11 h-11 rounded-2xl bg-elevated border border-line flex items-center justify-center cursor-pointer hover:border-[#F97316]"
+ className="w-11 h-11 rounded-2xl bg-elevated border border-line flex items-center justify-center cursor-pointer hover:border-accent"
  >
  <Star
  className={`w-5 h-5 ${
  star <= rating
- ? "fill-[#F59E0B] text-[#F59E0B]"
+ ? "fill-accent text-accent"
  : "text-subtle-ink"
  }`}
  />
@@ -157,7 +157,7 @@ export default function FeedbackPage() {
  onClick={() => setPortionFit(fit)}
  className={`h-10 rounded-full text-xs font-bold transition-colors cursor-pointer ${
  portionFit === fit
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "bg-elevated text-ink hover:bg-elevated"
  }`}
  >
@@ -181,13 +181,13 @@ export default function FeedbackPage() {
  value={comment}
  onChange={(e) => setComment(e.target.value)}
  placeholder="Taste, temperature, pickup speed, or leftover feedback..."
- className="w-full rounded-2xl bg-elevated border border-line p-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full rounded-2xl bg-elevated border border-line p-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
 
  <button
  type="submit"
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F97316] hover:text-[#09090B] transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink transition-colors cursor-pointer"
  >
  Submit Feedback
  </button>
@@ -209,13 +209,13 @@ export default function FeedbackPage() {
  <h4 className="font-display text-lg font-bold text-ink">
  {fb.itemName}
  </h4>
- <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2.5 py-0.5 text-xs font-bold text-[#F97316]">
- <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+ <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2.5 py-0.5 text-xs font-bold text-accent">
+ <Star className="w-3 h-3 fill-accent text-accent" />
  {fb.rating}/5
  </span>
  </div>
  <p className="text-xs text-ink">{fb.comment}</p>
- <div className="flex items-center justify-between text-[11px] text-[#F59E0B]">
+ <div className="flex items-center justify-between text-[11px] text-accent">
  <span>Portion: {fb.portionFit}</span>
  <span className="text-muted-ink">{fb.createdAt}</span>
  </div>

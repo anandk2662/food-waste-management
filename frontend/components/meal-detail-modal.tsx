@@ -154,7 +154,7 @@ export function MealDetailModal() {
  <ArrowLeft className="w-5 h-5" />
  </button>
 
- <span className="rounded-full bg-elevated border border-line text-[#F97316] px-3.5 py-1.5 text-xs font-semibold ">
+ <span className="rounded-full bg-elevated border border-line text-accent px-3.5 py-1.5 text-xs font-semibold ">
  {isClosed
  ? "Pre-order Closed"
  : `${selectedItem.remainingPreorderQuota} ${selectedItem.unit}s left`}
@@ -174,11 +174,11 @@ export function MealDetailModal() {
  {/* Bottom Espresso Sheet */}
  {confirmedToken ? (
  <div className="p-6 space-y-5 text-center">
- <div className="w-14 h-14 rounded-full bg-[#F97316]/20 text-[#F97316] mx-auto flex items-center justify-center">
- <CheckCircle2 className="w-8 h-8 text-[#F97316]" />
+ <div className="w-14 h-14 rounded-full bg-accent-soft text-accent mx-auto flex items-center justify-center">
+ <CheckCircle2 className="w-8 h-8 text-accent" />
  </div>
  <div>
- <p className="text-xs uppercase tracking-widest text-[#F59E0B] font-bold">
+ <p className="text-xs uppercase tracking-widest text-accent font-bold">
  Pre-Order Confirmed
  </p>
  <h3 className="font-display text-3xl font-bold text-ink mt-1">
@@ -199,13 +199,13 @@ export function MealDetailModal() {
  </div>
  <div className="flex justify-between text-xs">
  <span className="text-muted-ink">Payment Status</span>
- <span className="font-semibold text-[#F97316]">
+ <span className="font-semibold text-accent">
  Pre-Paid ₹{totalPrice} • Express QR Pickup
  </span>
  </div>
  <div className="flex justify-between text-xs">
  <span className="text-muted-ink">Kitchen Demand Signal</span>
- <span className="font-semibold text-[#F97316]">
+ <span className="font-semibold text-accent">
  Logged • Helps prevent waste
  </span>
  </div>
@@ -215,7 +215,7 @@ export function MealDetailModal() {
  <Link
  href="/pickup"
  onClick={handleClose}
- className="flex-1 h-13 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#F97316] hover:text-[#09090B] transition-colors"
+ className="flex-1 h-13 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-cta hover:text-cta-ink transition-colors"
  >
  <QrCode className="w-4 h-4" />
  View Digital Token &amp; QR
@@ -234,7 +234,7 @@ export function MealDetailModal() {
  <div className="flex items-start justify-between gap-4">
  <div>
  <div className="flex items-center gap-2 mb-1.5">
- <span className="w-6 h-6 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center">
+ <span className="w-6 h-6 rounded-full bg-cta text-cta-ink flex items-center justify-center">
  <Sparkles className="w-3.5 h-3.5" />
  </span>
  <span className="text-xs font-semibold text-ink">
@@ -247,7 +247,7 @@ export function MealDetailModal() {
  </div>
 
  <div className="text-right shrink-0">
- <p className="font-display text-2xl sm:text-3xl font-bold text-[#F97316] leading-none">
+ <p className="font-display text-2xl sm:text-3xl font-bold text-accent leading-none">
  ₹{totalPrice}
  </p>
  <p className="text-xs text-muted-ink line-through mt-1">
@@ -262,11 +262,11 @@ export function MealDetailModal() {
  <span className="font-display text-xl font-bold text-ink">
  {selectedItem.rating}/5
  </span>
- <div className="flex items-center gap-0.5 text-[#F59E0B]">
+ <div className="flex items-center gap-0.5 text-accent">
  {Array.from({ length: 5 }).map((_, i) => (
  <Star
  key={i}
- className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]"
+ className="w-3 h-3 fill-accent text-accent"
  />
  ))}
  </div>
@@ -280,7 +280,7 @@ export function MealDetailModal() {
  <p className="font-display text-xl font-bold text-ink">
  {selectedItem.prepTag}
  </p>
- <p className="text-xs text-[#F59E0B] mt-0.5">
+ <p className="text-xs text-accent mt-0.5">
  {selectedItem.wasteSavedPct}% collected •{" "}
  {selectedItem.calories} kcal
  </p>
@@ -292,7 +292,7 @@ export function MealDetailModal() {
  <span className="text-xs font-semibold uppercase tracking-wider text-muted-ink">
  Portion Size
  </span>
- <span className="text-xs text-[#F59E0B]">
+ <span className="text-xs text-accent">
  Right-sizing cuts plate waste
  </span>
  </div>
@@ -310,7 +310,7 @@ export function MealDetailModal() {
  !available
  ? "bg-card/40 text-[#5F5852] cursor-not-allowed"
  : active
- ? "bg-[#F97316] text-[#09090B] "
+ ? "bg-cta text-cta-ink "
  : "bg-card text-ink hover:bg-elevated border border-line"
  }`}
  >
@@ -337,12 +337,12 @@ export function MealDetailModal() {
  onClick={() => setSelectedSlotId(slot.id)}
  className={`shrink-0 rounded-2xl px-3 py-2 text-left border transition-colors cursor-pointer ${
  selected
- ? "bg-elevated border-[#F97316] text-ink"
+ ? "bg-elevated border-accent text-ink"
  : "bg-card border-line text-muted-ink hover:text-ink"
  }`}
  >
  <div className="flex items-center gap-1 text-xs font-bold">
- <Clock className="w-3 h-3 text-[#F97316]" />
+ <Clock className="w-3 h-3 text-accent" />
  {slot.windowStart}
  </div>
  <p className="text-[10px] mt-0.5">
@@ -362,7 +362,7 @@ export function MealDetailModal() {
  <button
  type="button"
  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
- className="w-7 h-7 rounded-full bg-elevated flex items-center justify-center text-ink hover:bg-[#F97316] hover:text-[#09090B] cursor-pointer"
+ className="w-7 h-7 rounded-full bg-elevated flex items-center justify-center text-ink hover:bg-cta hover:text-cta-ink cursor-pointer"
  >
  <Minus className="w-3.5 h-3.5" />
  </button>
@@ -372,7 +372,7 @@ export function MealDetailModal() {
  <button
  type="button"
  onClick={() => setQuantity((q) => Math.min(5, q + 1))}
- className="w-7 h-7 rounded-full bg-elevated flex items-center justify-center text-ink hover:bg-[#F97316] hover:text-[#09090B] cursor-pointer"
+ className="w-7 h-7 rounded-full bg-elevated flex items-center justify-center text-ink hover:bg-cta hover:text-cta-ink cursor-pointer"
  >
  <Plus className="w-3.5 h-3.5" />
  </button>
@@ -394,7 +394,7 @@ export function MealDetailModal() {
  onChange={(e) => setChoiceNotes(e.target.value)}
  maxLength={250}
  placeholder="e.g. Less spicy, no onions, extra chutney..."
- className="w-full h-10 rounded-2xl bg-elevated border border-line px-3.5 text-xs text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-10 rounded-2xl bg-elevated border border-line px-3.5 text-xs text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -409,7 +409,7 @@ export function MealDetailModal() {
  type="button"
  disabled={isClosed || submitting}
  onClick={handleAddToCart}
- className="h-14 px-4 sm:px-5 rounded-full bg-elevated border border-[#F97316]/35 text-[#F97316] font-bold text-sm hover:bg-[#3A3026] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+ className="h-14 px-4 sm:px-5 rounded-full bg-elevated border border-line-strong text-accent font-bold text-sm hover:bg-[#3A3026] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
  >
  <ShoppingCart className="w-4 h-4" />
  <span>Add to Cart</span>
@@ -422,7 +422,7 @@ export function MealDetailModal() {
  className={`flex-1 h-14 rounded-full font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 ${
  isClosed
  ? "bg-card text-subtle-ink cursor-not-allowed"
- : "bg-cta text-cta-ink hover:bg-[#F97316] hover:text-[#09090B] active:scale-[0.99] disabled:opacity-60"
+ : "bg-cta text-cta-ink hover:bg-cta hover:text-cta-ink active:scale-[0.99] disabled:opacity-60"
  }`}
  >
  {submitting ? (

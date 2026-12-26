@@ -60,7 +60,7 @@ export default function ProductionPage() {
  <div className="space-y-6">
  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <ClipboardList className="w-3.5 h-3.5" />
  Demand &amp; Batch Preparation
  </span>
@@ -73,13 +73,13 @@ export default function ProductionPage() {
  </p>
  </div>
 
- <div className="inline-flex items-center gap-1.5 rounded-full bg-card border border-[#F97316]/20 p-1 self-start">
+ <div className="inline-flex items-center gap-1.5 rounded-full bg-card border border-line p-1 self-start">
  <button
  type="button"
  onClick={() => setProductionDate("")}
  className={`h-8 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
  productionDate === ""
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -92,7 +92,7 @@ export default function ProductionPage() {
  onClick={() => setProductionDate(tomorrowIso)}
  className={`h-8 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
  productionDate === tomorrowIso
- ? "bg-[#FDE68A] text-[#09090B]"
+ ? "bg-accent text-accent-ink"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -103,7 +103,7 @@ export default function ProductionPage() {
  </div>
 
  {production.length === 0 ? (
- <div className="rounded-[2rem] bg-card border border-[#F97316]/20 p-8 text-center space-y-3">
+ <div className="rounded-[2rem] bg-card border border-line p-8 text-center space-y-3">
  <p className="font-display text-2xl font-bold text-ink">
  No dishes scheduled for {productionDate ? productionDate : "today"}
  </p>
@@ -112,7 +112,7 @@ export default function ProductionPage() {
  </p>
  <Link
  href="/menus"
- className="inline-flex h-10 px-5 rounded-full bg-[#F97316] text-[#09090B] font-bold text-xs items-center hover:bg-[#F97316] hover:text-[#09090B]"
+ className="inline-flex h-10 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs items-center hover:bg-cta hover:text-cta-ink"
  >
  Go to Menus &amp; Slots
  </Link>
@@ -135,7 +135,7 @@ export default function ProductionPage() {
  return (
  <div
  key={item.id}
- className="rounded-[1.75rem] bg-card border border-[#F97316]/20 p-5 flex flex-col justify-between gap-4"
+ className="rounded-[1.75rem] bg-card border border-line p-5 flex flex-col justify-between gap-4"
  >
  <div className="flex items-start justify-between gap-3">
  <div>
@@ -160,7 +160,7 @@ export default function ProductionPage() {
  item.actualPreparedQty
  )
  }
- className="w-9 h-9 rounded-full bg-elevated text-[#F97316] hover:bg-[#F97316] hover:text-[#09090B] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+ className="w-9 h-9 rounded-full bg-elevated text-accent hover:bg-cta hover:text-cta-ink flex items-center justify-center transition-colors cursor-pointer shrink-0"
  aria-label={`Edit ${item.name} batch`}
  >
  <Edit3 className="w-4 h-4" />
@@ -169,7 +169,7 @@ export default function ProductionPage() {
  <button
  type="button"
  onClick={() => saveEdit(item.id)}
- className="h-9 px-3.5 rounded-full bg-[#F97316] text-[#09090B] font-bold text-xs inline-flex items-center gap-1 cursor-pointer shrink-0"
+ className="h-9 px-3.5 rounded-full bg-cta text-cta-ink font-bold text-xs inline-flex items-center gap-1 cursor-pointer shrink-0"
  >
  <Check className="w-3.5 h-3.5" />
  Save
@@ -178,12 +178,12 @@ export default function ProductionPage() {
  </div>
 
  {/* Actual Pre-Order Portion Breakdown */}
- <div className="rounded-2xl bg-elevated border border-[#F97316]/15 p-3.5 space-y-2">
+ <div className="rounded-2xl bg-elevated border border-accent/15 p-3.5 space-y-2">
  <div className="flex items-center justify-between text-xs">
  <span className="text-muted-ink font-semibold">
  Confirmed Pre-Orders
  </span>
- <span className="font-display text-lg font-bold text-[#F97316]">
+ <span className="font-display text-lg font-bold text-accent">
  {totalPre} {item.unit}
  </span>
  </div>
@@ -223,7 +223,7 @@ export default function ProductionPage() {
  onChange={(e) =>
  setPlannedInput(Number(e.target.value))
  }
- className="w-full h-10 rounded-xl bg-elevated border border-[#F97316] px-3 text-sm font-bold text-ink focus:outline-none"
+ className="w-full h-10 rounded-xl bg-elevated border border-accent px-3 text-sm font-bold text-ink focus:outline-none"
  />
  </div>
  <div>
@@ -237,7 +237,7 @@ export default function ProductionPage() {
  onChange={(e) =>
  setPreparedInput(Number(e.target.value))
  }
- className="w-full h-10 rounded-xl bg-elevated border border-[#F97316] px-3 text-sm font-bold text-ink focus:outline-none"
+ className="w-full h-10 rounded-xl bg-elevated border border-accent px-3 text-sm font-bold text-ink focus:outline-none"
  />
  </div>
  </div>
@@ -256,8 +256,8 @@ export default function ProductionPage() {
  </p>
  </div>
  <div className="rounded-xl bg-elevated p-2.5">
- <p className="text-[#F97316]">Remaining</p>
- <p className="font-display text-lg font-bold text-[#F97316]">
+ <p className="text-accent">Remaining</p>
+ <p className="font-display text-lg font-bold text-accent">
  {remaining}
  </p>
  </div>
@@ -271,11 +271,11 @@ export default function ProductionPage() {
  Served: {totalServed} (Pre {item.servedPreorder} + Counter{" "}
  {item.servedCounter})
  </span>
- <span className="font-bold text-[#F97316]">{fillPct}%</span>
+ <span className="font-bold text-accent">{fillPct}%</span>
  </div>
  <div className="h-2 rounded-full bg-elevated overflow-hidden">
  <div
- className="h-full rounded-full bg-[#F97316] transition-all"
+ className="h-full rounded-full bg-accent transition-all"
  style={{ width: `${fillPct}%` }}
  />
  </div>

@@ -69,14 +69,14 @@ export function StudentShell({
       <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-shell border-r border-line px-5 py-6 justify-between z-30">
         <div className="space-y-8">
           <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-cta text-cta-ink flex items-center justify-center">
               <Flame className="w-6 h-6 stroke-[2.4]" />
             </div>
             <div>
               <p className="font-display text-2xl font-bold tracking-tight leading-none text-ink">
                 SAFFRON
               </p>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#F59E0B] font-semibold mt-0.5">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold mt-0.5">
                 Campus Table
               </p>
             </div>
@@ -104,15 +104,15 @@ export function StudentShell({
                   href={item.href}
                   className={`flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold transition-colors ${
                     isActive
-                      ? "bg-[#F97316] text-[#09090B]"
+                      ? "bg-cta text-cta-ink"
                       : "text-muted-ink hover:bg-hover hover:text-ink"
                   }`}
                 >
                   <span
                     className={`w-8 h-8 rounded-full flex items-center justify-center ${
                       isActive
-                        ? "bg-[#09090B] text-white"
-                        : "bg-elevated text-[#F97316]"
+                        ? "bg-cta-ink text-cta"
+                        : "bg-elevated text-accent"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -126,11 +126,11 @@ export function StudentShell({
           {activeReadyBooking && (
             <Link
               href="/pickup"
-              className="block rounded-3xl bg-card border border-line p-4 hover:border-[#F97316] transition-colors"
+              className="block rounded-3xl bg-card border border-line p-4 hover:border-accent transition-colors"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
-                  <span className="w-2 h-2 rounded-full bg-[#F97316]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                  <span className="w-2 h-2 rounded-full bg-accent" />
                   {activeReadyBooking.status === "ready"
                     ? "Ready for Pickup"
                     : "Active Token"}
@@ -142,7 +142,7 @@ export function StudentShell({
               <p className="font-display text-lg font-bold text-ink leading-tight">
                 {activeReadyBooking.itemName}
               </p>
-              <p className="text-xs font-mono text-[#F59E0B] mt-1 font-semibold">
+              <p className="text-xs font-mono text-accent mt-1 font-semibold">
                 {activeReadyBooking.tokenCode}
               </p>
             </Link>
@@ -150,7 +150,7 @@ export function StudentShell({
         </div>
 
         <div className="rounded-3xl bg-card border border-line p-3.5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#F97316] text-[#09090B] font-display font-bold text-base flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-cta text-cta-ink font-display font-bold text-base flex items-center justify-center shrink-0">
             {user.name
               .split(" ")
               .map((n) => n[0])
@@ -159,7 +159,7 @@ export function StudentShell({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-ink truncate">{user.name}</p>
-            <p className="text-[11px] text-[#F59E0B] capitalize font-medium truncate">
+            <p className="text-[11px] text-accent capitalize font-medium truncate">
               {user.role} • {user.institutionalId}
             </p>
           </div>
@@ -174,7 +174,7 @@ export function StudentShell({
               <div className="flex items-center gap-3 min-w-0">
                 <Link
                   href="/profile"
-                  className="w-11 h-11 rounded-full bg-[#F97316] text-[#09090B] font-display font-bold text-lg flex items-center justify-center shrink-0"
+                  className="w-11 h-11 rounded-full bg-cta text-cta-ink font-display font-bold text-lg flex items-center justify-center shrink-0"
                 >
                   {user.name
                     .split(" ")
@@ -185,7 +185,7 @@ export function StudentShell({
                 <div className="min-w-0">
                   <p className="text-xs text-muted-ink font-medium flex items-center gap-1.5">
                     <span>Campus Dining</span>
-                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-elevated text-[#F59E0B] text-[10px] font-bold uppercase tracking-wider border border-line">
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-elevated text-accent text-[10px] font-bold uppercase tracking-wider border border-line">
                       <Sparkles className="w-2.5 h-2.5" />
                       {user.role}
                     </span>
@@ -204,7 +204,7 @@ export function StudentShell({
                     href="/pickup"
                     className="hidden sm:inline-flex items-center gap-2 rounded-full bg-elevated border border-line px-3.5 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors"
                   >
-                    <QrCode className="w-3.5 h-3.5 text-[#F97316]" />
+                    <QrCode className="w-3.5 h-3.5 text-accent" />
                     <span>{activeReadyBooking.tokenCode}</span>
                   </Link>
                 )}
@@ -217,7 +217,7 @@ export function StudentShell({
                 >
                   <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#F97316] text-[#09090B] text-[10px] font-black flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-cta text-cta-ink text-[10px] font-black flex items-center justify-center">
                       {cartCount}
                     </span>
                   )}
@@ -231,7 +231,7 @@ export function StudentShell({
                 >
                   <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#F97316]" />
+                    <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-accent" />
                   )}
                 </button>
               </div>
@@ -250,15 +250,15 @@ export function StudentShell({
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="pointer-events-auto flex items-center gap-3 rounded-full bg-[#F97316] text-[#09090B] pl-4 pr-5 py-2.5 border border-line hover:bg-[#FB923C] transition-colors cursor-pointer"
+            className="pointer-events-auto flex items-center gap-3 rounded-full bg-cta text-cta-ink pl-4 pr-5 py-2.5 border border-line hover:opacity-90 transition-colors cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-full bg-[#09090B] text-white flex items-center justify-center text-xs font-black">
+            <span className="w-7 h-7 rounded-full bg-cta-ink text-cta flex items-center justify-center text-xs font-black">
               {cartCount}
             </span>
             <span className="text-xs font-bold">
               {cartCount} meal{cartCount > 1 ? "s" : ""} in cart • ₹{cartTotal}
             </span>
-            <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#09090B]/15">
+            <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-cta-ink/15">
               Checkout →
             </span>
           </button>
@@ -281,7 +281,7 @@ export function StudentShell({
                 href={item.href}
                 className={`relative flex items-center gap-2 rounded-full transition-colors ${
                   isActive
-                    ? "text-[#09090B] pl-1.5 pr-4 py-1.5 font-bold"
+                    ? "text-cta-ink pl-1.5 pr-4 py-1.5 font-bold"
                     : "w-11 h-11 justify-center bg-elevated text-muted-ink hover:text-ink"
                 }`}
               >
@@ -289,12 +289,12 @@ export function StudentShell({
                   <motion.span
                     layoutId="mobileNavActivePill"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[#F97316]"
+                    className="absolute inset-0 rounded-full bg-cta"
                   />
                 )}
                 <span
                   className={`relative z-10 flex items-center justify-center rounded-full ${
-                    isActive ? "w-8 h-8 bg-[#09090B] text-white" : "w-5 h-5"
+                    isActive ? "w-8 h-8 bg-cta-ink text-cta" : "w-5 h-5"
                   }`}
                 >
                   <Icon className="w-4 h-4 stroke-[2.2]" />
@@ -334,7 +334,7 @@ export function StudentShell({
               <button
                 type="button"
                 onClick={markAllNotificationsRead}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F97316] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline cursor-pointer"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 Mark all read
@@ -348,7 +348,7 @@ export function StudentShell({
                   className={`rounded-2xl p-4 border transition-colors ${
                     notif.read
                       ? "bg-card border-line"
-                      : "bg-elevated border-[#F97316]/50"
+                      : "bg-elevated border-accent/50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
@@ -356,13 +356,13 @@ export function StudentShell({
                       {notif.title}
                     </span>
                     {!notif.read && (
-                      <span className="w-2 h-2 rounded-full bg-[#F97316] shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
                     )}
                   </div>
                   <p className="text-xs text-muted-ink leading-relaxed">
                     {notif.message}
                   </p>
-                  <p className="text-[10px] text-[#F59E0B] font-semibold mt-2">
+                  <p className="text-[10px] text-accent font-semibold mt-2">
                     {notif.sentAt}
                   </p>
                 </div>

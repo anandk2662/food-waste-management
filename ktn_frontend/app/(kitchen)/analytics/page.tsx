@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
  <KitchenShell>
  <div className="space-y-6">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <BarChart3 className="w-3.5 h-3.5" />
  Operational Efficiency &amp; Analytics
  </span>
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
  {/* Operations Efficiency KPI Cards */}
  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
  <div className="rounded-3xl bg-card border border-line text-ink p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Pre-Order Collection
  </p>
  <p className="font-display text-4xl font-bold mt-2">
@@ -132,8 +132,8 @@ export default function AnalyticsPage() {
  </p>
  </div>
 
- <div className="rounded-3xl bg-card border border-[#F97316]/40 text-ink p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+ <div className="rounded-3xl bg-card border border-line-strong text-ink p-5 ">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Counter vs Pre-Order
  </p>
  <p className="font-display text-4xl font-bold mt-2">
@@ -146,7 +146,7 @@ export default function AnalyticsPage() {
  </div>
 
  <div className="rounded-3xl bg-card border border-line p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Prepared vs Served
  </p>
  <p className="font-display text-4xl font-bold text-ink mt-2">
@@ -185,8 +185,8 @@ export default function AnalyticsPage() {
  Wasted units per day, from recorded waste logs
  </p>
  </div>
- <span className="inline-flex items-center gap-1 rounded-full bg-[#F97316]/15 text-[#F97316] px-3 py-1 text-xs font-bold">
- <TrendingDown className="w-3.5 h-3.5 text-[#F97316]" />
+ <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft text-accent px-3 py-1 text-xs font-bold">
+ <TrendingDown className="w-3.5 h-3.5 text-accent" />
  {trendChangePct === null
  ? "No baseline yet"
  : `${trendChangePct > 0 ? "+" : ""}${trendChangePct}% vs ${trendSeries[0]?.day}`}
@@ -203,12 +203,12 @@ export default function AnalyticsPage() {
  key={`${row.day}-${idx}`}
  className="flex flex-col items-center gap-2 h-full justify-end"
  >
- <span className="text-xs font-bold text-[#F97316]">
+ <span className="text-xs font-bold text-accent">
  {row.wasted}
  </span>
  <div className="w-full max-w-[44px] h-36 rounded-2xl bg-elevated border border-line p-1 flex items-end">
  <div
- className="w-full rounded-xl bg-[#F97316] transition-all"
+ className="w-full rounded-xl bg-accent transition-all"
  style={{ height: `${heightPct}%` }}
  />
  </div>
@@ -271,7 +271,7 @@ export default function AnalyticsPage() {
  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
  <div className="lg:col-span-5 rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4 ">
  <div className="flex items-center gap-2.5">
- <Utensils className="w-4 h-4 text-[#F97316]" />
+ <Utensils className="w-4 h-4 text-accent" />
  <div>
  <h3 className="font-display text-2xl font-bold text-ink">
  Waste by Meal Period
@@ -297,13 +297,13 @@ export default function AnalyticsPage() {
  <span className="font-semibold text-ink capitalize">
  {m.meal_period}
  </span>
- <span className="font-mono text-[#F97316] font-bold">
+ <span className="font-mono text-accent font-bold">
  {m.quantity} units ({pct}%)
  </span>
  </div>
  <div className="h-2 rounded-full bg-elevated overflow-hidden">
  <div
- className="h-full rounded-full bg-[#F97316]"
+ className="h-full rounded-full bg-accent"
  style={{ width: `${pct}%` }}
  />
  </div>
@@ -358,7 +358,7 @@ export default function AnalyticsPage() {
  {/* Aggregated Student & Faculty Feedback */}
  <div className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4 ">
  <div className="flex items-center gap-2.5">
- <MessageSquareHeart className="w-5 h-5 text-[#F97316]" />
+ <MessageSquareHeart className="w-5 h-5 text-accent" />
  <div>
  <h3 className="font-display text-2xl font-bold text-ink">
  Recent Meal &amp; Portion Feedback
@@ -376,11 +376,11 @@ export default function AnalyticsPage() {
  className="rounded-3xl bg-elevated border border-line p-4 space-y-2.5"
  >
  <div className="flex items-center justify-between">
- <span className="text-xs font-bold text-[#F97316]">
+ <span className="text-xs font-bold text-accent">
  {fb.itemName}
  </span>
- <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2.5 py-0.5 text-[11px] font-bold text-[#F97316]">
- <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+ <span className="inline-flex items-center gap-1 rounded-full bg-elevated px-2.5 py-0.5 text-[11px] font-bold text-accent">
+ <Star className="w-3 h-3 fill-accent text-accent" />
  {fb.rating}/5
  </span>
  </div>
@@ -391,7 +391,7 @@ export default function AnalyticsPage() {
  <span className="capitalize">
  {fb.userName} ({fb.userRole})
  </span>
- <span className="font-semibold text-[#F97316]">
+ <span className="font-semibold text-accent">
  {fb.portionFit}
  </span>
  </div>

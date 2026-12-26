@@ -71,14 +71,14 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-shell border-r border-line p-5 justify-between z-30">
         <div className="space-y-6">
           <Link href="/dashboard" className="flex items-center gap-3 px-2">
-            <div className="w-11 h-11 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-cta text-cta-ink flex items-center justify-center">
               <Flame className="w-6 h-6" />
             </div>
             <div>
               <p className="font-display text-2xl font-bold tracking-wide text-ink leading-none">
                 SAFFRON OPS
               </p>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[#F59E0B] font-semibold">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-accent font-semibold">
                 Kitchen &amp; Counter
               </p>
             </div>
@@ -88,7 +88,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
           <div className="rounded-3xl bg-card border border-line p-3 space-y-2.5">
             <div className="flex items-center justify-between text-xs px-1">
               <span className="text-muted-ink">Operator View</span>
-              <span className="text-[#F59E0B] font-semibold capitalize">
+              <span className="text-accent font-semibold capitalize">
                 {activeRole}
               </span>
             </div>
@@ -98,7 +98,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setStaffRole("kitchen")}
                 className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                   staffRole === "kitchen"
-                    ? "bg-[#F97316] text-[#09090B]"
+                    ? "bg-cta text-cta-ink"
                     : "text-muted-ink hover:text-ink"
                 }`}
               >
@@ -109,7 +109,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setStaffRole("admin")}
                 className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                   staffRole === "admin"
-                    ? "bg-[#FDE68A] text-[#09090B]"
+                    ? "bg-accent text-accent-ink"
                     : "text-muted-ink hover:text-ink"
                 }`}
               >
@@ -129,7 +129,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#F97316] text-[#09090B] font-bold"
+                      ? "bg-cta text-cta-ink font-bold"
                       : "text-muted-ink hover:bg-hover hover:text-ink"
                   }`}
                 >
@@ -141,8 +141,8 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                         active
-                          ? "bg-[#09090B] text-white"
-                          : "bg-[#F97316] text-[#09090B]"
+                          ? "bg-cta-ink text-cta"
+                          : "bg-elevated border border-line text-accent"
                       }`}
                     >
                       {pendingTokens}
@@ -158,7 +158,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
         <div className="rounded-3xl bg-card border border-line p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs text-ink">
             <div className="flex items-center gap-2 font-semibold truncate">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-[#F97316]" />
+              <ShieldCheck className="w-4 h-4 shrink-0 text-accent" />
               <span className="truncate">{displayName}</span>
             </div>
             <button
@@ -182,11 +182,11 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
         {/* Top Ops Header */}
         <header className="sticky top-0 z-20 bg-shell border-b border-line px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden w-9 h-9 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center shrink-0">
+            <div className="lg:hidden w-9 h-9 rounded-full bg-cta text-cta-ink flex items-center justify-center shrink-0">
               <ChefHat className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-wider text-[#F97316] font-bold">
+              <p className="text-[11px] uppercase tracking-wider text-accent font-bold">
                 Campus Dining Operations
               </p>
               <h1 className="font-display text-lg sm:text-xl font-bold text-ink leading-none truncate">
@@ -204,7 +204,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle />
             <div className="hidden sm:flex items-center gap-2 rounded-full bg-elevated border border-line px-3.5 py-1.5 text-xs text-muted-ink">
-              <Clock className="w-3.5 h-3.5 text-[#F97316]" />
+              <Clock className="w-3.5 h-3.5 text-accent" />
               {activeMenu ? (
                 <span>
                   Window: {activeMenu.openTime} – {activeMenu.closeTime}
@@ -215,7 +215,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
             </div>
             <Link
               href="/tokens"
-              className="rounded-full bg-[#F97316] text-[#09090B] px-3.5 py-1.5 text-xs font-bold hover:bg-[#FB923C] transition-colors"
+              className="rounded-full bg-cta text-cta-ink px-3.5 py-1.5 text-xs font-bold hover:opacity-90 transition-colors"
             >
               Verify QR ({pendingTokens})
             </Link>
@@ -258,7 +258,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
             >
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  active ? "bg-[#F97316] text-[#09090B]" : ""
+                  active ? "bg-cta text-cta-ink" : ""
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

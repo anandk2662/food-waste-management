@@ -37,10 +37,10 @@ interface AdminUser {
 
 const ROLE_BADGES: Record<AccountRole, string> = {
  student: "bg-cta text-cta-ink",
- faculty: "bg-[#FED7AA] text-[#09090B]",
- kitchen: "bg-[#F97316] text-[#09090B]",
+ faculty: "bg-elevated border border-line text-ink",
+ kitchen: "bg-cta text-cta-ink",
  counter: "bg-[#F4F4F5] text-[#09090B]",
- admin: "bg-[#FDE68A] text-[#09090B]",
+ admin: "bg-accent text-accent-ink",
 };
 
 export default function AdminUsersPage() {
@@ -216,7 +216,7 @@ export default function AdminUsersPage() {
  {/* Header */}
  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <Users className="w-3.5 h-3.5" />
  Admin Directory &amp; Provisioning
  </span>
@@ -229,7 +229,7 @@ export default function AdminUsersPage() {
  <button
  type="button"
  onClick={() => void fetchUsers()}
- className="w-11 h-11 rounded-full bg-card border border-line flex items-center justify-center text-[#F97316] hover:bg-elevated cursor-pointer"
+ className="w-11 h-11 rounded-full bg-card border border-line flex items-center justify-center text-accent hover:bg-elevated cursor-pointer"
  title="Refresh list"
  >
  <RefreshCw
@@ -239,7 +239,7 @@ export default function AdminUsersPage() {
  <button
  type="button"
  onClick={() => setShowAddModal(true)}
- className="h-11 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs inline-flex items-center gap-2 hover:bg-[#F97316] hover:text-[#09090B] cursor-pointer "
+ className="h-11 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs inline-flex items-center gap-2 hover:bg-cta hover:text-cta-ink cursor-pointer "
  >
  <UserPlus className="w-4 h-4" />
  Add User / Staff
@@ -250,15 +250,15 @@ export default function AdminUsersPage() {
  {/* Stats Row */}
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
  <div className="rounded-3xl bg-card border border-line text-ink p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Campus Users (Student / Faculty)
  </p>
  <p className="font-display text-4xl font-bold mt-1">
  {userPortalCount}
  </p>
  </div>
- <div className="rounded-3xl bg-card border border-[#F97316]/40 text-ink p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+ <div className="rounded-3xl bg-card border border-line-strong text-ink p-5 ">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Operations Staff (Kitchen / Counter / Admin)
  </p>
  <p className="font-display text-4xl font-bold mt-1">
@@ -266,7 +266,7 @@ export default function AdminUsersPage() {
  </p>
  </div>
  <div className="rounded-3xl bg-card border border-line p-5 ">
- <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+ <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Active Accounts
  </p>
  <p className="font-display text-4xl font-bold text-ink mt-1">
@@ -316,7 +316,7 @@ export default function AdminUsersPage() {
  <div className="rounded-[2rem] bg-card border border-line p-5 overflow-x-auto ">
  {loading ? (
  <div className="py-12 flex items-center justify-center gap-2 text-sm text-muted-ink">
- <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
+ <Loader2 className="w-4 h-4 animate-spin text-accent" />
  <span>Loading accounts...</span>
  </div>
  ) : filteredUsers.length === 0 ? (
@@ -341,7 +341,7 @@ export default function AdminUsersPage() {
  <p className="font-semibold text-ink">{u.name}</p>
  <p className="text-xs text-muted-ink">{u.email}</p>
  </td>
- <td className="py-3.5 px-3 font-mono text-xs text-[#F97316]">
+ <td className="py-3.5 px-3 font-mono text-xs text-accent">
  {u.institutional_id}
  </td>
  <td className="py-3.5 px-3">
@@ -361,8 +361,8 @@ export default function AdminUsersPage() {
  disabled={u.id === currentStaff?.id}
  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
  u.is_active
- ? "bg-[#F97316]/20 text-[#F97316] hover:bg-[#F43F5E]/20 hover:text-[#F43F5E]"
- : "bg-[#F43F5E]/20 text-[#F43F5E] hover:bg-[#F97316]/20 hover:text-[#F97316]"
+ ? "bg-accent-soft text-accent hover:bg-[#F43F5E]/20 hover:text-[#F43F5E]"
+ : "bg-[#F43F5E]/20 text-[#F43F5E] hover:bg-accent-soft hover:text-accent"
  }`}
  >
  {u.is_active ? "Active" : "Inactive"}
@@ -406,7 +406,7 @@ export default function AdminUsersPage() {
  onClick={() => handleGroupChange("user")}
  className={`h-10 rounded-full text-xs font-bold cursor-pointer transition-colors ${
  accountGroup === "user"
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -417,7 +417,7 @@ export default function AdminUsersPage() {
  onClick={() => handleGroupChange("staff")}
  className={`h-10 rounded-full text-xs font-bold cursor-pointer transition-colors ${
  accountGroup === "staff"
- ? "bg-[#FDE68A] text-[#09090B]"
+ ? "bg-accent text-accent-ink"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -473,7 +473,7 @@ export default function AdminUsersPage() {
  : "STU-2026-1044"
  }
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink focus:outline-none focus:border-accent"
  />
  </div>
  <div>
@@ -489,7 +489,7 @@ export default function AdminUsersPage() {
  ? "Counter B / Main Kitchen"
  : "Computer Science"
  }
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink focus:outline-none focus:border-accent"
  />
  </div>
  </div>
@@ -504,7 +504,7 @@ export default function AdminUsersPage() {
  onChange={(e) => setName(e.target.value)}
  placeholder="Full name"
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -518,7 +518,7 @@ export default function AdminUsersPage() {
  onChange={(e) => setEmail(e.target.value)}
  placeholder="name@campus.edu"
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -533,13 +533,13 @@ export default function AdminUsersPage() {
  value={password}
  onChange={(e) => setPassword(e.target.value)}
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink focus:outline-none focus:border-accent"
  />
  <button
  type="button"
  onClick={() => setShowPassword((prev) => !prev)}
  aria-label={showPassword ? "Hide password" : "Show password"}
- className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-[#F97316] hover:bg-elevated transition-colors cursor-pointer"
+ className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-accent hover:bg-elevated transition-colors cursor-pointer"
  >
  {showPassword ? (
  <EyeOff className="w-4 h-4" />
@@ -553,7 +553,7 @@ export default function AdminUsersPage() {
  <button
  type="submit"
  disabled={submitting}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F97316] hover:text-[#09090B] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
  >
  {submitting ? (
  <>

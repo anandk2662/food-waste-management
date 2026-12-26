@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Kitchen & admin operations console for confirmed demand, batch prep, QR token redemption, counter POS, and waste tracking.",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem('saffron-theme')==='light'){document.documentElement.classList.add('light');}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('saffron-theme')==='light'?'light':'dark';var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(t);r.setAttribute('data-theme',t);r.style.colorScheme=t;}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -21,8 +21,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      data-theme="dark"
       suppressHydrationWarning
-      className="h-full antialiased"
+      className="h-full antialiased dark"
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

@@ -39,7 +39,7 @@ export default function ProfilePage() {
  <StudentShell>
  <div className="space-y-6 max-w-4xl">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <UserCheck className="w-3.5 h-3.5" />
  Campus Dining Profile &amp; Sustainability Impact
  </span>
@@ -51,7 +51,7 @@ export default function ProfilePage() {
  {/* Identity Card */}
  <div className="rounded-[2rem] bg-card border border-line p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 ">
  <div className="flex items-center gap-4">
- <div className="w-16 h-16 rounded-full bg-[#F97316] text-[#09090B] font-display text-2xl font-bold flex items-center justify-center shrink-0">
+ <div className="w-16 h-16 rounded-full bg-cta text-cta-ink font-display text-2xl font-bold flex items-center justify-center shrink-0">
  {user.name
  .split(" ")
  .map((n) => n[0])
@@ -60,26 +60,26 @@ export default function ProfilePage() {
  </div>
  <div className="space-y-1">
  <div className="flex flex-wrap items-center gap-2">
- <span className="px-2.5 py-0.5 rounded-full bg-[#F97316] text-[#09090B] text-[10px] font-bold uppercase tracking-wider">
+ <span className="px-2.5 py-0.5 rounded-full bg-cta text-cta-ink text-[10px] font-bold uppercase tracking-wider">
  {user.role}
  </span>
- <span className="text-xs font-mono text-[#F59E0B]">
+ <span className="text-xs font-mono text-accent">
  {user.institutionalId}
  </span>
  </div>
  <p className="text-xs text-ink flex items-center gap-1.5">
- <Building2 className="w-3.5 h-3.5 text-[#F97316]" />
+ <Building2 className="w-3.5 h-3.5 text-accent" />
  {user.department}
  </p>
  <p className="text-xs text-muted-ink flex items-center gap-1.5">
- <Mail className="w-3.5 h-3.5 text-[#F97316]" />
+ <Mail className="w-3.5 h-3.5 text-accent" />
  {user.email}
  </p>
  </div>
  </div>
 
  <div className="rounded-2xl bg-elevated border border-line px-4 py-3 text-xs text-ink flex items-center gap-2">
- <ShieldCheck className="w-4 h-4 text-[#F97316]" />
+ <ShieldCheck className="w-4 h-4 text-accent" />
  {isAuthenticated ? "Verified Campus SSO" : "Authenticated Campus Account"}
  </div>
  </div>
@@ -87,7 +87,7 @@ export default function ProfilePage() {
  {/* Sustainability KPIs */}
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
  <div className="rounded-[2rem] bg-card border border-line text-ink p-5 space-y-2 ">
- <Flame className="w-6 h-6 text-[#F97316]" />
+ <Flame className="w-6 h-6 text-accent" />
  <p className="font-display text-4xl font-bold leading-none">
  {user.mealsPreordered}
  </p>
@@ -96,8 +96,8 @@ export default function ProfilePage() {
  </p>
  </div>
 
- <div className="rounded-[2rem] bg-card border border-[#F97316]/40 text-ink p-5 space-y-2 ">
- <Recycle className="w-6 h-6 text-[#EA580C]" />
+ <div className="rounded-[2rem] bg-card border border-line-strong text-ink p-5 space-y-2 ">
+ <Recycle className="w-6 h-6 text-accent" />
  <p className="font-display text-4xl font-bold leading-none">
  {user.foodWasteSavedKg} kg
  </p>
@@ -106,9 +106,9 @@ export default function ProfilePage() {
  </p>
  </div>
 
- <div className="rounded-[2rem] bg-card border border-[#F97316]/30 text-ink p-5 space-y-2 ">
- <Award className="w-6 h-6 text-[#F97316]" />
- <p className="font-display text-4xl font-bold leading-none text-[#F97316]">
+ <div className="rounded-[2rem] bg-card border border-line text-ink p-5 space-y-2 ">
+ <Award className="w-6 h-6 text-accent" />
+ <p className="font-display text-4xl font-bold leading-none text-accent">
  {onTimeRate}%
  </p>
  <p className="text-xs font-bold uppercase tracking-wider text-muted-ink">
@@ -130,7 +130,7 @@ export default function ProfilePage() {
  <div className="flex flex-wrap items-center gap-2">
  <Link
  href="/feedback"
- className="h-10 px-4 rounded-full bg-elevated text-ink text-xs font-bold inline-flex items-center hover:bg-[#F97316] hover:text-[#09090B] transition-colors"
+ className="h-10 px-4 rounded-full bg-elevated text-ink text-xs font-bold inline-flex items-center hover:bg-cta hover:text-cta-ink transition-colors"
  >
  My Feedback
  </Link>
@@ -146,7 +146,7 @@ export default function ProfilePage() {
  ) : (
  <Link
  href="/login"
- className="h-10 px-4 rounded-full bg-cta text-cta-ink text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#F97316] hover:text-[#09090B] transition-colors"
+ className="h-10 px-4 rounded-full bg-cta text-cta-ink text-xs font-bold inline-flex items-center gap-1.5 hover:bg-cta hover:text-cta-ink transition-colors"
  >
  <LogIn className="w-3.5 h-3.5" />
  Sign In

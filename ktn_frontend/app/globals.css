@@ -3,7 +3,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant light (&:is(.light *));
+@custom-variant light (&:where(.light, .light *, [data-theme="light"], [data-theme="light"] *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--bg-canvas);
@@ -13,7 +14,7 @@
   --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Matte Adaptive Dark/Light Semantic Tokens */
+  /* Monochrome + Vivid Amber Semantic Tokens */
   --color-canvas: var(--bg-canvas);
   --color-shell: var(--bg-shell);
   --color-card: var(--bg-card);
@@ -26,19 +27,21 @@
   --color-line-strong: var(--border-strong);
   --color-cta: var(--cta-bg);
   --color-cta-ink: var(--cta-text);
+  --color-accent: var(--accent-main);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
 
-  --color-ring: var(--ring);
+  --color-ring: var(--accent-main);
   --color-input: var(--border-line);
   --color-border: var(--border-line);
-  --color-destructive: #f43f5e;
-  --color-accent-foreground: #09090b;
-  --color-accent: #f59e0b;
+  --color-destructive: var(--danger-main);
+  --color-accent-foreground: var(--accent-ink);
   --color-muted-foreground: var(--text-muted);
   --color-muted: var(--bg-elevated);
   --color-secondary-foreground: var(--text-main);
   --color-secondary: var(--bg-elevated);
-  --color-primary-foreground: #09090b;
-  --color-primary: #f97316;
+  --color-primary-foreground: var(--cta-text);
+  --color-primary: var(--cta-bg);
   --color-popover-foreground: var(--text-main);
   --color-popover: var(--bg-card);
   --color-card-foreground: var(--text-main);
@@ -50,12 +53,15 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-:root {
+:root,
+html.dark,
+html[data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #09090b;
-  --bg-shell: #0d0d10;
-  --bg-card: #121215;
-  --bg-elevated: #1a1a1e;
-  --bg-hover: #242429;
+  --bg-shell: #0c0c0e;
+  --bg-card: #111113;
+  --bg-elevated: #18181b;
+  --bg-hover: #222226;
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
   --text-subtle: #71717a;
@@ -63,15 +69,20 @@
   --border-strong: #3f3f46;
   --cta-bg: #ffffff;
   --cta-text: #09090b;
-  --ring: #f97316;
-  --radius: 1rem;
+  --accent-main: #f59e0b;
+  --accent-ink: #09090b;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --danger-main: #f43f5e;
+  --radius: 0.875rem;
 }
 
-html.light {
-  --bg-canvas: #f8f8fa;
-  --bg-shell: #ffffff;
+html.light,
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-shell: #fafafa;
   --bg-card: #ffffff;
-  --bg-elevated: #f1f1f4;
+  --bg-elevated: #f4f4f5;
   --bg-hover: #e4e4e7;
   --text-main: #09090b;
   --text-muted: #52525b;
@@ -80,6 +91,10 @@ html.light {
   --border-strong: #d4d4d8;
   --cta-bg: #09090b;
   --cta-text: #ffffff;
+  --accent-main: #d97706;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(217, 119, 6, 0.1);
+  --danger-main: #e11d48;
 }
 
 @layer base {
@@ -94,13 +109,13 @@ html.light {
   body {
     background-color: var(--bg-canvas);
     color: var(--text-main);
-    @apply antialiased selection:bg-[#F97316] selection:text-[#09090B];
+    @apply antialiased selection:bg-[#F59E0B] selection:text-[#09090B];
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 ::-webkit-scrollbar {
@@ -111,11 +126,11 @@ html.light {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.25);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(249, 115, 22, 0.55);
+  background: var(--accent-main);
 }
 
 .no-scrollbar::-webkit-scrollbar {

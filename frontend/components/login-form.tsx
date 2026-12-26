@@ -64,7 +64,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  className={`rounded-[2rem] bg-card border border-line p-6 sm:p-8 ${className}`}
  >
  <div className="flex items-center gap-3.5 mb-6">
- <div className="w-12 h-12 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center ">
+ <div className="w-12 h-12 rounded-2xl bg-cta text-cta-ink flex items-center justify-center ">
  <Flame className="w-6 h-6 stroke-[2.3]" />
  </div>
  <div>
@@ -84,7 +84,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  onClick={() => setRoleHint("student")}
  className={`h-10 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
  roleHint === "student"
- ? "bg-[#F97316] text-[#09090B] shadow"
+ ? "bg-cta text-cta-ink shadow"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -96,7 +96,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  onClick={() => setRoleHint("faculty")}
  className={`h-10 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
  roleHint === "faculty"
- ? "bg-[#F97316] text-[#09090B] shadow"
+ ? "bg-cta text-cta-ink shadow"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -125,7 +125,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  : "Enter Faculty ID or email"
  }
  required
- className="w-full h-12 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-12 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -137,7 +137,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  >
  Password
  </label>
- <span className="inline-flex items-center gap-1 text-[11px] text-[#F59E0B]">
+ <span className="inline-flex items-center gap-1 text-[11px] text-accent">
  <ShieldCheck className="w-3 h-3" />
  Cookie Session
  </span>
@@ -151,13 +151,13 @@ export function LoginForm({ className = "" }: { className?: string }) {
  onChange={(e) => setPassword(e.target.value)}
  placeholder="Enter your password"
  required
- className="w-full h-12 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-12 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  <button
  type="button"
  onClick={() => setShowPassword((prev) => !prev)}
  aria-label={showPassword ? "Hide password" : "Show password"}
- className="absolute right-2.5 top-2 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-[#F97316] hover:bg-elevated transition-colors cursor-pointer"
+ className="absolute right-2.5 top-2 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-accent hover:bg-elevated transition-colors cursor-pointer"
  >
  {showPassword ? (
  <EyeOff className="w-4 h-4" />
@@ -171,7 +171,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
  <button
  type="submit"
  disabled={submitting}
- className="w-full h-13 mt-2 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#F97316] hover:text-[#09090B] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+ className="w-full h-13 mt-2 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-cta hover:text-cta-ink active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
  >
  {submitting ? (
  <>
@@ -188,14 +188,14 @@ export function LoginForm({ className = "" }: { className?: string }) {
  </form>
 
  <div className="mt-6 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs text-muted-ink">
- <Link href="/" className="hover:text-[#F97316]">
+ <Link href="/" className="hover:text-accent">
  ← Welcome
  </Link>
  <span>
  New on campus?{" "}
  <Link
  href="/register"
- className="text-[#F97316] font-bold hover:text-[#F97316]"
+ className="text-accent font-bold hover:text-accent"
  >
  Create account
  </Link>

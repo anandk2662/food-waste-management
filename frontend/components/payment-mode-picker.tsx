@@ -19,7 +19,7 @@ export function PaymentModePicker({
  <span className="text-xs font-semibold uppercase tracking-wider text-muted-ink">
  Pre-Order Payment Mode
  </span>
- <span className="text-[11px] font-semibold text-[#F59E0B]">
+ <span className="text-[11px] font-semibold text-accent">
  Pre-paid ₹{totalAmount} • Zero prank guarantee
  </span>
  </div>
@@ -30,17 +30,17 @@ export function PaymentModePicker({
  onClick={() => onChange("online")}
  className={`rounded-2xl p-3 text-left border transition-all cursor-pointer ${
  value === "online"
- ? "bg-elevated border-[#F97316] text-ink "
+ ? "bg-elevated border-accent text-ink "
  : "bg-card border-line text-muted-ink"
  }`}
  >
  <div className="flex items-center justify-between gap-2">
  <span className="inline-flex items-center gap-1.5 text-xs font-bold">
- <Smartphone className="w-4 h-4 text-[#F97316]" />
+ <Smartphone className="w-4 h-4 text-accent" />
  Online (UPI / Wallet)
  </span>
  {value === "online" && (
- <span className="w-4 h-4 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center">
+ <span className="w-4 h-4 rounded-full bg-cta text-cta-ink flex items-center justify-center">
  <Check className="w-3 h-3" />
  </span>
  )}

@@ -89,7 +89,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
  isError
  ? "bg-card border-[#F43F5E]/40 border-[#F43F5E]/45 text-ink"
  : isSuccess
- ? "bg-card border-[#F97316]/50 text-ink"
+ ? "bg-card border-accent/50 text-ink"
  : "bg-card border-[#F59E0B]/40 text-ink"
  }`}
  >
@@ -98,8 +98,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
  isError
  ? "bg-[#F43F5E] text-white"
  : isSuccess
- ? "bg-[#F97316] text-[#09090B]"
- : "bg-[#FDE68A] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
+ : "bg-accent text-accent-ink"
  }`}
  >
  {isError ? (
@@ -118,7 +118,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
  isError
  ? "text-[#F43F5E]"
  : isSuccess
- ? "text-[#F97316]"
+ ? "text-accent"
  : "text-ink"
  }`}
  >

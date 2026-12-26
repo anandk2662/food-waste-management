@@ -87,7 +87,7 @@ export default function PickupPage() {
  <StudentShell>
  <div className="space-y-6">
  <div>
- <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+ <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
  <QrCode className="w-3.5 h-3.5" />
  Digital Token &amp; Fast Pickup Pass
  </span>
@@ -103,7 +103,7 @@ export default function PickupPage() {
  </p>
  <Link
  href="/menu"
- className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-[#F97316] hover:text-[#09090B]"
+ className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-cta hover:text-cta-ink"
  >
  Pre-Order A Meal
  </Link>
@@ -111,10 +111,10 @@ export default function PickupPage() {
  ) : (
  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
  {/* Digital QR Pass Card */}
- <div className="lg:col-span-5 rounded-[2.25rem] bg-card border border-[#F97316]/45 text-ink p-6 sm:p-7 space-y-5 ">
+ <div className="lg:col-span-5 rounded-[2.25rem] bg-card border border-line-strong text-ink p-6 sm:p-7 space-y-5 ">
  <div className="flex items-start justify-between gap-2">
  <div>
- <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#EA580C]">
+ <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
  {activeBooking.mealType} PASS • {activeBooking.dateLabel}
  </span>
  <h3 className="font-display text-3xl font-bold mt-0.5">
@@ -122,7 +122,7 @@ export default function PickupPage() {
  </h3>
  </div>
  <div className="flex flex-col items-end gap-1">
- <span className="rounded-full bg-canvas text-[#F97316] px-3 py-1 text-[11px] font-bold uppercase">
+ <span className="rounded-full bg-canvas text-accent px-3 py-1 text-[11px] font-bold uppercase">
  {activeBooking.status}
  </span>
  <span className="rounded-full bg-elevated border border-line text-ink px-2.5 py-0.5 text-[10px] font-bold">
@@ -203,7 +203,7 @@ export default function PickupPage() {
  onClick={() => setSelectedId(b.id)}
  className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
  activeBooking.id === b.id
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "bg-card text-muted-ink hover:text-ink"
  }`}
  >
@@ -216,7 +216,7 @@ export default function PickupPage() {
  <div className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-5 ">
  <div className="flex flex-wrap items-center justify-between gap-3">
  <div>
- <p className="text-xs font-semibold uppercase tracking-wider text-[#F97316]">
+ <p className="text-xs font-semibold uppercase tracking-wider text-accent">
  Live Kitchen &amp; Queue Status
  </p>
  <h3 className="font-display text-2xl font-bold text-ink mt-0.5">
@@ -226,7 +226,7 @@ export default function PickupPage() {
 
  {activeBooking.status !== "collected" ? (
  <div className="rounded-2xl bg-elevated border border-line px-4 py-2.5 flex items-center gap-3">
- <Timer className="w-5 h-5 text-[#F59E0B]" />
+ <Timer className="w-5 h-5 text-accent" />
  <div>
  <p className="text-[10px] uppercase tracking-wider text-muted-ink">
  Est. Counter Wait
@@ -255,7 +255,7 @@ export default function PickupPage() {
  key={step.key}
  className={`rounded-2xl p-3.5 border flex items-center gap-3.5 transition-colors ${
  isCurrent
- ? "bg-elevated border-[#F97316]/60"
+ ? "bg-elevated border-line-strong"
  : done
  ? "bg-elevated border-[#F59E0B]/30"
  : "bg-elevated/60 border-line opacity-60"
@@ -264,7 +264,7 @@ export default function PickupPage() {
  <div
  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
  done
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "bg-card text-subtle-ink"
  }`}
  >
@@ -277,7 +277,7 @@ export default function PickupPage() {
  <p className="text-xs text-muted-ink">{step.desc}</p>
  </div>
  {isCurrent && activeBooking.status === "preparing" && (
- <ChefHat className="w-4 h-4 text-[#F59E0B] animate-pulse shrink-0" />
+ <ChefHat className="w-4 h-4 text-accent animate-pulse shrink-0" />
  )}
  </div>
  );
@@ -286,7 +286,7 @@ export default function PickupPage() {
 
  <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
  <div className="inline-flex items-center gap-2 text-xs text-muted-ink">
- <MapPin className="w-3.5 h-3.5 text-[#F97316]" />
+ <MapPin className="w-3.5 h-3.5 text-accent" />
  {activeBooking.counter} •{" "}
  {activeBooking.rackSlot &&
  activeBooking.rackSlot !== "Unassigned"
@@ -297,14 +297,14 @@ export default function PickupPage() {
  {activeBooking.status === "collected" ? (
  <Link
  href="/feedback"
- className="inline-flex items-center gap-1.5 rounded-full bg-cta text-cta-ink px-4 py-2 text-xs font-bold hover:bg-[#F97316] hover:text-[#09090B]"
+ className="inline-flex items-center gap-1.5 rounded-full bg-cta text-cta-ink px-4 py-2 text-xs font-bold hover:bg-cta hover:text-cta-ink"
  >
  <Sparkles className="w-3.5 h-3.5" />
  Rate Meal &amp; Portion
  </Link>
  ) : (
  <span className="inline-flex items-center gap-1.5 text-xs text-muted-ink">
- <Clock className="w-3.5 h-3.5 text-[#F59E0B]" />
+ <Clock className="w-3.5 h-3.5 text-accent" />
  Counter staff scans your QR code on arrival
  </span>
  )}

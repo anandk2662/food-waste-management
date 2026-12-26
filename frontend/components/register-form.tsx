@@ -97,7 +97,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  >
  <div className="flex items-center justify-between gap-3 mb-5">
  <div className="flex items-center gap-3">
- <div className="w-11 h-11 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center ">
+ <div className="w-11 h-11 rounded-2xl bg-cta text-cta-ink flex items-center justify-center ">
  <Flame className="w-6 h-6 stroke-[2.3]" />
  </div>
  <div>
@@ -109,7 +109,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  </p>
  </div>
  </div>
- <span className="px-2.5 py-1 rounded-full bg-elevated border border-[#F59E0B]/30 text-[10px] font-bold text-[#F97316]">
+ <span className="px-2.5 py-1 rounded-full bg-elevated border border-[#F59E0B]/30 text-[10px] font-bold text-accent">
  {readyCount}/4 ready
  </span>
  </div>
@@ -121,7 +121,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onClick={() => setRole("student")}
  className={`h-10 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
  role === "student"
- ? "bg-[#F97316] text-[#09090B] shadow"
+ ? "bg-cta text-cta-ink shadow"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -133,7 +133,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onClick={() => setRole("faculty")}
  className={`h-10 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
  role === "faculty"
- ? "bg-[#F97316] text-[#09090B] shadow"
+ ? "bg-cta text-cta-ink shadow"
  : "text-muted-ink hover:text-ink"
  }`}
  >
@@ -150,7 +150,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-ink mb-1.5"
  >
  <span>Institutional ID</span>
- {validId && <Check className="w-3.5 h-3.5 text-[#F97316]" />}
+ {validId && <Check className="w-3.5 h-3.5 text-accent" />}
  </label>
  <input
  id="reg-inst-id"
@@ -162,7 +162,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  role === "student" ? "e.g. STU-2026-0912" : "e.g. FAC-2026-0210"
  }
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -172,7 +172,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-ink mb-1.5"
  >
  <span>Full Name</span>
- {validName && <Check className="w-3.5 h-3.5 text-[#F97316]" />}
+ {validName && <Check className="w-3.5 h-3.5 text-accent" />}
  </label>
  <input
  id="reg-name"
@@ -182,7 +182,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onChange={(e) => setName(e.target.value)}
  placeholder="Your full name"
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-3.5 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
  </div>
@@ -193,7 +193,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-ink mb-1.5"
  >
  <span>Campus Email</span>
- {validEmail && <Check className="w-3.5 h-3.5 text-[#F97316]" />}
+ {validEmail && <Check className="w-3.5 h-3.5 text-accent" />}
  </label>
  <input
  id="reg-email"
@@ -203,7 +203,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onChange={(e) => setEmail(e.target.value)}
  placeholder="name@campus.edu"
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  </div>
 
@@ -220,7 +220,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  value={department}
  onChange={(e) => setDepartment(e.target.value)}
  placeholder="Computer Science, Mechanical, etc."
- className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line px-4 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  <div className="flex flex-wrap gap-1.5 mt-2">
  {QUICK_DEPARTMENTS.map((dept) => (
@@ -230,7 +230,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onClick={() => setDepartment(dept)}
  className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
  department === dept
- ? "bg-[#F97316] text-[#09090B]"
+ ? "bg-cta text-cta-ink"
  : "bg-elevated text-muted-ink hover:text-ink border border-line"
  }`}
  >
@@ -248,7 +248,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  <span>Password</span>
  <span
  className={`text-[10px] font-bold ${
- validPassword ? "text-[#F59E0B]" : "text-subtle-ink"
+ validPassword ? "text-accent" : "text-subtle-ink"
  }`}
  >
  {validPassword ? "✓ 6+ chars" : "Min 6 characters"}
@@ -264,13 +264,13 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  onChange={(e) => setPassword(e.target.value)}
  placeholder="Create a password"
  required
- className="w-full h-11 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-[#F97316]"
+ className="w-full h-11 rounded-2xl bg-elevated border border-line pl-4 pr-11 text-sm text-ink placeholder:text-subtle-ink focus:outline-none focus:border-accent"
  />
  <button
  type="button"
  onClick={() => setShowPassword((prev) => !prev)}
  aria-label={showPassword ? "Hide password" : "Show password"}
- className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-[#F97316] hover:bg-elevated transition-colors cursor-pointer"
+ className="absolute right-2 top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-muted-ink hover:text-accent hover:bg-elevated transition-colors cursor-pointer"
  >
  {showPassword ? (
  <EyeOff className="w-4 h-4" />
@@ -284,7 +284,7 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  <button
  type="submit"
  disabled={submitting}
- className="w-full h-13 mt-2 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#F97316] hover:text-[#09090B] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+ className="w-full h-13 mt-2 rounded-full bg-cta text-cta-ink font-bold text-sm flex items-center justify-center gap-2 hover:bg-cta hover:text-cta-ink active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
  >
  {submitting ? (
  <>
@@ -303,14 +303,14 @@ export function RegisterForm({ className = "" }: { className?: string }) {
  </form>
 
  <div className="mt-6 pt-5 border-t border-line flex items-center justify-between text-xs text-muted-ink">
- <Link href="/" className="hover:text-[#F97316]">
+ <Link href="/" className="hover:text-accent">
  ← Welcome
  </Link>
  <span>
  Already registered?{" "}
  <Link
  href="/login"
- className="text-[#F97316] font-bold hover:text-[#F97316]"
+ className="text-accent font-bold hover:text-accent"
  >
  Sign in
  </Link>

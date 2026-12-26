@@ -7,6 +7,15 @@ type ThemeMode = "dark" | "light";
 const STORAGE_KEY = "saffron-theme";
 const THEME_EVENT = "saffron-theme-change";
 
+function readThemeFromDom(): ThemeMode {
+  if (typeof document === "undefined") return "dark";
+  const root = document.documentElement;
+  if (root.dataset.theme === "light" || root.classList.contains("light")) {
+    return "light";
+  }
+  return "dark";
+}
+
 function subscribe(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handler = () => callback();
@@ -18,11 +27,6 @@ function subscribe(callback: () => void): () => void {
   };
 }
 
-function getSnapshot(): ThemeMode {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.classList.contains("light") ? "light" : "dark";
-}
-
 function getServerSnapshot(): ThemeMode {
   return "dark";
 }
@@ -30,11 +34,10 @@ function getServerSnapshot(): ThemeMode {
 function applyTheme(next: ThemeMode) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  if (next === "light") {
-    root.classList.add("light");
-  } else {
-    root.classList.remove("light");
-  }
+  root.classList.remove("light", "dark");
+  root.classList.add(next);
+  root.setAttribute("data-theme", next);
+  root.style.colorScheme = next;
   try {
     window.localStorage.setItem(STORAGE_KEY, next);
   } catch {
@@ -44,7 +47,11 @@ function applyTheme(next: ThemeMode) {
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const theme = useSyncExternalStore(
+    subscribe,
+    readThemeFromDom,
+    getServerSnapshot
+  );
   const isLight = theme === "light";
 
   return (
@@ -56,9 +63,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       className={`inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 rounded-full bg-elevated border border-line text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer shrink-0 ${className}`}
     >
       {isLight ? (
-        <Moon className="w-3.5 h-3.5 text-[#F97316]" />
+        <Moon className="w-3.5 h-3.5 text-ink" />
       ) : (
-        <Sun className="w-3.5 h-3.5 text-[#F59E0B]" />
+        <Sun className="w-3.5 h-3.5 text-accent" />
       )}
       <span className="hidden sm:inline">{isLight ? "Dark" : "Light"}</span>
     </button>

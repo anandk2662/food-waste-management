@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <rect width="64" height="64" rx="18" fill="#09090B" />
-  <circle cx="32" cy="32" r="24" fill="#F97316" fill-opacity="0.18" />
+  <circle cx="32" cy="32" r="24" fill="#F59E0B" fill-opacity="0.18" />
   <path
     d="M32 14C24 22 20 29 20 36C20 43.2 25.4 49 32 49C38.6 49 44 43.2 44 36C44 29 40 22 32 14Z"
-    fill="#F97316"
+    fill="#F59E0B"
   />
   <path
     d="M32 25C28.5 29 27 33 27 36.5C27 40.1 29.2 43 32 43C34.8 43 37 40.1 37 36.5C37 33 35.5 29 32 25Z"
-    fill="#FDE68A"
+    fill="#FFFFFF"
   />
 </svg>
