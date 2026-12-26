@@ -327,7 +327,7 @@ export default function TokensQueuePage() {
  setScannedPayload("");
  }}
  aria-label="Dismiss verified card"
- className="w-7 h-7 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center cursor-pointer"
+ className="w-7 h-7 rounded-full bg-elevated hover:bg-hover text-ink flex items-center justify-center cursor-pointer"
  >
  <X className="w-4 h-4" />
  </button>
@@ -346,7 +346,7 @@ export default function TokensQueuePage() {
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- <div className="rounded-2xl bg-white/75 p-4">
+ <div className="rounded-2xl bg-elevated border border-line p-4 text-ink">
  <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
  Rack / Shelf Box
  </p>
@@ -357,7 +357,7 @@ export default function TokensQueuePage() {
  {verified.pickup_slot_label || verified.counter}
  </p>
  </div>
- <div className="rounded-2xl bg-white/75 p-4">
+ <div className="rounded-2xl bg-elevated border border-line p-4 text-ink">
  <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
  Dish, Portion &amp; Total
  </p>
@@ -371,7 +371,7 @@ export default function TokensQueuePage() {
  </div>
 
  {verified.choice_notes && (
- <p className="text-xs font-semibold bg-white/60 rounded-xl px-3 py-2">
+ <p className="text-xs font-semibold bg-elevated border border-line rounded-xl px-3 py-2 text-ink">
  Notes: {verified.choice_notes}
  </p>
  )}
@@ -381,7 +381,7 @@ export default function TokensQueuePage() {
  type="button"
  disabled={verifying}
  onClick={() => void confirmCounterCollection()}
- className="w-full h-12 rounded-full bg-canvas text-accent hover:bg-[#1D351E] font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer "
+ className="w-full h-12 rounded-full bg-cta text-cta-ink hover:opacity-90 font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer "
  >
  <Wallet className="w-4 h-4" />
  {verifying
@@ -411,7 +411,7 @@ export default function TokensQueuePage() {
  <span
  className={`px-1.5 py-0.5 rounded-full text-[10px] ${
  statusFilter === st
- ? "bg-canvas/15 text-[#09090B]"
+ ? "bg-cta-ink/15 text-cta-ink"
  : "bg-elevated text-accent"
  }`}
  >
@@ -502,7 +502,7 @@ export default function TokensQueuePage() {
  className={`font-bold ${
  tok.paymentStatus === "paid"
  ? "text-accent"
- : "text-[#F2C94C]"
+ : "text-accent"
  }`}
  >
  {tok.paymentStatus === "paid"
@@ -545,7 +545,7 @@ export default function TokensQueuePage() {
  tok.rackSlot || "Rack A - Shelf 1"
  )
  }
- className="h-9 px-3.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] font-bold text-xs transition-colors cursor-pointer shrink-0"
+ className="h-9 px-3.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink font-bold text-xs transition-colors cursor-pointer shrink-0"
  >
  Assign Rack
  </button>
@@ -562,7 +562,7 @@ export default function TokensQueuePage() {
  onClick={() =>
  void handleStatusChange(tok.id, "preparing")
  }
- className="col-span-2 h-10 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] font-bold text-xs cursor-pointer transition-colors"
+ className="col-span-2 h-10 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink font-bold text-xs cursor-pointer transition-colors"
  >
  Start Preparing
  </button>

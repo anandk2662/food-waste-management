@@ -100,7 +100,7 @@ export function CartDrawer() {
  type="button"
  onClick={handleClose}
  aria-label="Close cart"
- className="w-9 h-9 rounded-full bg-elevated text-ink flex items-center justify-center hover:bg-[#3A3026] cursor-pointer"
+ className="w-9 h-9 rounded-full bg-elevated text-ink flex items-center justify-center hover:bg-hover cursor-pointer"
  >
  <X className="w-4 h-4" />
  </button>

@@ -174,7 +174,7 @@ export default function WasteRedistributionPage() {
 
  <button
  type="submit"
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F43F5E] hover:text-ink transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-[#F43F5E] hover:text-white transition-colors cursor-pointer"
  >
  Save Waste Record
  </button>

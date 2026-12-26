@@ -52,7 +52,7 @@ export function PaymentModePicker({
 
  <div
  aria-disabled="true"
- className="rounded-2xl p-3 text-left border border-[#F43F5E]/20 bg-[#14110E] text-subtle-ink opacity-75 cursor-not-allowed"
+ className="rounded-2xl p-3 text-left border border-[#F43F5E]/20 bg-elevated text-subtle-ink opacity-75 cursor-not-allowed"
  >
  <div className="flex items-center justify-between gap-2">
  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-ink">

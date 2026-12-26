@@ -293,7 +293,7 @@ export default function BookingsPage() {
  <button
  type="button"
  onClick={() => handleOpenFeedback(b)}
- className="inline-flex items-center gap-1.5 rounded-full bg-cta text-cta-ink px-4 py-2 text-xs font-bold hover:bg-[#F59E0B] cursor-pointer"
+ className="inline-flex items-center gap-1.5 rounded-full bg-cta text-cta-ink px-4 py-2 text-xs font-bold hover:bg-accent hover:text-accent-ink cursor-pointer"
  >
  <MessageSquareHeart className="w-3.5 h-3.5" />
  Give Feedback

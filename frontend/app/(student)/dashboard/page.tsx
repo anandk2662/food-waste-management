@@ -216,7 +216,7 @@ export default function StudentDashboardPage() {
  `${featuredMenu?.title ?? "Midday Harvest"} • Express Pickup`
  )}
  </span>
- <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#09090B]">
+ <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-ink">
  {surplusItems.length > 0 && spotlightItem
  ? `Rescue ${spotlightItem.name} at ₹${getPortionPrice(
  spotlightItem.price,
@@ -230,14 +230,14 @@ export default function StudentDashboardPage() {
  <button
  type="button"
  onClick={() => setSelectedItem(spotlightItem)}
- className="rounded-full bg-cta text-cta-ink px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-canvas hover:text-ink transition-colors cursor-pointer"
+ className="rounded-full bg-cta text-cta-ink px-5 py-2.5 text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
  >
  Pre-Order Now
  </button>
  )}
  <Link
  href="/menu"
- className="rounded-full bg-canvas/10 text-[#09090B] px-4 py-2.5 text-xs font-bold hover:bg-canvas/20 transition-colors"
+ className="rounded-full bg-elevated border border-line text-ink px-4 py-2.5 text-xs font-bold hover:bg-hover transition-colors"
  >
  Today&apos;s Menu →
  </Link>
@@ -337,11 +337,11 @@ export default function StudentDashboardPage() {
  className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-card text-ink flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-colors hover:border-line-strong border border-line"
  >
  <div>
- <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-[#09090B] line-clamp-1">
+ <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-ink line-clamp-1">
  {item.name}
  </h3>
  <div className="mt-1.5 flex items-center justify-between gap-1">
- <span className="inline-flex items-center gap-1 rounded-full bg-elevated border border-line px-2.5 py-0.5 text-[11px] font-bold text-[#09090B]">
+ <span className="inline-flex items-center gap-1 rounded-full bg-elevated border border-line px-2.5 py-0.5 text-[11px] font-bold text-ink">
  <Star className="w-3 h-3 fill-accent text-accent" />
  {item.rating}
  </span>

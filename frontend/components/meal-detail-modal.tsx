@@ -136,10 +136,10 @@ export function MealDetailModal() {
  aria-hidden
  className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center overflow-hidden opacity-15"
  >
- <span className="font-display text-[7.5rem] leading-[0.82] font-bold uppercase text-[#09090B] tracking-tighter">
+ <span className="font-display text-[7.5rem] leading-[0.82] font-bold uppercase text-ink tracking-tighter">
  {selectedItem.watermark}
  </span>
- <span className="font-display text-[7.5rem] leading-[0.82] font-bold uppercase text-[#09090B] tracking-tighter">
+ <span className="font-display text-[7.5rem] leading-[0.82] font-bold uppercase text-ink tracking-tighter">
  {selectedItem.watermark}
  </span>
  </div>
@@ -223,7 +223,7 @@ export function MealDetailModal() {
  <button
  type="button"
  onClick={handleClose}
- className="h-13 px-6 rounded-full bg-elevated text-ink font-semibold text-sm hover:bg-[#3A3026] transition-colors cursor-pointer"
+ className="h-13 px-6 rounded-full bg-elevated text-ink font-semibold text-sm hover:bg-hover transition-colors cursor-pointer"
  >
  Done
  </button>
@@ -308,7 +308,7 @@ export function MealDetailModal() {
  onClick={() => setPortion(size)}
  className={`h-11 rounded-full text-sm font-bold transition-all cursor-pointer ${
  !available
- ? "bg-card/40 text-[#5F5852] cursor-not-allowed"
+ ? "bg-card/40 text-subtle-ink cursor-not-allowed"
  : active
  ? "bg-cta text-cta-ink "
  : "bg-card text-ink hover:bg-elevated border border-line"
@@ -409,7 +409,7 @@ export function MealDetailModal() {
  type="button"
  disabled={isClosed || submitting}
  onClick={handleAddToCart}
- className="h-14 px-4 sm:px-5 rounded-full bg-elevated border border-line-strong text-accent font-bold text-sm hover:bg-[#3A3026] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+ className="h-14 px-4 sm:px-5 rounded-full bg-elevated border border-line-strong text-accent font-bold text-sm hover:bg-hover transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
  >
  <ShoppingCart className="w-4 h-4" />
  <span>Add to Cart</span>

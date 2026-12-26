@@ -283,7 +283,7 @@ export default function StudentMenuPage() {
  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
  isClosing
  ? "bg-accent text-accent-ink animate-pulse"
- : "bg-accent-soft text-[#FDBA74]"
+ : "bg-accent-soft text-accent"
  }`}
  >
  {isClosing ? "Closing Soon" : "Open"}
@@ -364,7 +364,7 @@ export default function StudentMenuPage() {
  className={`shrink-0 h-8 px-3.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border transition-colors cursor-pointer ${
  active
  ? chip.id === "surplus"
- ? "bg-accent text-accent-ink border-[#FDE68A]"
+ ? "bg-accent text-accent-ink border-accent"
  : "bg-cta text-cta-ink border-accent"
  : "bg-card border-line text-muted-ink hover:text-ink"
  }`}

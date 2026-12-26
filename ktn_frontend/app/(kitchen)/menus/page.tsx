@@ -646,7 +646,7 @@ export default function MenusManagementPage() {
  <button
  type="button"
  onClick={() => openAddDish(m)}
- className="h-7 px-3 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+ className="h-7 px-3 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
  >
  <Plus className="w-3 h-3" />
  Add Food Item

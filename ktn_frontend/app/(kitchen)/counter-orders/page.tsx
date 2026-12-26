@@ -234,7 +234,7 @@ export default function CounterOrdersPage() {
  <button
  type="button"
  onClick={() => advanceCounterOrder(order.id)}
- className="shrink-0 px-3 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] text-[11px] font-bold cursor-pointer"
+ className="shrink-0 px-3 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink text-[11px] font-bold cursor-pointer"
  >
  {order.status === "preparing" ? "Ready" : "Collect"}
  </button>

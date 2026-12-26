@@ -149,7 +149,7 @@ export default function PickupPage() {
  </div>
 
  {/* Payment & Order Summary */}
- <div className="rounded-2xl bg-canvas/10 p-3.5 text-xs font-medium text-[#09090B] space-y-1.5">
+ <div className="rounded-2xl bg-elevated border border-line p-3.5 text-xs font-medium text-ink space-y-1.5">
  <div className="flex items-center justify-between">
  <span className="inline-flex items-center gap-1.5 font-bold">
  <CreditCard className="w-3.5 h-3.5" />

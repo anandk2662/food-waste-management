@@ -170,7 +170,7 @@ export default function KitchenDashboardPage() {
  </div>
  <Link
  href="/production"
- className="inline-flex items-center gap-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] px-4 py-2 text-xs font-bold transition-colors"
+ className="inline-flex items-center gap-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink px-4 py-2 text-xs font-bold transition-colors"
  >
  <span>Update Prep</span>
  <ArrowRight className="w-3.5 h-3.5" />
@@ -406,7 +406,7 @@ export default function KitchenDashboardPage() {
  <button
  type="button"
  onClick={() => advanceCounterOrder(order.id)}
- className="px-3.5 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
+ className="px-3.5 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink text-xs font-bold transition-colors cursor-pointer"
  >
  {order.status === "preparing"
  ? "Mark Ready"
