@@ -3,388 +3,388 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Clock,
-  Coffee,
-  Flame,
-  QrCode,
-  Search,
-  ShoppingBag,
-  Sparkles,
-  Star,
-  Sun,
-  Tag,
-  Utensils,
+ Clock,
+ Coffee,
+ Flame,
+ QrCode,
+ Search,
+ ShoppingBag,
+ Sparkles,
+ Star,
+ Sun,
+ Tag,
+ Utensils,
 } from "lucide-react";
 import { StudentShell } from "@/components/student-shell";
 import { DishArtwork } from "@/components/dish-artwork";
 import {
-  FadeInView,
-  SpotlightSurface,
-  StaggerCard,
-  StaggerGrid,
+ FadeInView,
+ SpotlightSurface,
+ StaggerCard,
+ StaggerGrid,
 } from "@/components/motion-primitives";
 import { getPortionPrice, useStudentStore } from "@/lib/student-store";
 
 const CATEGORIES = [
-  {
-    id: "all",
-    label: "All Meals",
-    icon: Utensils,
-    badgeBg: "bg-[#F97316] text-[#09090B]",
-  },
-  {
-    id: "lunch",
-    label: "Lunch Bowls",
-    icon: Flame,
-    badgeBg: "bg-[#FDE68A] text-[#09090B]",
-  },
-  {
-    id: "snacks",
-    label: "Hot & Cold Brews",
-    icon: Coffee,
-    badgeBg: "bg-white text-[#09090B]",
-  },
-  {
-    id: "dinner",
-    label: "Dinner",
-    icon: Sun,
-    badgeBg: "bg-[#FDBA74] text-[#09090B]",
-  },
-  {
-    id: "breakfast",
-    label: "Breakfast",
-    icon: Sparkles,
-    badgeBg: "bg-[#FED7AA] text-[#09090B]",
-  },
+ {
+ id: "all",
+ label: "All Meals",
+ icon: Utensils,
+ badgeBg: "bg-[#F97316] text-[#09090B]",
+ },
+ {
+ id: "lunch",
+ label: "Lunch Bowls",
+ icon: Flame,
+ badgeBg: "bg-[#FDE68A] text-[#09090B]",
+ },
+ {
+ id: "snacks",
+ label: "Hot & Cold Brews",
+ icon: Coffee,
+ badgeBg: "bg-cta text-cta-ink",
+ },
+ {
+ id: "dinner",
+ label: "Dinner",
+ icon: Sun,
+ badgeBg: "bg-[#FDBA74] text-[#09090B]",
+ },
+ {
+ id: "breakfast",
+ label: "Breakfast",
+ icon: Sparkles,
+ badgeBg: "bg-[#FED7AA] text-[#09090B]",
+ },
 ];
 
 export default function StudentDashboardPage() {
-  const { menus, menuItems, bookings, setSelectedItem, isLiveBackend } =
-    useStudentStore();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [smartPickOnly, setSmartPickOnly] = useState(false);
+ const { menus, menuItems, bookings, setSelectedItem, isLiveBackend } =
+ useStudentStore();
+ const [searchQuery, setSearchQuery] = useState("");
+ const [activeCategory, setActiveCategory] = useState("all");
+ const [smartPickOnly, setSmartPickOnly] = useState(false);
 
-  const menuById = useMemo(
-    () => new Map(menus.map((m) => [m.id, m])),
-    [menus]
-  );
+ const menuById = useMemo(
+ () => new Map(menus.map((m) => [m.id, m])),
+ [menus]
+ );
 
-  const activeBooking = bookings.find(
-    (b) =>
-      b.status === "ready" || b.status === "preparing" || b.status === "ordered"
-  );
-  const featuredMenu =
-    menus.find((m) => m.dateLabel === "Today" && m.status !== "closed") ??
-    menus.find((m) => m.status !== "closed") ??
-    menus[0];
+ const activeBooking = bookings.find(
+ (b) =>
+ b.status === "ready" || b.status === "preparing" || b.status === "ordered"
+ );
+ const featuredMenu =
+ menus.find((m) => m.dateLabel === "Today" && m.status !== "closed") ??
+ menus.find((m) => m.status !== "closed") ??
+ menus[0];
 
-  const filteredItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return menuItems.filter((item) => {
-      const parent = menuById.get(item.menuId);
-      if (!parent || parent.status === "closed") return false;
-      if (!item.isAvailable || !item.orderableInAdvance) return false;
-      if (item.remainingPreorderQuota <= 0) return false;
+ const filteredItems = useMemo(() => {
+ const q = searchQuery.trim().toLowerCase();
+ return menuItems.filter((item) => {
+ const parent = menuById.get(item.menuId);
+ if (!parent || parent.status === "closed") return false;
+ if (!item.isAvailable || !item.orderableInAdvance) return false;
+ if (item.remainingPreorderQuota <= 0) return false;
 
-      const matchesCat =
-        activeCategory === "all" || item.mealPeriod === activeCategory;
-      const matchesSearch =
-        q === "" ||
-        item.name.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q);
-      const matchesSmart = !smartPickOnly || item.wasteSavedPct >= 92;
-      return matchesCat && matchesSearch && matchesSmart;
-    });
-  }, [menuItems, menuById, activeCategory, searchQuery, smartPickOnly]);
+ const matchesCat =
+ activeCategory === "all" || item.mealPeriod === activeCategory;
+ const matchesSearch =
+ q === "" ||
+ item.name.toLowerCase().includes(q) ||
+ item.category.toLowerCase().includes(q);
+ const matchesSmart = !smartPickOnly || item.wasteSavedPct >= 92;
+ return matchesCat && matchesSearch && matchesSmart;
+ });
+ }, [menuItems, menuById, activeCategory, searchQuery, smartPickOnly]);
 
-  const surplusItems = useMemo(
-    () => filteredItems.filter((i) => i.surplusDiscountPct > 0),
-    [filteredItems]
-  );
+ const surplusItems = useMemo(
+ () => filteredItems.filter((i) => i.surplusDiscountPct > 0),
+ [filteredItems]
+ );
 
-  const spotlightItem = surplusItems[0] ?? filteredItems[0];
+ const spotlightItem = surplusItems[0] ?? filteredItems[0];
 
-  return (
-    <StudentShell>
-      <div className="space-y-6">
-        {/* Search Bar + Smart Pick Pill */}
-        <FadeInView>
-          <div className="flex items-center gap-2 rounded-full bg-[#141417] border border-white/12 p-1.5 pl-4 shadow-lg">
-            <Search className="w-4 h-4 text-[#A1A1AA] shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search thali, wraps, coffee..."
-              className="flex-1 bg-transparent text-sm text-white placeholder:text-[#71717A] focus:outline-none min-w-0"
-            />
-            <button
-              type="button"
-              onClick={() => setSmartPickOnly((prev) => !prev)}
-              className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                smartPickOnly
-                  ? "bg-[#FDE68A] text-[#09090B] shadow"
-                  : "bg-[#F97316] text-[#09090B] hover:bg-[#FB923C]"
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{smartPickOnly ? "Low-Waste On" : "Smart Pick"}</span>
-            </button>
-          </div>
-        </FadeInView>
+ return (
+ <StudentShell>
+ <div className="space-y-6">
+ {/* Search Bar + Smart Pick Pill */}
+ <FadeInView>
+ <div className="flex items-center gap-2 rounded-full bg-card border border-line p-1.5 pl-4 ">
+ <Search className="w-4 h-4 text-muted-ink shrink-0" />
+ <input
+ type="text"
+ value={searchQuery}
+ onChange={(e) => setSearchQuery(e.target.value)}
+ placeholder="Search thali, wraps, coffee..."
+ className="flex-1 bg-transparent text-sm text-ink placeholder:text-subtle-ink focus:outline-none min-w-0"
+ />
+ <button
+ type="button"
+ onClick={() => setSmartPickOnly((prev) => !prev)}
+ className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+ smartPickOnly
+ ? "bg-[#FDE68A] text-[#09090B] shadow"
+ : "bg-[#F97316] text-[#09090B] hover:bg-[#FB923C]"
+ }`}
+ >
+ <Sparkles className="w-3.5 h-3.5" />
+ <span>{smartPickOnly ? "Low-Waste On" : "Smart Pick"}</span>
+ </button>
+ </div>
+ </FadeInView>
 
-        {/* Active Digital Token Strip */}
-        {activeBooking && (
-          <FadeInView delay={0.04}>
-            <Link href="/pickup" className="block">
-              <SpotlightSurface className="rounded-3xl bg-[#141417] border border-[#F97316]/35 p-4 hover:border-[#F59E0B]/65 transition-all shadow-lg">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#09090B] flex items-center justify-center shrink-0">
-                      <QrCode className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#09090B]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#09090B] animate-pulse" />
-                          {activeBooking.status}
-                        </span>
-                        <span className="text-xs font-mono text-[#F97316] font-semibold">
-                          {activeBooking.tokenCode}
-                        </span>
-                      </div>
-                      <p className="font-display text-lg font-bold text-white leading-tight mt-0.5">
-                        {activeBooking.itemName} ({activeBooking.portion})
-                      </p>
-                    </div>
-                  </div>
+ {/* Active Digital Token Strip */}
+ {activeBooking && (
+ <FadeInView delay={0.04}>
+ <Link href="/pickup" className="block">
+ <SpotlightSurface className="rounded-3xl bg-card border border-[#F97316]/35 p-4 hover:border-[#F59E0B]/65 transition-all ">
+ <div className="flex flex-wrap items-center justify-between gap-3">
+ <div className="flex items-center gap-3">
+ <div className="w-11 h-11 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center shrink-0">
+ <QrCode className="w-6 h-6" />
+ </div>
+ <div>
+ <div className="flex items-center gap-2">
+ <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#09090B]">
+ <span className="w-1.5 h-1.5 rounded-full bg-canvas animate-pulse" />
+ {activeBooking.status}
+ </span>
+ <span className="text-xs font-mono text-[#F97316] font-semibold">
+ {activeBooking.tokenCode}
+ </span>
+ </div>
+ <p className="font-display text-lg font-bold text-ink leading-tight mt-0.5">
+ {activeBooking.itemName} ({activeBooking.portion})
+ </p>
+ </div>
+ </div>
 
-                  <div className="flex items-center gap-3 text-xs">
-                    <div className="text-right">
-                      <p className="text-white font-semibold">
-                        {activeBooking.pickupSlotLabel}
-                      </p>
-                      <p className="text-[#A1A1AA]">
-                        {activeBooking.counter} • Est.{" "}
-                        {activeBooking.estWaitMins ?? 2}m wait
-                      </p>
-                    </div>
-                    <span className="px-3.5 py-2 rounded-full bg-white text-[#09090B] font-bold text-xs shadow">
-                      Show QR
-                    </span>
-                  </div>
-                </div>
-              </SpotlightSurface>
-            </Link>
-          </FadeInView>
-        )}
+ <div className="flex items-center gap-3 text-xs">
+ <div className="text-right">
+ <p className="text-ink font-semibold">
+ {activeBooking.pickupSlotLabel}
+ </p>
+ <p className="text-muted-ink">
+ {activeBooking.counter} • Est.{" "}
+ {activeBooking.estWaitMins ?? 2}m wait
+ </p>
+ </div>
+ <span className="px-3.5 py-2 rounded-full bg-cta text-cta-ink font-bold text-xs shadow">
+ Show QR
+ </span>
+ </div>
+ </div>
+ </SpotlightSurface>
+ </Link>
+ </FadeInView>
+ )}
 
-        {/* Warm Cream & Burnt Saffron Hero Card */}
-        <FadeInView delay={0.07}>
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-                  {surplusItems.length > 0
-                    ? "Flash Surplus Rescue"
-                    : "Pre-Order & Skip Queues"}
-                </h2>
-                {isLiveBackend && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#F97316]/20 text-[#F59E0B] text-[10px] font-bold uppercase">
-                    Live
-                  </span>
-                )}
-              </div>
-              {featuredMenu && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FDE68A]">
-                  <Clock className="w-3.5 h-3.5 text-[#F97316]" />
-                  {featuredMenu.cutoffRemaining}
-                </span>
-              )}
-            </div>
+ {/* Warm Cream & Burnt Saffron Hero Card */}
+ <FadeInView delay={0.07}>
+ <section>
+ <div className="flex items-center justify-between mb-3">
+ <div className="flex items-center gap-2">
+ <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">
+ {surplusItems.length > 0
+ ? "Flash Surplus Rescue"
+ : "Pre-Order & Skip Queues"}
+ </h2>
+ {isLiveBackend && (
+ <span className="px-2 py-0.5 rounded-full bg-[#F97316]/20 text-[#F59E0B] text-[10px] font-bold uppercase">
+ Live
+ </span>
+ )}
+ </div>
+ {featuredMenu && (
+ <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F97316]">
+ <Clock className="w-3.5 h-3.5 text-[#F97316]" />
+ {featuredMenu.cutoffRemaining}
+ </span>
+ )}
+ </div>
 
-            <div className="relative rounded-[1.85rem] bg-gradient-to-br from-[#FFFFFF] via-[#F4F4F5] to-[#FDBA74] text-[#09090B] p-5 sm:p-7 overflow-hidden shadow-xl">
-              <div className="relative z-10 max-w-[66%] sm:max-w-md space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
-                  {surplusItems.length > 0 ? (
-                    <>
-                      <Tag className="w-3 h-3 text-[#F97316]" />
-                      {spotlightItem?.surplusDiscountPct}% Rescue Discount
-                    </>
-                  ) : (
-                    `${featuredMenu?.title ?? "Midday Harvest"} • Express Pickup`
-                  )}
-                </span>
-                <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#09090B]">
-                  {surplusItems.length > 0 && spotlightItem
-                    ? `Rescue ${spotlightItem.name} at ₹${getPortionPrice(
-                        spotlightItem.price,
-                        "Regular",
-                        spotlightItem.surplusDiscountPct
-                      )} before counter closes`
-                    : "Reserve your hot campus meal with zero queue wait"}
-                </h3>
-                <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                  {spotlightItem && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedItem(spotlightItem)}
-                      className="rounded-full bg-[#F97316] text-[#09090B] px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md hover:bg-[#09090B] hover:text-white transition-colors cursor-pointer"
-                    >
-                      Pre-Order Now
-                    </button>
-                  )}
-                  <Link
-                    href="/menu"
-                    className="rounded-full bg-[#09090B]/10 text-[#09090B] px-4 py-2.5 text-xs font-bold hover:bg-[#09090B]/20 transition-colors"
-                  >
-                    Today&apos;s Menu →
-                  </Link>
-                </div>
-              </div>
+ <div className="relative rounded-[1.85rem] bg-card border border-[#F97316]/40 text-ink p-5 sm:p-7 overflow-hidden ">
+ <div className="relative z-10 max-w-[66%] sm:max-w-md space-y-3">
+ <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+ {surplusItems.length > 0 ? (
+ <>
+ <Tag className="w-3 h-3 text-[#F97316]" />
+ {spotlightItem?.surplusDiscountPct}% Rescue Discount
+ </>
+ ) : (
+ `${featuredMenu?.title ?? "Midday Harvest"} • Express Pickup`
+ )}
+ </span>
+ <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#09090B]">
+ {surplusItems.length > 0 && spotlightItem
+ ? `Rescue ${spotlightItem.name} at ₹${getPortionPrice(
+ spotlightItem.price,
+ "Regular",
+ spotlightItem.surplusDiscountPct
+ )} before counter closes`
+ : "Reserve your hot campus meal with zero queue wait"}
+ </h3>
+ <div className="pt-1 flex flex-wrap items-center gap-2.5">
+ {spotlightItem && (
+ <button
+ type="button"
+ onClick={() => setSelectedItem(spotlightItem)}
+ className="rounded-full bg-[#F97316] text-[#09090B] px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-canvas hover:text-ink transition-colors cursor-pointer"
+ >
+ Pre-Order Now
+ </button>
+ )}
+ <Link
+ href="/menu"
+ className="rounded-full bg-canvas/10 text-[#09090B] px-4 py-2.5 text-xs font-bold hover:bg-canvas/20 transition-colors"
+ >
+ Today&apos;s Menu →
+ </Link>
+ </div>
+ </div>
 
-              <div className="absolute -right-4 sm:right-6 bottom-0 sm:top-1/2 sm:-translate-y-1/2 pointer-events-none">
-                <DishArtwork
-                  artwork={spotlightItem?.artwork ?? "thali"}
-                  imageUrl={featuredMenu?.imageUrl || spotlightItem?.imageUrl}
-                  alt={spotlightItem?.name ?? "Featured campus meal"}
-                  className="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-xl"
-                />
-              </div>
-            </div>
-          </section>
-        </FadeInView>
+ <div className="absolute -right-4 sm:right-6 bottom-0 sm:top-1/2 sm:-translate-y-1/2 pointer-events-none">
+ <DishArtwork
+ artwork={spotlightItem?.artwork ?? "thali"}
+ imageUrl={featuredMenu?.imageUrl || spotlightItem?.imageUrl}
+ alt={spotlightItem?.name ?? "Featured campus meal"}
+ className="w-36 h-36 sm:w-48 sm:h-48 "
+ />
+ </div>
+ </div>
+ </section>
+ </FadeInView>
 
-        {/* Horizontal Category Filter Pills */}
-        <section>
-          <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-            {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const isSelected = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`shrink-0 flex items-center gap-2.5 rounded-full p-1.5 pr-4 border transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-[#202024] border-[#F97316] text-white shadow-md"
-                      : "bg-[#141417] border-white/10 text-[#A1A1AA] hover:text-white"
-                  }`}
-                >
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${cat.badgeBg}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <span className="text-xs font-semibold whitespace-nowrap">
-                    {cat.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+ {/* Horizontal Category Filter Pills */}
+ <section>
+ <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+ {CATEGORIES.map((cat) => {
+ const Icon = cat.icon;
+ const isSelected = activeCategory === cat.id;
+ return (
+ <button
+ key={cat.id}
+ type="button"
+ onClick={() => setActiveCategory(cat.id)}
+ className={`shrink-0 flex items-center gap-2.5 rounded-full p-1.5 pr-4 border transition-all cursor-pointer ${
+ isSelected
+ ? "bg-elevated border-[#F97316] text-ink "
+ : "bg-card border-line text-muted-ink hover:text-ink"
+ }`}
+ >
+ <span
+ className={`w-8 h-8 rounded-full flex items-center justify-center ${cat.badgeBg}`}
+ >
+ <Icon className="w-4 h-4" />
+ </span>
+ <span className="text-xs font-semibold whitespace-nowrap">
+ {cat.label}
+ </span>
+ </button>
+ );
+ })}
+ </div>
+ </section>
 
-        {/* Recommended Available Grid — Warm Cream Cards on Espresso Dark */}
-        <section>
-          <div className="flex items-center justify-between mb-3.5">
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-                Available Right Now
-              </h2>
-              <p className="text-xs text-[#A1A1AA]">
-                Tap any dish to pick portion size, pickup slot &amp; pre-pay
-              </p>
-            </div>
-            <Link
-              href="/menu"
-              className="text-xs font-semibold text-[#F97316] hover:text-[#FDE68A]"
-            >
-              See all →
-            </Link>
-          </div>
+ {/* Recommended Available Grid — Warm Cream Cards on Espresso Dark */}
+ <section>
+ <div className="flex items-center justify-between mb-3.5">
+ <div>
+ <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">
+ Available Right Now
+ </h2>
+ <p className="text-xs text-muted-ink">
+ Tap any dish to pick portion size, pickup slot &amp; pre-pay
+ </p>
+ </div>
+ <Link
+ href="/menu"
+ className="text-xs font-semibold text-[#F97316] hover:text-[#F97316]"
+ >
+ See all →
+ </Link>
+ </div>
 
-          {filteredItems.length === 0 ? (
-            <div className="rounded-[1.75rem] bg-[#141417] border border-white/10 p-8 text-center space-y-2">
-              <p className="font-display text-xl font-bold text-white">
-                No available meals match your filter
-              </p>
-              <p className="text-xs text-[#A1A1AA]">
-                Sold-out or unavailable items are hidden automatically.
-              </p>
-            </div>
-          ) : (
-            <StaggerGrid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              {filteredItems.map((item) => {
-                const discounted = getPortionPrice(
-                  item.price,
-                  "Regular",
-                  item.surplusDiscountPct
-                );
-                return (
-                  <StaggerCard key={item.id}>
-                    <div
-                      onClick={() => setSelectedItem(item)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          setSelectedItem(item);
-                        }
-                      }}
-                      className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-white text-[#09090B] flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-all hover:-translate-y-1 shadow-xl border border-white/60"
-                    >
-                      <div>
-                        <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-[#09090B] line-clamp-1">
-                          {item.name}
-                        </h3>
-                        <div className="mt-1.5 flex items-center justify-between gap-1">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE7DB] px-2.5 py-0.5 text-[11px] font-bold text-[#09090B]">
-                            <Star className="w-3 h-3 fill-[#F97316] text-[#F97316]" />
-                            {item.rating}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-[#EA580C]">
-                            {item.surplusDiscountPct > 0
-                              ? `-${item.surplusDiscountPct}% Rescue`
-                              : `${item.remainingPreorderQuota} left`}
-                          </span>
-                        </div>
-                      </div>
+ {filteredItems.length === 0 ? (
+ <div className="rounded-[1.75rem] bg-card border border-line p-8 text-center space-y-2">
+ <p className="font-display text-xl font-bold text-ink">
+ No available meals match your filter
+ </p>
+ <p className="text-xs text-muted-ink">
+ Sold-out or unavailable items are hidden automatically.
+ </p>
+ </div>
+ ) : (
+ <StaggerGrid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+ {filteredItems.map((item) => {
+ const discounted = getPortionPrice(
+ item.price,
+ "Regular",
+ item.surplusDiscountPct
+ );
+ return (
+ <StaggerCard key={item.id}>
+ <div
+ onClick={() => setSelectedItem(item)}
+ role="button"
+ tabIndex={0}
+ onKeyDown={(e) => {
+ if (e.key === "Enter" || e.key === " ") {
+ setSelectedItem(item);
+ }
+ }}
+ className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-card text-ink flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-colors hover:border-[#F97316]/60 border border-line"
+ >
+ <div>
+ <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-[#09090B] line-clamp-1">
+ {item.name}
+ </h3>
+ <div className="mt-1.5 flex items-center justify-between gap-1">
+ <span className="inline-flex items-center gap-1 rounded-full bg-elevated border border-line px-2.5 py-0.5 text-[11px] font-bold text-[#09090B]">
+ <Star className="w-3 h-3 fill-[#F97316] text-[#F97316]" />
+ {item.rating}
+ </span>
+ <span className="text-[10px] font-bold uppercase tracking-wide text-[#EA580C]">
+ {item.surplusDiscountPct > 0
+ ? `-${item.surplusDiscountPct}% Rescue`
+ : `${item.remainingPreorderQuota} left`}
+ </span>
+ </div>
+ </div>
 
-                      <div className="my-2 flex items-center justify-center">
-                        <DishArtwork
-                          artwork={item.artwork}
-                          imageUrl={item.imageUrl}
-                          alt={item.name}
-                          className="w-24 h-24 sm:w-28 sm:h-28 group-hover:scale-105 transition-transform drop-shadow-md"
-                        />
-                      </div>
+ <div className="my-2 flex items-center justify-center">
+ <DishArtwork
+ artwork={item.artwork}
+ imageUrl={item.imageUrl}
+ alt={item.name}
+ className="w-24 h-24 sm:w-28 sm:h-28 group-hover:scale-105 transition-transform "
+ />
+ </div>
 
-                      <div className="rounded-full bg-[#141417] text-white pl-3.5 pr-1 py-1 flex items-center justify-between shadow-md">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-base sm:text-lg font-bold text-[#FDE68A]">
-                            ₹{discounted}
-                          </span>
-                          {item.surplusDiscountPct > 0 && (
-                            <span className="text-[10px] text-[#A1A1AA] line-through">
-                              ₹{item.price}
-                            </span>
-                          )}
-                        </div>
-                        <span className="w-8 h-8 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center group-hover:bg-[#FB923C] transition-colors">
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </StaggerCard>
-                );
-              })}
-            </StaggerGrid>
-          )}
-        </section>
-      </div>
-    </StudentShell>
-  );
+ <div className="rounded-full bg-card text-ink pl-3.5 pr-1 py-1 flex items-center justify-between ">
+ <div className="flex items-baseline gap-1.5">
+ <span className="font-display text-base sm:text-lg font-bold text-[#F97316]">
+ ₹{discounted}
+ </span>
+ {item.surplusDiscountPct > 0 && (
+ <span className="text-[10px] text-muted-ink line-through">
+ ₹{item.price}
+ </span>
+ )}
+ </div>
+ <span className="w-8 h-8 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center group-hover:bg-[#FB923C] transition-colors">
+ <ShoppingBag className="w-3.5 h-3.5" />
+ </span>
+ </div>
+ </div>
+ </StaggerCard>
+ );
+ })}
+ </StaggerGrid>
+ )}
+ </section>
+ </div>
+ </StudentShell>
+ );
 }

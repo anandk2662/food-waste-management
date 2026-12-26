@@ -6,40 +6,40 @@ import { ChefHat, Loader2 } from "lucide-react";
 import { useKitchenAuth } from "@/lib/auth/auth-context";
 
 export function KitchenAuthGuard({
-  children,
+ children,
 }: {
-  children: React.ReactNode;
+ children: React.ReactNode;
 }) {
-  const router = useRouter();
-  const { isAuthenticated, isLoading } = useKitchenAuth();
-  const blocked = isLoading || !isAuthenticated;
+ const router = useRouter();
+ const { isAuthenticated, isLoading } = useKitchenAuth();
+ const blocked = isLoading || !isAuthenticated;
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.replace("/login");
-    }
-  }, [isAuthenticated, isLoading, router]);
+ useEffect(() => {
+ if (!isLoading && !isAuthenticated) {
+ router.replace("/login");
+ }
+ }, [isAuthenticated, isLoading, router]);
 
-  return (
-    <>
-      {blocked && (
-        <div className="fixed inset-0 z-50 bg-[#09090B] text-white flex flex-col items-center justify-center gap-4 p-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center shadow-lg shadow-[#F97316]/25">
-            <ChefHat className="w-7 h-7 stroke-[2.2]" />
-          </div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#A1A1AA]">
-            <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
-            <span>
-              {isLoading
-                ? "Verifying staff session..."
-                : "Redirecting to staff sign in..."}
-            </span>
-          </div>
-        </div>
-      )}
-      <div className={blocked ? "hidden" : "contents"} aria-hidden={blocked}>
-        {children}
-      </div>
-    </>
-  );
+ return (
+ <>
+ {blocked && (
+ <div className="fixed inset-0 z-50 bg-canvas text-ink flex flex-col items-center justify-center gap-4 p-6">
+ <div className="w-14 h-14 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center ">
+ <ChefHat className="w-7 h-7 stroke-[2.2]" />
+ </div>
+ <div className="flex items-center gap-2 text-sm font-semibold text-muted-ink">
+ <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
+ <span>
+ {isLoading
+ ? "Verifying staff session..."
+ : "Redirecting to staff sign in..."}
+ </span>
+ </div>
+ </div>
+ )}
+ <div className={blocked ? "hidden" : "contents"} aria-hidden={blocked}>
+ {children}
+ </div>
+ </>
+ );
 }

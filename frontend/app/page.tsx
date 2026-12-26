@@ -23,6 +23,7 @@ import {
   FadeInView,
   SpotlightSurface,
 } from "@/components/motion-primitives";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const SLIDES = [
   {
@@ -31,7 +32,6 @@ const SLIDES = [
     subtitle: "Crisp fermented crepe • Pre-book discount ₹45 vs ₹55 walk-in",
     badge: "4.9★ Popular",
     artwork: "dosa" as const,
-    accent: "from-[#FFFFFF] via-[#FDE68A] to-[#F59E0B]",
     savedKg: "2.4 kg zero-waste today",
   },
   {
@@ -40,7 +40,6 @@ const SLIDES = [
     subtitle: "Half / Regular / Large portions • Custom sized to stop plate waste",
     badge: "94% Demand Match",
     artwork: "thali" as const,
-    accent: "from-[#FED7AA] via-[#FDE68A] to-[#FFFFFF]",
     savedKg: "4.1 kg surplus prevented",
   },
   {
@@ -49,7 +48,6 @@ const SLIDES = [
     subtitle: "Freshly rolled per confirmed token • Instant rack pickup",
     badge: "Zero Queue QR",
     artwork: "paneer-wrap" as const,
-    accent: "from-[#F4F4F5] via-[#FED7AA] to-[#F97316]",
     savedKg: "98% on-time collection",
   },
 ];
@@ -61,7 +59,6 @@ const FEATURED_PLATES = [
     price: "₹85",
     tag: "Lunch Favorite",
     artwork: "paneer-wrap" as const,
-    cardBg: "bg-white",
     portions: "Half • Regular • Large",
   },
   {
@@ -70,7 +67,6 @@ const FEATURED_PLATES = [
     price: "₹45",
     tag: "Pre-Order Save ₹10",
     artwork: "dosa" as const,
-    cardBg: "bg-[#FDE68A]",
     portions: "Regular • Large",
   },
   {
@@ -79,7 +75,6 @@ const FEATURED_PLATES = [
     price: "₹60",
     tag: "High Demand",
     artwork: "khichdi" as const,
-    cardBg: "bg-[#FED7AA]",
     portions: "Half • Regular",
   },
   {
@@ -88,7 +83,6 @@ const FEATURED_PLATES = [
     price: "₹75",
     tag: "Cooked To Count",
     artwork: "thali" as const,
-    cardBg: "bg-[#F4F4F5]",
     portions: "Half • Regular • Large",
   },
 ];
@@ -150,17 +144,16 @@ export default function LandingPage() {
   const current = SLIDES[activeSlide];
 
   return (
-    <AuroraBackdrop className="min-h-screen bg-[#09090B] text-white flex flex-col">
-
+    <AuroraBackdrop className="min-h-screen bg-canvas text-ink flex flex-col">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#09090B]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-line bg-shell">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#09090B] flex items-center justify-center shadow-[0_6px_20px_rgba(249,115,22,0.35)] transition-transform group-hover:scale-105">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center">
               <Flame className="w-5 h-5" />
             </div>
             <div>
-              <p className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-none">
+              <p className="font-display text-xl sm:text-2xl font-bold tracking-wide text-ink leading-none">
                 SAFFRON
               </p>
               <p className="text-[10px] uppercase tracking-[0.18em] text-[#F59E0B] font-semibold">
@@ -169,31 +162,32 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#A1A1AA]">
-            <a href="#menu" className="hover:text-white transition-colors">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-muted-ink">
+            <a href="#menu" className="hover:text-ink transition-colors">
               Live Menu
             </a>
             <a
               href="#how-it-works"
-              className="hover:text-white transition-colors"
+              className="hover:text-ink transition-colors"
             >
               How It Works
             </a>
-            <a href="#impact" className="hover:text-white transition-colors">
+            <a href="#impact" className="hover:text-ink transition-colors">
               Zero-Waste Tech
             </a>
           </nav>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link
               href="/login"
-              className="h-9 sm:h-10 px-4 rounded-full bg-[#141417] border border-white/15 text-xs font-bold text-white inline-flex items-center hover:bg-[#202024] transition-colors"
+              className="h-9 sm:h-10 px-4 rounded-full bg-elevated border border-line text-xs font-bold text-ink inline-flex items-center hover:bg-hover transition-colors"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="h-9 sm:h-10 px-4 rounded-full bg-gradient-to-r from-[#F97316] to-[#F59E0B] text-[#09090B] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-110 transition-all shadow-lg"
+              className="h-9 sm:h-10 px-4 rounded-full bg-[#F97316] text-[#09090B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FB923C] transition-colors"
             >
               <span>Get Started</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -206,21 +200,18 @@ export default function LandingPage() {
         {/* Hero Section */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:pt-14 sm:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Hero Copy */}
             <FadeInView className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#141417] border border-[#F97316]/30 px-3.5 py-1.5 text-xs font-semibold text-[#FDE68A]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-card border border-line px-3.5 py-1.5 text-xs font-semibold text-ink">
                 <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
                 Pre-order smarter • Cook to demand • Zero food waste
               </div>
 
-              <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[0.98] tracking-tight text-white">
+              <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[0.98] tracking-tight text-ink">
                 Reserve Fresh Campus Meals{" "}
-                <span className="bg-gradient-to-r from-[#F97316] via-[#F59E0B] to-[#FDE68A] bg-clip-text text-transparent">
-                  Before Cutoff.
-                </span>
+                <span className="text-[#F97316]">Before Cutoff.</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#E4E4E7] max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-muted-ink max-w-xl leading-relaxed">
                 Skip long canteen queues, save with pre-booking discounts, choose
                 your exact portion size, and collect hot meals with a single QR
                 pass—while helping the campus kitchen eliminate daily overcooking.
@@ -229,7 +220,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <Link
                   href="/login"
-                  className="h-12 px-6 rounded-full bg-white text-[#09090B] font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#FDE68A] transition-colors shadow-lg"
+                  className="h-12 px-6 rounded-full bg-cta text-cta-ink font-bold text-sm inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Order Today&apos;s Meal</span>
@@ -237,46 +228,44 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/register"
-                  className="h-12 px-6 rounded-full bg-[#141417] border border-white/15 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#202024] transition-colors"
+                  className="h-12 px-6 rounded-full bg-card border border-line text-ink font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-hover transition-colors"
                 >
                   <span>Create Campus Account</span>
                 </Link>
               </div>
 
-              {/* KPI Bar */}
               <div className="grid grid-cols-3 gap-2.5 pt-2">
-                <SpotlightSurface className="rounded-2xl bg-[#141417]/90 border border-white/10 p-3.5">
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-[#FDE68A]">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-[#F59E0B]">
                     -38%
                   </p>
-                  <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] text-muted-ink mt-0.5">
                     Surplus cooked waste
                   </p>
                 </SpotlightSurface>
-                <SpotlightSurface className="rounded-2xl bg-[#141417]/90 border border-white/10 p-3.5">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
                   <p className="font-display text-2xl sm:text-3xl font-bold text-[#F97316]">
                     &lt; 25s
                   </p>
-                  <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] text-muted-ink mt-0.5">
                     QR rack pickup time
                   </p>
                 </SpotlightSurface>
-                <SpotlightSurface className="rounded-2xl bg-[#141417]/90 border border-white/10 p-3.5">
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-white">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-ink">
                     100%
                   </p>
-                  <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] text-muted-ink mt-0.5">
                     Verified pre-paid tokens
                   </p>
                 </SpotlightSurface>
               </div>
             </FadeInView>
 
-            {/* Right Interactive Card */}
             <FadeInView delay={0.1} className="lg:col-span-6">
-              <div className="rounded-[2.25rem] bg-[#111114] border border-white/10 p-4 sm:p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between text-xs text-[#A1A1AA] px-1">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#FDE68A]">
+              <div className="rounded-[2.25rem] bg-card border border-line p-4 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between text-xs text-muted-ink px-1">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                     <Clock className="w-3.5 h-3.5 text-[#F97316]" />
                     Live Service Preview
                   </span>
@@ -290,38 +279,38 @@ export default function LandingPage() {
                         className={`h-2 rounded-full transition-all cursor-pointer ${
                           activeSlide === idx
                             ? "w-6 bg-[#F97316]"
-                            : "w-2 bg-[#202024] hover:bg-[#F59E0B]/50"
+                            : "w-2 bg-elevated hover:bg-[#F59E0B]/60"
                         }`}
                       />
                     ))}
                   </div>
                 </div>
 
-                <div className="relative min-h-[290px] sm:min-h-[300px]">
+                <div className="relative min-h-[268px] sm:min-h-[276px]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={current.name}
-                      initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -12, scale: 0.98 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className={`rounded-[1.75rem] bg-gradient-to-br ${current.accent} text-[#09090B] p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-xl`}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="rounded-[1.75rem] bg-elevated border border-line p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5"
                     >
                       <div className="space-y-3 flex-1">
-                        <span className="inline-block rounded-full bg-[#09090B]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#09090B]">
+                        <span className="inline-block rounded-full bg-card border border-line px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                           {current.tag}
                         </span>
-                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-none">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-none text-ink">
                           {current.name}
                         </h2>
-                        <p className="text-xs sm:text-sm font-medium text-[#202024]">
+                        <p className="text-xs sm:text-sm text-muted-ink">
                           {current.subtitle}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="rounded-full bg-[#09090B] text-white px-3 py-1 text-[11px] font-bold">
+                          <span className="rounded-full bg-[#F97316] text-[#09090B] px-3 py-1 text-[11px] font-bold">
                             {current.badge}
                           </span>
-                          <span className="rounded-full bg-white/80 text-[#09090B] px-3 py-1 text-[11px] font-bold">
+                          <span className="rounded-full bg-card border border-line text-ink px-3 py-1 text-[11px] font-bold">
                             {current.savedKg}
                           </span>
                         </div>
@@ -330,31 +319,30 @@ export default function LandingPage() {
                       <div className="shrink-0">
                         <DishArtwork
                           artwork={current.artwork}
-                          className="w-36 h-36 sm:w-40 sm:h-40 drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)]"
+                          className="w-36 h-36 sm:w-40 sm:h-40"
                         />
                       </div>
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                {/* Live QR Pass Mini Card */}
-                <div className="rounded-2xl bg-[#09090B] border border-white/10 p-4 flex items-center justify-between gap-3">
+                <div className="rounded-2xl bg-elevated border border-line p-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#141417] border border-[#F97316]/30 flex items-center justify-center text-[#F97316]">
+                    <div className="w-11 h-11 rounded-2xl bg-card border border-line flex items-center justify-center text-[#F97316]">
                       <QrCode className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white">
+                      <p className="text-xs font-bold text-ink">
                         Instant Token: FRW-1204 • Counter A / Rack R2
                       </p>
-                      <p className="text-[11px] text-[#A1A1AA]">
+                      <p className="text-[11px] text-muted-ink">
                         Verified online payment • Fast pickup active
                       </p>
                     </div>
                   </div>
                   <Link
                     href="/dashboard"
-                    className="shrink-0 h-9 px-3.5 rounded-full bg-[#F97316] text-[#09090B] text-xs font-bold inline-flex items-center gap-1 hover:bg-[#F59E0B] transition-colors"
+                    className="shrink-0 h-9 px-3.5 rounded-full bg-[#F97316] text-[#09090B] text-xs font-bold inline-flex items-center gap-1 hover:bg-[#FB923C] transition-colors"
                   >
                     Open App
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -368,20 +356,20 @@ export default function LandingPage() {
         {/* Signature Menu Highlights */}
         <section
           id="menu"
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/10"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-line"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#F97316]">
                 Fresh Daily Kitchen Drops
               </span>
-              <h2 className="font-display text-3xl sm:text-5xl font-bold text-white mt-1">
+              <h2 className="font-display text-3xl sm:text-5xl font-bold text-ink mt-1">
                 Recommended For Campus
               </h2>
             </div>
             <Link
               href="/menu"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FDE68A] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316] hover:text-ink transition-colors"
             >
               <span>Browse full live menu</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -392,39 +380,39 @@ export default function LandingPage() {
             {FEATURED_PLATES.map((item) => (
               <div
                 key={item.name}
-                className={`rounded-[2rem] ${item.cardBg} text-[#09090B] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-lg hover:-translate-y-1 transition-transform`}
+                className="rounded-[2rem] bg-card border border-line text-ink p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-[#F97316]/60 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold leading-tight">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold leading-tight text-ink">
                       {item.name}
                     </h3>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold mt-1.5">
-                      <Star className="w-3 h-3 fill-[#F97316] text-[#F97316]" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-elevated border border-line px-2.5 py-0.5 text-[11px] font-bold mt-1.5 text-ink">
+                      <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                       {item.rating} • {item.tag}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center py-2">
+                <div className="flex items-center justify-center py-3 rounded-2xl bg-elevated border border-line">
                   <DishArtwork
                     artwork={item.artwork}
-                    className="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)]"
+                    className="w-24 h-24 sm:w-28 sm:h-28"
                   />
                 </div>
 
                 <div className="space-y-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#202024]/80">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
                     {item.portions}
                   </p>
-                  <div className="flex items-center justify-between rounded-full bg-white/90 pl-3.5 pr-1.5 py-1.5">
-                    <span className="font-display text-lg font-bold">
+                  <div className="flex items-center justify-between rounded-full bg-elevated border border-line pl-3.5 pr-1.5 py-1.5">
+                    <span className="font-display text-lg font-bold text-[#F97316]">
                       {item.price}
                     </span>
                     <Link
                       href="/menu"
                       aria-label={`Pre-order ${item.name}`}
-                      className="w-8 h-8 rounded-full bg-[#09090B] text-white flex items-center justify-center hover:bg-[#F97316] hover:text-[#09090B] transition-colors"
+                      className="w-8 h-8 rounded-full bg-cta text-cta-ink flex items-center justify-center hover:bg-[#F97316] hover:text-[#09090B] transition-colors"
                     >
                       <ShoppingBag className="w-4 h-4" />
                     </Link>
@@ -438,13 +426,13 @@ export default function LandingPage() {
         {/* How It Works */}
         <section
           id="how-it-works"
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/10"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-line"
         >
           <div className="max-w-2xl mb-8">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#F97316]">
               Seamless 3-Step Flow
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-white mt-1">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-ink mt-1">
               From App Tap To Warm Rack Pickup
             </h2>
           </div>
@@ -455,20 +443,20 @@ export default function LandingPage() {
               return (
                 <SpotlightSurface
                   key={item.step}
-                  className="rounded-[2rem] bg-[#141417] border border-white/10 p-6 space-y-4"
+                  className="rounded-[2rem] bg-card border border-line p-6 space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="w-11 h-11 rounded-full bg-[#202024] text-[#F97316] flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-full bg-elevated border border-line text-[#F97316] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </span>
                     <span className="font-display text-3xl font-bold text-[#F59E0B]/40">
                       {item.step}
                     </span>
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-white">
+                  <h3 className="font-display text-2xl font-bold text-ink">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-muted-ink leading-relaxed">
                     {item.desc}
                   </p>
                 </SpotlightSurface>
@@ -480,19 +468,19 @@ export default function LandingPage() {
         {/* Impact & Core Capabilities */}
         <section
           id="impact"
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/10"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-line"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 rounded-[2.25rem] bg-[#141417] border border-[#F97316]/25 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-5 rounded-[2.25rem] bg-card border border-line p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F97316] text-[#09090B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
                   <Recycle className="w-3.5 h-3.5" />
                   Demand-Aware Impact
                 </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
                   Cook Only What Campus Truly Eats
                 </h2>
-                <p className="text-xs sm:text-sm text-[#E4E4E7] leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-ink leading-relaxed">
                   Traditional canteens overcook blindly and toss trays at closing.
                   Saffron connects student bookings directly to batch prep logs,
                   surplus redistribution, and waste-cause analytics.
@@ -500,19 +488,19 @@ export default function LandingPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-[#0B0B0D] border border-white/10 p-4">
-                  <p className="font-display text-3xl font-bold text-[#FDE68A]">
+                <div className="rounded-2xl bg-elevated border border-line p-4">
+                  <p className="font-display text-3xl font-bold text-[#F59E0B]">
                     4 Slots
                   </p>
-                  <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] text-muted-ink mt-0.5">
                     Daily meal periods tracked end-to-end
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#0B0B0D] border border-white/10 p-4">
+                <div className="rounded-2xl bg-elevated border border-line p-4">
                   <p className="font-display text-3xl font-bold text-[#F97316]">
                     3 Sizes
                   </p>
-                  <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] text-muted-ink mt-0.5">
                     Half, Regular &amp; Large portion options
                   </p>
                 </div>
@@ -525,16 +513,16 @@ export default function LandingPage() {
                 return (
                   <SpotlightSurface
                     key={pillar.title}
-                    className="rounded-[2rem] bg-[#141417] border border-white/10 p-5 sm:p-6 flex flex-col justify-between gap-4"
+                    className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 flex flex-col justify-between gap-4"
                   >
-                    <span className="w-10 h-10 rounded-full bg-[#0B0B0D] border border-[#F97316]/30 text-[#F97316] flex items-center justify-center">
+                    <span className="w-10 h-10 rounded-full bg-elevated border border-line text-[#F97316] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="font-display text-2xl font-bold text-white">
+                      <h3 className="font-display text-2xl font-bold text-ink">
                         {pillar.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1.5 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-muted-ink mt-1.5 leading-relaxed">
                         {pillar.desc}
                       </p>
                     </div>
@@ -547,12 +535,12 @@ export default function LandingPage() {
 
         {/* Bottom CTA */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="rounded-[2.5rem] bg-gradient-to-r from-[#FFFFFF] via-[#FDE68A] to-[#F59E0B] text-[#09090B] p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
+          <div className="rounded-[2.5rem] bg-card border border-[#F97316]/40 text-ink p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EA580C]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#F97316]">
                 Ready For Today&apos;s Meal Window?
               </span>
-              <h2 className="font-display text-3xl sm:text-5xl font-bold leading-none">
+              <h2 className="font-display text-3xl sm:text-5xl font-bold leading-none text-ink">
                 Skip the queue and reserve your tray now.
               </h2>
             </div>
@@ -560,14 +548,14 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <Link
                 href="/register"
-                className="h-12 px-6 rounded-full bg-[#09090B] text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#202024] transition-colors"
+                className="h-12 px-6 rounded-full bg-[#F97316] text-[#09090B] font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#FB923C] transition-colors"
               >
                 <span>Register Account</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/login"
-                className="h-12 px-6 rounded-full bg-white/90 text-[#09090B] font-bold text-sm inline-flex items-center justify-center hover:bg-white transition-colors"
+                className="h-12 px-6 rounded-full bg-elevated border border-line text-ink font-bold text-sm inline-flex items-center justify-center hover:bg-hover transition-colors"
               >
                 Sign In
               </Link>
@@ -577,27 +565,27 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 bg-[#050507]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]">
+      <footer className="border-t border-line bg-shell">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-ink">
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#09090B] flex items-center justify-center">
+            <span className="w-7 h-7 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center">
               <Flame className="w-3.5 h-3.5" />
             </span>
             <span>
-              <strong className="text-white font-display tracking-wide">
+              <strong className="text-ink font-display tracking-wide">
                 SAFFRON
               </strong>{" "}
               — Demand-Aware Food Service &amp; Waste Management
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="hover:text-white">
+            <Link href="/login" className="hover:text-ink">
               Student / Faculty Login
             </Link>
-            <Link href="/register" className="hover:text-white">
+            <Link href="/register" className="hover:text-ink">
               Register
             </Link>
-            <Link href="/menu" className="hover:text-white">
+            <Link href="/menu" className="hover:text-ink">
               Today&apos;s Menu
             </Link>
           </div>

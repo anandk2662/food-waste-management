@@ -1,9 +1,9 @@
 import { StudentAuthGuard } from "@/components/student-auth-guard";
 
 export default function StudentProtectedLayout({
-  children,
+ children,
 }: {
-  children: React.ReactNode;
+ children: React.ReactNode;
 }) {
-  return <StudentAuthGuard>{children}</StudentAuthGuard>;
+ return <StudentAuthGuard>{children}</StudentAuthGuard>;
 }
