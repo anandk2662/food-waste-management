@@ -514,7 +514,7 @@ export default function MenusManagementPage() {
  <button
  type="button"
  onClick={openCreateModal}
- className="h-11 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs inline-flex items-center gap-2 hover:bg-cta hover:text-cta-ink cursor-pointer"
+ className="h-11 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs inline-flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
  >
  <Plus className="w-4 h-4" />
  Create Meal Menu
@@ -994,7 +994,7 @@ export default function MenusManagementPage() {
  <button
  type="submit"
  disabled={savingMenu}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
  >
  {savingMenu ? "Publishing..." : "Publish Menu"}
  </button>
@@ -1101,7 +1101,7 @@ export default function MenusManagementPage() {
  <button
  type="submit"
  disabled={savingMenu}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
  >
  {savingMenu ? "Saving..." : "Save Changes"}
  </button>
@@ -1396,7 +1396,7 @@ export default function MenusManagementPage() {
  <button
  type="submit"
  disabled={savingDish}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
  >
  {savingDish
  ? "Saving Dish..."
@@ -1494,7 +1494,7 @@ export default function MenusManagementPage() {
  <button
  type="submit"
  disabled={savingSlot}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer"
  >
  {savingSlot ? "Adding..." : "Add Pickup Window"}
  </button>
@@ -1729,7 +1729,7 @@ export default function MenusManagementPage() {
  <button
  type="submit"
  disabled={savingSchedule}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer "
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer "
  >
  {savingSchedule
  ? "Publishing Schedule..."

@@ -268,7 +268,7 @@ export default function TokensQueuePage() {
  <button
  type="button"
  onClick={() => setScanning((value) => !value)}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer"
  >
  {scanning ? "Stop Camera Scanner" : "Start Camera Scanner"}
  </button>
@@ -297,7 +297,7 @@ export default function TokensQueuePage() {
  type="button"
  disabled={verifying}
  onClick={() => void verifyPayload(manualCode)}
- className="h-12 px-5 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink disabled:opacity-60 cursor-pointer shrink-0"
+ className="h-12 px-5 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 disabled:opacity-60 cursor-pointer shrink-0"
  >
  {verifying ? "..." : "Verify"}
  </button>
@@ -574,7 +574,7 @@ export default function TokensQueuePage() {
  onClick={() =>
  void handleStatusChange(tok.id, "ready")
  }
- className="col-span-2 h-10 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-cta hover:text-cta-ink cursor-pointer transition-colors"
+ className="col-span-2 h-10 rounded-full bg-cta text-cta-ink font-bold text-xs hover:opacity-90 cursor-pointer transition-colors"
  >
  Mark Ready for Pickup
  </button>
@@ -585,7 +585,7 @@ export default function TokensQueuePage() {
  onClick={() =>
  void handleStatusChange(tok.id, "collected")
  }
- className="h-10 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-cta hover:text-cta-ink inline-flex items-center justify-center gap-1.5 cursor-pointer"
+ className="h-10 rounded-full bg-cta text-cta-ink font-bold text-xs hover:opacity-90 inline-flex items-center justify-center gap-1.5 cursor-pointer"
  >
  <CheckCircle2 className="w-3.5 h-3.5" />
  {tok.paymentStatus === "pending"

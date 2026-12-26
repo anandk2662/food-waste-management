@@ -24,20 +24,35 @@ import { useKitchenAuth } from "@/lib/auth/auth-context";
 import { AuroraBackdrop } from "@/components/motion-primitives";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, adminOnly: false },
-  { href: "/production", label: "Demand & Prep", icon: ClipboardList, adminOnly: false },
-  { href: "/tokens", label: "Tokens & Queue", icon: QrCode, adminOnly: false },
-  { href: "/counter-orders", label: "Counter POS", icon: ShoppingCart, adminOnly: false },
-  { href: "/waste", label: "Waste & Surplus", icon: Recycle, adminOnly: false },
-  { href: "/menus", label: "Menus & Slots", icon: UtensilsCrossed, adminOnly: false },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, adminOnly: false },
-  { href: "/users", label: "Users & Staff", icon: Users, adminOnly: true },
+const NAV_GROUPS = [
+  {
+    label: "Live Service",
+    items: [
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, adminOnly: false },
+      { href: "/tokens", label: "Pickup Queue", icon: QrCode, adminOnly: false },
+      { href: "/counter-orders", label: "Counter POS", icon: ShoppingCart, adminOnly: false },
+    ],
+  },
+  {
+    label: "Kitchen Planning",
+    items: [
+      { href: "/production", label: "Prep Targets", icon: ClipboardList, adminOnly: false },
+      { href: "/menus", label: "Menus & Slots", icon: UtensilsCrossed, adminOnly: false },
+      { href: "/waste", label: "Waste & Surplus", icon: Recycle, adminOnly: false },
+    ],
+  },
+  {
+    label: "Management",
+    items: [
+      { href: "/analytics", label: "Analytics", icon: BarChart3, adminOnly: false },
+      { href: "/users", label: "Users & Staff", icon: Users, adminOnly: true },
+    ],
+  },
 ];
 
 const MOBILE_NAV = [
-  { href: "/dashboard", label: "Ops", icon: LayoutDashboard },
-  { href: "/tokens", label: "Tokens", icon: QrCode },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/tokens", label: "Queue", icon: QrCode },
   { href: "/counter-orders", label: "POS", icon: ShoppingCart },
   { href: "/production", label: "Prep", icon: ClipboardList },
   { href: "/menus", label: "Menus", icon: UtensilsCrossed },
@@ -48,7 +63,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user: authUser, logout } = useKitchenAuth();
-  const { staffRole, setStaffRole, staffName, tokens, menus } = useKitchenStore();
+  const { staffRole, staffName, tokens, menus } = useKitchenStore();
 
   const handleLogout = async () => {
     await logout();
@@ -57,175 +72,146 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
 
   const activeRole = authUser?.role ?? staffRole;
   const displayName = authUser?.name ?? staffName;
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => !item.adminOnly || activeRole === "admin" || authUser?.role === "admin"
-  );
-
+  const isAdmin = activeRole === "admin" || authUser?.role === "admin";
   const pendingTokens = tokens.filter((t) => t.status !== "collected").length;
-  const activeMenu =
-    menus.find((m) => m.status === "open") ?? menus[0] ?? null;
+  const activeMenu = menus.find((m) => m.status === "open") ?? menus[0] ?? null;
 
   return (
     <AuroraBackdrop className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-shell border-r border-line p-5 justify-between z-30">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-shell border-r border-line p-4 justify-between z-30">
         <div className="space-y-6">
-          <Link href="/dashboard" className="flex items-center gap-3 px-2">
-            <div className="w-11 h-11 rounded-2xl bg-cta text-cta-ink flex items-center justify-center">
-              <Flame className="w-6 h-6" />
+          {/* Brand */}
+          <Link href="/dashboard" className="flex items-center gap-2.5 px-2 pt-1">
+            <div className="w-9 h-9 rounded-xl bg-cta text-cta-ink flex items-center justify-center shrink-0">
+              <Flame className="w-5 h-5" />
             </div>
             <div>
-              <p className="font-display text-2xl font-bold tracking-wide text-ink leading-none">
-                SAFFRON OPS
+              <p className="font-display text-xl font-bold tracking-tight text-ink leading-none">
+                SAFFRON
               </p>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-accent font-semibold">
-                Kitchen &amp; Counter
+              <p className="text-[10px] uppercase tracking-[0.18em] text-accent font-semibold mt-0.5">
+                Kitchen Ops
               </p>
             </div>
           </Link>
 
-          {/* Active Shift / Role Toggle */}
-          <div className="rounded-3xl bg-card border border-line p-3 space-y-2.5">
-            <div className="flex items-center justify-between text-xs px-1">
-              <span className="text-muted-ink">Operator View</span>
-              <span className="text-accent font-semibold capitalize">
-                {activeRole}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5 bg-elevated rounded-full p-1">
-              <button
-                type="button"
-                onClick={() => setStaffRole("kitchen")}
-                className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  staffRole === "kitchen"
-                    ? "bg-cta text-cta-ink"
-                    : "text-muted-ink hover:text-ink"
-                }`}
-              >
-                Kitchen Staff
-              </button>
-              <button
-                type="button"
-                onClick={() => setStaffRole("admin")}
-                className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  staffRole === "admin"
-                    ? "bg-accent text-accent-ink"
-                    : "text-muted-ink hover:text-ink"
-                }`}
-              >
-                Admin
-              </button>
-            </div>
-          </div>
-
-          {/* Nav Links */}
-          <nav className="space-y-1">
-            {visibleNavItems.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
+          {/* Grouped Navigation */}
+          <nav className="space-y-5">
+            {NAV_GROUPS.map((group) => {
+              const items = group.items.filter((item) => !item.adminOnly || isAdmin);
+              if (items.length === 0) return null;
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-cta text-cta-ink font-bold"
-                      : "text-muted-ink hover:bg-hover hover:text-ink"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 shrink-0" />
-                    {item.label}
-                  </span>
-                  {item.href === "/tokens" && pendingTokens > 0 && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                        active
-                          ? "bg-cta-ink text-cta"
-                          : "bg-elevated border border-line text-accent"
-                      }`}
-                    >
-                      {pendingTokens}
-                    </span>
-                  )}
-                </Link>
+                <div key={group.label} className="space-y-1">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-subtle-ink mb-1.5">
+                    {group.label}
+                  </p>
+                  {items.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                          active
+                            ? "bg-cta text-cta-ink font-semibold"
+                            : "text-muted-ink hover:bg-hover hover:text-ink"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="w-4 h-4 shrink-0" />
+                          {item.label}
+                        </span>
+                        {item.href === "/tokens" && pendingTokens > 0 && (
+                          <span
+                            className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ${
+                              active
+                                ? "bg-cta-ink text-cta"
+                                : "bg-accent text-accent-ink"
+                            }`}
+                          >
+                            {pendingTokens}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
               );
             })}
           </nav>
         </div>
 
-        {/* Bottom Status Card */}
-        <div className="rounded-3xl bg-card border border-line p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-ink">
-            <div className="flex items-center gap-2 font-semibold truncate">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-accent" />
-              <span className="truncate">{displayName}</span>
+        {/* Account Footer */}
+        <div className="rounded-2xl bg-card border border-line p-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-elevated border border-line flex items-center justify-center text-accent shrink-0">
+              <ShieldCheck className="w-4 h-4" />
             </div>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              title="Sign Out"
-              className="w-7 h-7 rounded-full bg-elevated text-[#F43F5E] hover:bg-[#F43F5E]/20 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-ink truncate">{displayName}</p>
+              <p className="text-[10px] uppercase tracking-wider text-accent font-semibold">
+                {activeRole}
+              </p>
+            </div>
           </div>
-          <p className="text-[11px] text-muted-ink leading-relaxed">
-            Live Demand Sync Active • Pre-order cutoff enforces zero blind
-            cooking.
-          </p>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            title="Sign Out"
+            aria-label="Sign Out"
+            className="w-8 h-8 rounded-lg bg-elevated text-[#F43F5E] hover:bg-[#F43F5E]/15 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-8 relative z-10">
-        {/* Top Ops Header */}
-        <header className="sticky top-0 z-20 bg-shell border-b border-line px-3 sm:px-6 lg:px-8 h-14 sm:h-18 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen pb-24 lg:pb-8 relative z-10">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-20 bg-shell border-b border-line px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-cta text-cta-ink flex items-center justify-center shrink-0">
+            <div className="lg:hidden w-8 h-8 rounded-lg bg-cta text-cta-ink flex items-center justify-center shrink-0">
               <ChefHat className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="hidden sm:block text-[11px] uppercase tracking-wider text-accent font-bold">
-                Campus Dining Operations
-              </p>
-              <h1 className="font-display text-sm sm:text-xl font-bold text-ink leading-none truncate">
-                {activeMenu ? (
-                  <>
-                    {activeMenu.title} ({activeMenu.date})
-                  </>
-                ) : (
-                  "Kitchen Control Center"
-                )}
+              <h1 className="font-display text-sm sm:text-lg font-bold text-ink leading-none truncate">
+                {activeMenu ? activeMenu.title : "Kitchen Operations"}
               </h1>
+              <p className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-ink mt-1">
+                <Clock className="w-3 h-3 text-accent" />
+                {activeMenu
+                  ? `${activeMenu.date} • ${activeMenu.openTime} – ${activeMenu.closeTime}`
+                  : "No active menu window"}
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle className="h-8 sm:h-9 px-2.5 sm:px-3" />
-            <div className="hidden md:flex items-center gap-2 rounded-full bg-elevated border border-line px-3.5 py-1.5 text-xs text-muted-ink">
-              <Clock className="w-3.5 h-3.5 text-accent" />
-              {activeMenu ? (
-                <span>
-                  Window: {activeMenu.openTime} – {activeMenu.closeTime}
-                </span>
-              ) : (
-                <span>No menu active</span>
-              )}
-            </div>
             <Link
               href="/tokens"
-              className="rounded-full bg-cta text-cta-ink px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold hover:opacity-90 transition-colors whitespace-nowrap"
+              className="h-8 sm:h-9 rounded-full bg-cta text-cta-ink px-3 sm:px-4 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <span className="hidden sm:inline">Verify </span>QR ({pendingTokens})
+              <QrCode className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Scan QR</span>
+              <span className="sm:hidden">QR</span>
+              {pendingTokens > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-cta-ink/15 text-[10px]">
+                  {pendingTokens}
+                </span>
+              )}
             </Link>
             <button
               type="button"
               onClick={() => void handleLogout()}
               title="Sign Out"
-              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-elevated border border-line text-[#F43F5E] flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Sign Out"
+              className="lg:hidden w-8 h-8 rounded-full bg-elevated border border-line text-[#F43F5E] flex items-center justify-center cursor-pointer shrink-0"
             >
-              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         </header>
@@ -234,8 +220,8 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
           key={pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6"
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6"
         >
           {children}
         </motion.main>
@@ -258,7 +244,7 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
             >
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  active ? "bg-cta text-cta-ink" : ""
+                  active ? "bg-cta-ink text-cta" : ""
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

@@ -247,7 +247,7 @@ export default function WasteRedistributionPage() {
 
  <button
  type="submit"
- className="w-full h-12 rounded-full bg-accent text-accent-ink font-bold text-sm hover:bg-accent transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-accent text-accent-ink font-bold text-sm hover:opacity-90 transition-colors cursor-pointer"
  >
  Record Surplus Redistribution
  </button>

@@ -553,7 +553,7 @@ export default function AdminUsersPage() {
  <button
  type="submit"
  disabled={submitting}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
  >
  {submitting ? (
  <>

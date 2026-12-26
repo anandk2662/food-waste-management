@@ -3,491 +3,506 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
- ArrowRight,
- CheckCircle2,
- ClipboardList,
- QrCode,
- Recycle,
- Search,
- ShoppingCart,
- TrendingDown,
- Utensils,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardList,
+  QrCode,
+  Recycle,
+  Search,
+  ShoppingCart,
+  TrendingDown,
+  UtensilsCrossed,
 } from "lucide-react";
 import { KitchenShell } from "@/components/kitchen-shell";
-import { FadeInView, SpotlightSurface } from "@/components/motion-primitives";
 import {
- getRemainingQty,
- getTotalPreorders,
- useKitchenStore,
+  getRemainingQty,
+  getTotalPreorders,
+  useKitchenStore,
 } from "@/lib/kitchen-store";
 import { parseTokenInput } from "@/lib/token-input";
 
+const QUICK_ACTIONS = [
+  {
+    href: "/tokens",
+    label: "Scan Pickup QR",
+    desc: "Verify & hand over orders",
+    icon: QrCode,
+  },
+  {
+    href: "/production",
+    label: "Update Prep",
+    desc: "Log planned vs cooked",
+    icon: ClipboardList,
+  },
+  {
+    href: "/counter-orders",
+    label: "Counter POS",
+    desc: "Create walk-in order",
+    icon: ShoppingCart,
+  },
+  {
+    href: "/menus",
+    label: "Menus & Slots",
+    desc: "Edit dishes & schedules",
+    icon: UtensilsCrossed,
+  },
+];
+
 export default function KitchenDashboardPage() {
- const {
- production,
- tokens,
- counterOrders,
- wasteRecords,
- redistributionRecords,
- updateTokenStatus,
- advanceCounterOrder,
- } = useKitchenStore();
+  const {
+    production,
+    tokens,
+    counterOrders,
+    wasteRecords,
+    redistributionRecords,
+    updateTokenStatus,
+    advanceCounterOrder,
+  } = useKitchenStore();
 
- const [tokenQuery, setTokenQuery] = useState("");
+  const [tokenQuery, setTokenQuery] = useState("");
 
- const totalPreorders = production.reduce(
- (sum, p) => sum + getTotalPreorders(p),
- 0
- );
- const totalPrepared = production.reduce(
- (sum, p) => sum + p.actualPreparedQty,
- 0
- );
- const totalRemaining = production.reduce(
- (sum, p) => sum + getRemainingQty(p),
- 0
- );
- const totalServed = production.reduce(
- (sum, p) => sum + p.servedPreorder + p.servedCounter,
- 0
- );
- const totalWaste = production.reduce((sum, p) => sum + p.wastedQty, 0);
- const totalRedistributed = production.reduce(
- (sum, p) => sum + p.redistributedQty,
- 0
- );
- const wasteRate =
- totalPrepared > 0 ? ((totalWaste / totalPrepared) * 100).toFixed(1) : "0.0";
+  const totalPreorders = production.reduce((s, p) => s + getTotalPreorders(p), 0);
+  const totalPrepared = production.reduce((s, p) => s + p.actualPreparedQty, 0);
+  const totalRemaining = production.reduce((s, p) => s + getRemainingQty(p), 0);
+  const totalServed = production.reduce(
+    (s, p) => s + p.servedPreorder + p.servedCounter,
+    0
+  );
+  const totalWaste = production.reduce((s, p) => s + p.wastedQty, 0);
+  const totalRedistributed = production.reduce(
+    (s, p) => s + p.redistributedQty,
+    0
+  );
+  const wasteRate =
+    totalPrepared > 0 ? ((totalWaste / totalPrepared) * 100).toFixed(1) : "0.0";
 
- // Typed codes today; a scanned QR payload parses to the same code later.
- const tokenCodeQuery = parseTokenInput(tokenQuery);
- const nameQuery = tokenQuery.trim().toLowerCase();
- const matchedToken = tokenCodeQuery
- ? tokens.find(
- (t) =>
- t.tokenCode.toUpperCase() === tokenCodeQuery ||
- t.customerName.toLowerCase().includes(nameQuery)
- )
- : undefined;
+  const tokenCodeQuery = parseTokenInput(tokenQuery);
+  const nameQuery = tokenQuery.trim().toLowerCase();
+  const matchedToken = tokenCodeQuery
+    ? tokens.find(
+        (t) =>
+          t.tokenCode.toUpperCase() === tokenCodeQuery ||
+          t.customerName.toLowerCase().includes(nameQuery)
+      )
+    : undefined;
 
- return (
- <KitchenShell>
- <div className="space-y-6">
- {/* KPI Bento Grid */}
- <FadeInView>
- <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
- {/* Card 1: Pale Lime Hero Card */}
- <SpotlightSurface className="rounded-[1.75rem] bg-card border border-line text-ink p-5 flex flex-col justify-between ">
- <div className="flex items-center justify-between">
- <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
- Actual Pre-Orders
- </span>
- <ClipboardList className="w-5 h-5 text-accent" />
- </div>
- <div className="mt-3">
- <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
- {totalPreorders}
- </p>
- <p className="text-xs font-semibold text-muted-ink mt-1.5">
- Live pre-paid confirmed demand
- </p>
- </div>
- </SpotlightSurface>
+  return (
+    <KitchenShell>
+      <div className="space-y-6">
+        {/* Clean Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+              Service Overview
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">
+              Today&apos;s Kitchen Status
+            </h2>
+          </div>
+          <Link
+            href="/analytics"
+            className="text-xs font-semibold text-muted-ink hover:text-ink inline-flex items-center gap-1 self-start sm:self-auto"
+          >
+            View full analytics
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
- {/* Card 2: Sage Card */}
- <SpotlightSurface className="rounded-[1.75rem] bg-card border border-line text-ink p-5 flex flex-col justify-between ">
- <div className="flex items-center justify-between">
- <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
- Prepared / Left
- </span>
- <Utensils className="w-5 h-5 text-muted-ink" />
- </div>
- <div className="mt-3">
- <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
- {totalPrepared}
- <span className="text-2xl text-accent">
- {" "}
- / {totalRemaining}
- </span>
- </p>
- <p className="text-xs font-semibold text-muted-ink mt-1.5">
- Remaining stock ready for counter/pickup
- </p>
- </div>
- </SpotlightSurface>
+        {/* 4-Card KPI Row */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
+              Pre-Orders
+            </p>
+            <p className="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 leading-none">
+              {totalPreorders}
+            </p>
+            <p className="text-[11px] text-subtle-ink mt-1.5">
+              Confirmed online demand
+            </p>
+          </div>
 
- {/* Card 3: Dark Forest Surface */}
- <SpotlightSurface className="rounded-[1.75rem] bg-card border border-line p-5 flex flex-col justify-between">
- <div className="flex items-center justify-between">
- <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
- Total Served
- </span>
- <CheckCircle2 className="w-5 h-5 text-accent" />
- </div>
- <div className="mt-3">
- <p className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
- {totalServed}
- </p>
- <p className="text-xs text-muted-ink mt-1.5">
- Pre-order pickups + counter walk-ins
- </p>
- </div>
- </SpotlightSurface>
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
+              Prepared / Left
+            </p>
+            <p className="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 leading-none">
+              {totalPrepared}
+              <span className="text-xl sm:text-2xl text-accent">
+                {" "}
+                / {totalRemaining}
+              </span>
+            </p>
+            <p className="text-[11px] text-subtle-ink mt-1.5">
+              Available for pickup &amp; POS
+            </p>
+          </div>
 
- {/* Card 4: Waste & Surplus */}
- <SpotlightSurface className="rounded-[1.75rem] bg-card border border-line p-5 flex flex-col justify-between">
- <div className="flex items-center justify-between">
- <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
- Waste Rate
- </span>
- <TrendingDown className="w-5 h-5 text-accent" />
- </div>
- <div className="mt-3">
- <p className="font-display text-4xl sm:text-5xl font-bold text-ink leading-none">
- {wasteRate}%
- </p>
- <p className="text-xs text-muted-ink mt-1.5">
- {totalWaste} wasted • {totalRedistributed} redistributed
- </p>
- </div>
- </SpotlightSurface>
- </section>
- </FadeInView>
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
+                Total Served
+              </p>
+              <CheckCircle2 className="w-4 h-4 text-accent" />
+            </div>
+            <p className="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 leading-none">
+              {totalServed}
+            </p>
+            <p className="text-[11px] text-subtle-ink mt-1.5">
+              Pre-orders + walk-in orders
+            </p>
+          </div>
 
- {/* Main 12-Col Desktop Workspace */}
- <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
- {/* Left 7 Cols: Current Demand & Prep Table */}
- <div className="xl:col-span-7 rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <h2 className="font-display text-2xl font-bold text-ink">
- Current Demand by Item & Portion
- </h2>
- <p className="text-xs text-muted-ink">
- Actual pre-orders grouped by Half / Regular / Large vs
- prepared quantity
- </p>
- </div>
- <Link
- href="/production"
- className="inline-flex items-center gap-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink px-4 py-2 text-xs font-bold transition-colors"
- >
- <span>Update Prep</span>
- <ArrowRight className="w-3.5 h-3.5" />
- </Link>
- </div>
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
+                Waste Rate
+              </p>
+              <TrendingDown className="w-4 h-4 text-[#F43F5E]" />
+            </div>
+            <p className="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 leading-none">
+              {wasteRate}%
+            </p>
+            <p className="text-[11px] text-subtle-ink mt-1.5">
+              {totalWaste} wasted • {totalRedistributed} donated
+            </p>
+          </div>
+        </section>
 
- <div className="overflow-x-auto">
- <table className="w-full text-left border-collapse min-w-[540px]">
- <thead>
- <tr className="border-b border-accent/15 text-[11px] uppercase tracking-wider text-muted-ink">
- <th className="py-2.5 pr-3">Menu Item</th>
- <th className="py-2.5 px-2 text-center">H / R / L</th>
- <th className="py-2.5 px-2 text-right">Pre-Orders</th>
- <th className="py-2.5 px-2 text-right">Prepared</th>
- <th className="py-2.5 pl-2 text-right">Remaining</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-border text-sm">
- {production.map((item) => {
- const preTotal = getTotalPreorders(item);
- const rem = getRemainingQty(item);
- return (
- <tr key={item.id} className="hover:bg-elevated/60">
- <td className="py-3 pr-3">
- <div className="flex items-center gap-2.5">
- <span
- style={{ backgroundColor: item.cardBg }}
- className="w-3 h-3 rounded-full shrink-0"
- />
- <div>
- <p className="font-semibold text-ink">
- {item.name}
- </p>
- <p className="text-[11px] text-muted-ink capitalize">
- {item.mealPeriod} • Counter:{" "}
- {item.servedCounter}
- </p>
- </div>
- </div>
- </td>
- <td className="py-3 px-2 text-center font-mono text-xs text-ink">
- {item.preorderHalf} / {item.preorderRegular} /{" "}
- {item.preorderLarge}
- </td>
- <td className="py-3 px-2 text-right font-display text-lg font-bold text-accent">
- {preTotal}
- </td>
- <td className="py-3 px-2 text-right font-semibold text-ink">
- {item.actualPreparedQty}
- </td>
- <td className="py-3 pl-2 text-right">
- <span
- className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
- rem <= 8
- ? "bg-[#F43F5E]/20 text-[#F43F5E]"
- : "bg-accent/25 text-accent"
- }`}
- >
- {rem} {item.unit}
- </span>
- </td>
- </tr>
- );
- })}
- </tbody>
- </table>
- </div>
- </div>
+        {/* Quick Actions Strip */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          {QUICK_ACTIONS.map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className="group rounded-2xl bg-elevated border border-line hover:border-line-strong hover:bg-hover p-3.5 sm:p-4 flex items-center gap-3 transition-colors"
+              >
+                <span className="w-9 h-9 rounded-xl bg-card border border-line text-accent flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-ink truncate">
+                    {action.label}
+                  </p>
+                  <p className="text-[10px] sm:text-[11px] text-muted-ink truncate">
+                    {action.desc}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </section>
 
- {/* Right 5 Cols: Instant Token Verification */}
- <div className="xl:col-span-5 rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4">
- <div className="flex items-center justify-between">
- <div>
- <h2 className="font-display text-2xl font-bold text-ink">
- Quick Token Verify
- </h2>
- <p className="text-xs text-muted-ink">
- Validate QR token & redeem at counter
- </p>
- </div>
- <Link
- href="/tokens"
- className="text-xs font-bold text-accent hover:text-accent"
- >
- Full Queue →
- </Link>
- </div>
+        {/* Main Focus Workspace */}
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Left: Prep Progress */}
+          <div className="xl:col-span-7 rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-ink">
+                  Today&apos;s Prep Progress
+                </h3>
+                <p className="text-xs text-muted-ink">
+                  Track confirmed demand against cooked batches
+                </p>
+              </div>
+              <Link
+                href="/production"
+                className="text-xs font-semibold text-accent hover:underline shrink-0"
+              >
+                Manage →
+              </Link>
+            </div>
 
- <div className="flex items-center gap-2 rounded-full bg-elevated border border-line px-4 h-12">
- <Search className="w-4 h-4 text-accent shrink-0" />
- <input
- type="text"
- value={tokenQuery}
- onChange={(e) => setTokenQuery(e.target.value)}
- placeholder="Scan or type FWR-LCH-4829..."
- className="flex-1 bg-transparent text-sm font-mono text-ink placeholder:text-subtle-ink focus:outline-none"
- />
- </div>
+            {production.length === 0 ? (
+              <div className="rounded-xl bg-elevated border border-line p-6 text-center space-y-2">
+                <p className="text-sm font-semibold text-ink">
+                  No dishes scheduled today
+                </p>
+                <p className="text-xs text-muted-ink">
+                  Add a menu and dishes under Menus &amp; Slots.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {production.slice(0, 6).map((item) => {
+                  const pre = getTotalPreorders(item);
+                  const rem = getRemainingQty(item);
+                  const served = item.servedPreorder + item.servedCounter;
+                  const pct =
+                    item.actualPreparedQty > 0
+                      ? Math.min(100, Math.round((served / item.actualPreparedQty) * 100))
+                      : 0;
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-xl bg-elevated border border-line p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-muted-ink capitalize">
+                            {item.mealPeriod} • Pre-orders: {pre} • Cooked:{" "}
+                            {item.actualPreparedQty}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            rem <= 8
+                              ? "bg-[#F43F5E]/15 text-[#F43F5E]"
+                              : "bg-accent-soft text-accent"
+                          }`}
+                        >
+                          {rem} left
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-card overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-accent transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
- {/* Quick select sample tokens */}
- <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
- {tokens.slice(0, 4).map((t) => (
- <button
- key={t.id}
- type="button"
- onClick={() => setTokenQuery(t.tokenCode)}
- className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-bold cursor-pointer ${
- tokenQuery === t.tokenCode
- ? "bg-cta text-cta-ink"
- : "bg-elevated text-muted-ink hover:text-ink"
- }`}
- >
- {t.tokenCode}
- </button>
- ))}
- </div>
+          {/* Right: Quick Token Check-In */}
+          <div className="xl:col-span-5 rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-ink">
+                  Quick Token Check-In
+                </h3>
+                <p className="text-xs text-muted-ink">
+                  Lookup a code or student name
+                </p>
+              </div>
+              <Link
+                href="/tokens"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Full Queue →
+              </Link>
+            </div>
 
- {matchedToken ? (
- <div className="rounded-3xl bg-elevated border border-line p-4 space-y-3">
- <div className="flex items-start justify-between gap-2">
- <div>
- <span className="text-[11px] font-mono text-accent font-bold">
- {matchedToken.tokenCode} • {matchedToken.counter}
- </span>
- <h3 className="font-display text-xl font-bold text-ink mt-0.5">
- {matchedToken.customerName}
- </h3>
- <p className="text-xs text-muted-ink capitalize">
- {matchedToken.customerRole} • {matchedToken.institutionalId}
- </p>
- </div>
- <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-accent text-accent-ink">
- {matchedToken.status}
- </span>
- </div>
+            <div className="flex items-center gap-2 rounded-xl bg-elevated border border-line px-3.5 h-11">
+              <Search className="w-4 h-4 text-muted-ink shrink-0" />
+              <input
+                type="text"
+                value={tokenQuery}
+                onChange={(e) => setTokenQuery(e.target.value)}
+                placeholder="Type code (e.g. FWR-LCH-4829)..."
+                className="flex-1 bg-transparent text-sm font-mono text-ink placeholder:text-subtle-ink focus:outline-none"
+              />
+            </div>
 
- <div className="rounded-2xl bg-card p-3 text-xs flex justify-between">
- <span className="text-ink font-semibold">
- {matchedToken.quantity}x {matchedToken.itemName} (
- {matchedToken.portion})
- </span>
- <span className="text-muted-ink">
- {matchedToken.pickupSlot}
- </span>
- </div>
+            {tokens.length > 0 && (
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                {tokens.slice(0, 4).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTokenQuery(t.tokenCode)}
+                    className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold cursor-pointer border transition-colors ${
+                      tokenQuery === t.tokenCode
+                        ? "bg-cta text-cta-ink border-transparent"
+                        : "bg-elevated text-muted-ink border-line hover:text-ink"
+                    }`}
+                  >
+                    {t.tokenCode}
+                  </button>
+                ))}
+              </div>
+            )}
 
- <div className="grid grid-cols-2 gap-2">
- <button
- type="button"
- disabled={matchedToken.status === "collected"}
- onClick={() =>
- updateTokenStatus(matchedToken.id, "collected")
- }
- className="h-10 rounded-full bg-cta text-cta-ink font-bold text-xs hover:bg-cta hover:text-cta-ink disabled:opacity-40 cursor-pointer"
- >
- Redeem & Collect
- </button>
- <button
- type="button"
- disabled={
- matchedToken.status === "collected" ||
- matchedToken.status === "no-show"
- }
- onClick={() => updateTokenStatus(matchedToken.id, "no-show")}
- className="h-10 rounded-full bg-[#F43F5E]/15 text-[#F43F5E] font-bold text-xs hover:bg-[#F43F5E]/25 disabled:opacity-40 cursor-pointer"
- >
- Mark No-Show
- </button>
- </div>
- </div>
- ) : (
- <div className="rounded-3xl bg-elevated p-6 text-center text-xs text-muted-ink">
- <QrCode className="w-7 h-7 text-accent mx-auto mb-2" />
- Enter a token code above to verify student/faculty pickup.
- </div>
- )}
- </div>
- </section>
+            {matchedToken ? (
+              <div className="rounded-xl bg-elevated border border-line-strong p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-mono text-accent font-semibold">
+                      {matchedToken.tokenCode} • {matchedToken.counter}
+                    </p>
+                    <p className="font-display text-lg font-bold text-ink truncate mt-0.5">
+                      {matchedToken.customerName}
+                    </p>
+                    <p className="text-xs text-muted-ink">
+                      {matchedToken.quantity}× {matchedToken.itemName} (
+                      {matchedToken.portion})
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-accent text-accent-ink">
+                    {matchedToken.status}
+                  </span>
+                </div>
 
- {/* Bottom 2-Col Split: Active Counter Orders + Waste & Surplus Feed */}
- <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
- {/* Active Counter Orders */}
- <div className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4">
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-2.5">
- <span className="w-9 h-9 rounded-2xl bg-cta text-cta-ink flex items-center justify-center">
- <ShoppingCart className="w-4 h-4" />
- </span>
- <div>
- <h2 className="font-display text-xl font-bold text-ink">
- Live Counter Orders
- </h2>
- <p className="text-xs text-muted-ink">
- On-demand walk-in orders
- </p>
- </div>
- </div>
- <Link
- href="/counter-orders"
- className="text-xs font-bold text-accent hover:text-accent"
- >
- Open POS →
- </Link>
- </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={matchedToken.status === "collected"}
+                    onClick={() =>
+                      updateTokenStatus(matchedToken.id, "collected")
+                    }
+                    className="h-9 rounded-full bg-cta text-cta-ink font-bold text-xs hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                  >
+                    Collect Order
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      matchedToken.status === "collected" ||
+                      matchedToken.status === "no-show"
+                    }
+                    onClick={() => updateTokenStatus(matchedToken.id, "no-show")}
+                    className="h-9 rounded-full bg-[#F43F5E]/15 text-[#F43F5E] font-bold text-xs hover:bg-[#F43F5E]/25 disabled:opacity-40 cursor-pointer"
+                  >
+                    No-Show
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-elevated border border-line p-6 text-center text-xs text-muted-ink">
+                <QrCode className="w-6 h-6 text-accent mx-auto mb-2" />
+                Select a chip above or enter a token code to verify pickup.
+              </div>
+            )}
+          </div>
+        </section>
 
- <div className="space-y-2.5">
- {counterOrders.slice(0, 3).map((order) => (
- <div
- key={order.id}
- className="rounded-2xl bg-elevated border border-accent/15 p-3.5 flex flex-wrap items-center justify-between gap-3"
- >
- <div>
- <div className="flex items-center gap-2">
- <span className="font-mono text-xs font-bold text-accent">
- {order.orderNumber}
- </span>
- <span className="text-[11px] text-muted-ink">
- {order.createdAt}
- </span>
- </div>
- <p className="text-sm font-semibold text-ink mt-0.5">
- {order.items
- .map((i) => `${i.quantity}x ${i.name}`)
- .join(", ")}
- </p>
- </div>
+        {/* Bottom Compact Activity Row */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Counter Orders */}
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-4 h-4 text-accent" />
+                <h3 className="font-display text-lg font-bold text-ink">
+                  Walk-In Orders
+                </h3>
+              </div>
+              <Link
+                href="/counter-orders"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Open POS →
+              </Link>
+            </div>
 
- <div className="flex items-center gap-2">
- <span className="font-display font-bold text-base text-accent">
- ₹{order.totalAmount}
- </span>
- {order.status !== "collected" ? (
- <button
- type="button"
- onClick={() => advanceCounterOrder(order.id)}
- className="px-3.5 py-1.5 rounded-full bg-elevated hover:bg-accent text-accent hover:text-accent-ink text-xs font-bold transition-colors cursor-pointer"
- >
- {order.status === "preparing"
- ? "Mark Ready"
- : "Mark Collected"}
- </button>
- ) : (
- <span className="px-3 py-1 rounded-full bg-accent-soft text-accent text-[11px] font-bold">
- Collected
- </span>
- )}
- </div>
- </div>
- ))}
- </div>
- </div>
+            {counterOrders.length === 0 ? (
+              <p className="text-xs text-muted-ink py-4">
+                No walk-in orders recorded yet.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {counterOrders.slice(0, 3).map((order) => (
+                  <div
+                    key={order.id}
+                    className="rounded-xl bg-elevated border border-line p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] font-semibold text-accent">
+                        {order.orderNumber} • {order.createdAt}
+                      </p>
+                      <p className="text-xs font-semibold text-ink truncate mt-0.5">
+                        {order.items
+                          .map((i) => `${i.quantity}× ${i.name}`)
+                          .join(", ")}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-bold text-ink">
+                        ₹{order.totalAmount}
+                      </span>
+                      {order.status !== "collected" ? (
+                        <button
+                          type="button"
+                          onClick={() => advanceCounterOrder(order.id)}
+                          className="px-2.5 py-1 rounded-full bg-cta text-cta-ink text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                        >
+                          {order.status === "preparing" ? "Ready" : "Done"}
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-muted-ink">
+                          Served
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
- {/* Waste & Redistribution Log */}
- <div className="rounded-[2rem] bg-card border border-line p-5 sm:p-6 space-y-4">
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-2.5">
- <span className="w-9 h-9 rounded-2xl bg-accent text-accent-ink flex items-center justify-center">
- <Recycle className="w-4 h-4" />
- </span>
- <div>
- <h2 className="font-display text-xl font-bold text-ink">
- Leftovers, Waste & Redistribution
- </h2>
- <p className="text-xs text-muted-ink">
- Tracked separately against remaining stock
- </p>
- </div>
- </div>
- <Link
- href="/waste"
- className="text-xs font-bold text-accent hover:text-accent"
- >
- Log Entry →
- </Link>
- </div>
+          {/* Waste & Surplus */}
+          <div className="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Recycle className="w-4 h-4 text-accent" />
+                <h3 className="font-display text-lg font-bold text-ink">
+                  Waste &amp; Surplus Log
+                </h3>
+              </div>
+              <Link
+                href="/waste"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Log Entry →
+              </Link>
+            </div>
 
- <div className="space-y-2.5">
- {wasteRecords.slice(0, 2).map((w) => (
- <div
- key={w.id}
- className="rounded-2xl bg-elevated border border-[#F43F5E]/20 p-3.5 flex items-center justify-between gap-3"
- >
- <div>
- <p className="text-sm font-semibold text-ink">
- {w.itemName}
- </p>
- <p className="text-xs text-muted-ink capitalize">
- Reason: {w.reason.replace("_", " ")} • {w.recordedAt}
- </p>
- </div>
- <span className="px-3 py-1 rounded-full bg-[#F43F5E]/15 text-[#F43F5E] text-xs font-bold">
- -{w.quantity} {w.unit}
- </span>
- </div>
- ))}
- {redistributionRecords.slice(0, 1).map((r) => (
- <div
- key={r.id}
- className="rounded-2xl bg-elevated border border-line p-3.5 flex items-center justify-between gap-3"
- >
- <div>
- <p className="text-sm font-semibold text-ink">
- {r.itemName} → {r.destination}
- </p>
- <p className="text-xs text-muted-ink">
- Redistributed by {r.recordedBy}
- </p>
- </div>
- <span className="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold">
- +{r.quantity} {r.unit}
- </span>
- </div>
- ))}
- </div>
- </div>
- </section>
- </div>
- </KitchenShell>
- );
+            {wasteRecords.length === 0 && redistributionRecords.length === 0 ? (
+              <p className="text-xs text-muted-ink py-4">
+                No waste or redistribution entries logged yet.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {wasteRecords.slice(0, 2).map((w) => (
+                  <div
+                    key={w.id}
+                    className="rounded-xl bg-elevated border border-line p-3 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-ink truncate">
+                        {w.itemName}
+                      </p>
+                      <p className="text-[11px] text-muted-ink capitalize">
+                        {w.reason.replaceAll("_", " ")} • {w.recordedAt}
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F43F5E]/15 text-[#F43F5E] text-[11px] font-bold shrink-0">
+                      -{w.quantity} {w.unit}
+                    </span>
+                  </div>
+                ))}
+                {redistributionRecords.slice(0, 1).map((r) => (
+                  <div
+                    key={r.id}
+                    className="rounded-xl bg-elevated border border-line p-3 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-ink truncate">
+                        {r.itemName} → {r.destination}
+                      </p>
+                      <p className="text-[11px] text-muted-ink">
+                        Redistributed by {r.recordedBy}
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-[11px] font-bold shrink-0">
+                      +{r.quantity} {r.unit}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </KitchenShell>
+  );
 }

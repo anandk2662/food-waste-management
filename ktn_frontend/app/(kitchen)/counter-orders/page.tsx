@@ -201,7 +201,7 @@ export default function CounterOrdersPage() {
  <button
  type="button"
  onClick={handleCheckout}
- className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:bg-cta hover:text-cta-ink transition-colors cursor-pointer"
+ className="w-full h-12 rounded-full bg-cta text-cta-ink font-bold text-sm hover:opacity-90 transition-colors cursor-pointer"
  >
  Create Counter Order
  </button>

@@ -112,7 +112,7 @@ export default function ProductionPage() {
  </p>
  <Link
  href="/menus"
- className="inline-flex h-10 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs items-center hover:bg-cta hover:text-cta-ink"
+ className="inline-flex h-10 px-5 rounded-full bg-cta text-cta-ink font-bold text-xs items-center hover:opacity-90"
  >
  Go to Menus &amp; Slots
  </Link>
@@ -139,10 +139,7 @@ export default function ProductionPage() {
  >
  <div className="flex items-start justify-between gap-3">
  <div>
- <span
- style={{ backgroundColor: item.cardBg }}
- className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-[#09090B] mb-1.5"
- >
+ <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-elevated border border-line text-accent mb-1.5">
  {item.mealPeriod}
  </span>
  <h3 className="font-display text-2xl font-bold text-ink leading-tight">
