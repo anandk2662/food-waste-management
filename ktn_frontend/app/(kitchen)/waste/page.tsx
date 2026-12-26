@@ -85,10 +85,10 @@ export default function WasteRedistributionPage() {
             <Recycle className="w-3.5 h-3.5" />
             Leftovers, Waste & Surplus Tracking
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
             Waste & Redistribution Log
           </h2>
-          <p className="text-xs sm:text-sm text-[#B8AFA6] mt-1">
+          <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
             Wasted + redistributed quantities are validated strictly against
             each dish&apos;s remaining prepared stock.
           </p>
@@ -99,7 +99,7 @@ export default function WasteRedistributionPage() {
           {/* Record Waste Form */}
           <form
             onSubmit={handleWasteSubmit}
-            className="rounded-[2rem] bg-[#1C1814] border border-[#F43F5E]/30 p-5 sm:p-6 space-y-4"
+            className="rounded-[2rem] bg-[#141417] border border-[#F43F5E]/30 p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -107,10 +107,10 @@ export default function WasteRedistributionPage() {
                   <Trash2 className="w-5 h-5" />
                 </span>
                 <div>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                  <h3 className="font-display text-2xl font-bold text-white">
                     Record Waste
                   </h3>
-                  <p className="text-xs text-[#B8AFA6]">
+                  <p className="text-xs text-[#A1A1AA]">
                     {selectedWasteProd
                       ? `Remaining: ${getRemainingQty(selectedWasteProd)} ${selectedWasteProd.unit}`
                       : ""}
@@ -121,13 +121,13 @@ export default function WasteRedistributionPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Menu Item
                 </label>
                 <select
                   value={activeWasteItemId}
                   onChange={(e) => setWasteItemId(e.target.value)}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white focus:outline-none"
                 >
                   {production.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -137,7 +137,7 @@ export default function WasteRedistributionPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Quantity
                 </label>
                 <input
@@ -145,13 +145,13 @@ export default function WasteRedistributionPage() {
                   min={1}
                   value={wasteQty}
                   onChange={(e) => setWasteQty(Number(e.target.value))}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm font-bold text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm font-bold text-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+              <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                 Waste Reason
               </label>
               <div className="flex flex-wrap gap-2">
@@ -162,8 +162,8 @@ export default function WasteRedistributionPage() {
                     onClick={() => setWasteReason(r.id)}
                     className={`px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                       wasteReason === r.id
-                        ? "bg-[#F43F5E] text-[#FAF6F0]"
-                        : "bg-[#120F0D] text-[#D6CFC7] hover:text-[#FAF6F0]"
+                        ? "bg-[#F43F5E] text-white"
+                        : "bg-[#0B0B0D] text-[#E4E4E7] hover:text-white"
                     }`}
                   >
                     {r.label}
@@ -174,7 +174,7 @@ export default function WasteRedistributionPage() {
 
             <button
               type="submit"
-              className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#F43F5E] hover:text-white transition-colors cursor-pointer"
+              className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#F43F5E] hover:text-white transition-colors cursor-pointer"
             >
               Save Waste Record
             </button>
@@ -183,17 +183,17 @@ export default function WasteRedistributionPage() {
           {/* Record Surplus Redistribution Form */}
           <form
             onSubmit={handleRedistSubmit}
-            className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-5 sm:p-6 space-y-4"
+            className="rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center gap-2.5">
               <span className="w-10 h-10 rounded-2xl bg-[#F97316]/20 text-[#F97316] flex items-center justify-center">
                 <HeartHandshake className="w-5 h-5" />
               </span>
               <div>
-                <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                <h3 className="font-display text-2xl font-bold text-white">
                   Redistribute Surplus
                 </h3>
-                <p className="text-xs text-[#B8AFA6]">
+                <p className="text-xs text-[#A1A1AA]">
                   {selectedRedProd
                     ? `Remaining: ${getRemainingQty(selectedRedProd)} ${selectedRedProd.unit}`
                     : ""}
@@ -203,13 +203,13 @@ export default function WasteRedistributionPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Menu Item
                 </label>
                 <select
                   value={activeRedItemId}
                   onChange={(e) => setRedItemId(e.target.value)}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white focus:outline-none"
                 >
                   {production.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -219,7 +219,7 @@ export default function WasteRedistributionPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Quantity
                 </label>
                 <input
@@ -227,13 +227,13 @@ export default function WasteRedistributionPage() {
                   min={1}
                   value={redQty}
                   onChange={(e) => setRedQty(Number(e.target.value))}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm font-bold text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm font-bold text-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+              <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                 Redistribution Destination
               </label>
               <input
@@ -241,13 +241,13 @@ export default function WasteRedistributionPage() {
                 value={redDestination}
                 onChange={(e) => setRedDestination(e.target.value)}
                 required
-                className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-4 text-sm text-[#FAF6F0] focus:outline-none"
+                className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-4 text-sm text-white focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full h-12 rounded-full bg-[#FDE68A] text-[#0F0D0B] font-bold text-sm hover:bg-[#F97316] transition-colors cursor-pointer"
+              className="w-full h-12 rounded-full bg-[#FDE68A] text-[#09090B] font-bold text-sm hover:bg-[#F97316] transition-colors cursor-pointer"
             >
               Record Surplus Redistribution
             </button>
@@ -256,18 +256,18 @@ export default function WasteRedistributionPage() {
 
         {/* History Lists */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 space-y-3">
-            <h3 className="font-display text-xl font-bold text-[#FAF6F0]">
+          <div className="rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 space-y-3">
+            <h3 className="font-display text-xl font-bold text-white">
               Recent Waste Entries
             </h3>
             {wasteRecords.map((w) => (
               <div
                 key={w.id}
-                className="rounded-2xl bg-[#120F0D] p-3.5 flex items-center justify-between"
+                className="rounded-2xl bg-[#0B0B0D] p-3.5 flex items-center justify-between"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#FAF6F0]">{w.itemName}</p>
-                  <p className="text-xs text-[#B8AFA6] capitalize">
+                  <p className="text-sm font-bold text-white">{w.itemName}</p>
+                  <p className="text-xs text-[#A1A1AA] capitalize">
                     {w.reason.replace("_", " ")} • {w.recordedBy} •{" "}
                     {w.recordedAt}
                   </p>
@@ -279,20 +279,20 @@ export default function WasteRedistributionPage() {
             ))}
           </div>
 
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 space-y-3">
-            <h3 className="font-display text-xl font-bold text-[#FAF6F0]">
+          <div className="rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 space-y-3">
+            <h3 className="font-display text-xl font-bold text-white">
               Redistributed Surplus Entries
             </h3>
             {redistributionRecords.map((r) => (
               <div
                 key={r.id}
-                className="rounded-2xl bg-[#120F0D] p-3.5 flex items-center justify-between"
+                className="rounded-2xl bg-[#0B0B0D] p-3.5 flex items-center justify-between"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#FAF6F0]">
+                  <p className="text-sm font-bold text-white">
                     {r.itemName} → {r.destination}
                   </p>
-                  <p className="text-xs text-[#B8AFA6]">
+                  <p className="text-xs text-[#A1A1AA]">
                     {r.recordedBy} • {r.recordedAt}
                   </p>
                 </div>

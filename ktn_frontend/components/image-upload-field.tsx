@@ -45,7 +45,7 @@ export function ImageUploadField({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label className="block text-xs font-semibold text-[#B8AFA6]">
+        <label className="block text-xs font-semibold text-[#A1A1AA]">
           {label}
         </label>
         <span className="text-[10px] font-medium text-[#F59E0B]">
@@ -55,7 +55,7 @@ export function ImageUploadField({
 
       <div className="flex items-center gap-3">
         {value ? (
-          <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#F97316]/35 bg-[#120F0D] shrink-0">
+          <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#F97316]/35 bg-[#0B0B0D] shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={value}
@@ -76,7 +76,7 @@ export function ImageUploadField({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="w-16 h-16 rounded-2xl border border-dashed border-[#F97316]/45 bg-[#120F0D] hover:bg-[#29221B] text-[#F97316] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-60"
+            className="w-16 h-16 rounded-2xl border border-dashed border-[#F97316]/45 bg-[#0B0B0D] hover:bg-[#202024] text-[#F97316] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer disabled:opacity-60"
           >
             {uploading ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -95,7 +95,7 @@ export function ImageUploadField({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-3 text-xs text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none focus:border-[#F97316]"
+            className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-white/12 px-3 text-xs text-white placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]"
           />
           <div className="flex items-center justify-between gap-2">
             <button

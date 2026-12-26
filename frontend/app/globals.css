@@ -13,17 +13,17 @@
   --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Espresso Dark & Burnt Saffron Tokens */
-  --color-espresso-950: #0f0d0b;
-  --color-espresso-900: #161310;
-  --color-espresso-850: #1c1814;
-  --color-espresso-800: #29221b;
-  --color-espresso-700: #3a3026;
+  /* Obsidian Black, Crisp White & Burnt Saffron Tokens */
+  --color-obsidian-950: #09090B;
+  --color-obsidian-900: #111114;
+  --color-obsidian-850: #141417;
+  --color-obsidian-800: #202024;
+  --color-obsidian-700: #27272A;
   --color-saffron-500: #f97316;
   --color-amber-400: #f59e0b;
-  --color-cream-100: #faf6f0;
+  --color-pure-white: #FFFFFF;
   --color-cream-200: #fde68a;
-  --color-taupe-400: #b8afa6;
+  --color-zinc-400: #A1A1AA;
   --color-rose-500: #f43f5e;
 
   --color-ring: var(--ring);
@@ -51,23 +51,23 @@
 }
 
 :root {
-  --background: #0f0d0b;
-  --foreground: #faf6f0;
-  --card: #1c1814;
-  --card-foreground: #faf6f0;
-  --popover: #221d18;
-  --popover-foreground: #faf6f0;
+  --background: #09090B;
+  --foreground: #FFFFFF;
+  --card: #141417;
+  --card-foreground: #FFFFFF;
+  --popover: #18181B;
+  --popover-foreground: #FFFFFF;
   --primary: #f97316;
-  --primary-foreground: #0f0d0b;
-  --secondary: #29221b;
+  --primary-foreground: #09090B;
+  --secondary: #202024;
   --secondary-foreground: #fde68a;
-  --muted: #181411;
-  --muted-foreground: #b8afa6;
+  --muted: #121215;
+  --muted-foreground: #A1A1AA;
   --accent: #f59e0b;
-  --accent-foreground: #0f0d0b;
+  --accent-foreground: #09090B;
   --destructive: #f43f5e;
-  --border: rgba(250, 246, 240, 0.1);
-  --input: rgba(245, 158, 11, 0.22);
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.14);
   --ring: #f97316;
   --radius: 1rem;
 }
@@ -78,11 +78,11 @@
   }
   html {
     @apply font-sans scroll-smooth;
-    background-color: #0f0d0b;
-    color: #faf6f0;
+    background-color: #09090B;
+    color: #FFFFFF;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#F97316] selection:text-[#0F0D0B];
+    @apply bg-background text-foreground antialiased selection:bg-[#F97316] selection:text-[#09090B];
   }
 }
 

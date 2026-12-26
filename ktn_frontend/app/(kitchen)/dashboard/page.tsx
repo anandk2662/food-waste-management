@@ -77,9 +77,9 @@ export default function KitchenDashboardPage() {
         <FadeInView>
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Pale Lime Hero Card */}
-            <SpotlightSurface className="rounded-[1.75rem] bg-[#FAF6F0] text-[#0F0D0B] p-5 flex flex-col justify-between shadow-lg">
+            <SpotlightSurface className="rounded-[1.75rem] bg-white text-[#09090B] p-5 flex flex-col justify-between shadow-lg">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#29221B]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#202024]">
                   Actual Pre-Orders
                 </span>
                 <ClipboardList className="w-5 h-5 text-[#EA580C]" />
@@ -88,36 +88,36 @@ export default function KitchenDashboardPage() {
                 <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
                   {totalPreorders}
                 </p>
-                <p className="text-xs font-semibold text-[#29221B]/80 mt-1.5">
+                <p className="text-xs font-semibold text-[#202024]/80 mt-1.5">
                   Live pre-paid confirmed demand
                 </p>
               </div>
             </SpotlightSurface>
 
             {/* Card 2: Sage Card */}
-            <SpotlightSurface className="rounded-[1.75rem] bg-[#FAF6F0] text-[#0F0D0B] p-5 flex flex-col justify-between shadow-lg">
+            <SpotlightSurface className="rounded-[1.75rem] bg-white text-[#09090B] p-5 flex flex-col justify-between shadow-lg">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#29221B]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#202024]">
                   Prepared / Left
                 </span>
-                <Utensils className="w-5 h-5 text-[#29221B]" />
+                <Utensils className="w-5 h-5 text-[#202024]" />
               </div>
               <div className="mt-3">
                 <p className="font-display text-4xl sm:text-5xl font-bold leading-none">
                   {totalPrepared}
-                  <span className="text-2xl text-[#9A3412]">
+                  <span className="text-2xl text-[#EA580C]">
                     {" "}
                     / {totalRemaining}
                   </span>
                 </p>
-                <p className="text-xs font-semibold text-[#29221B]/80 mt-1.5">
+                <p className="text-xs font-semibold text-[#202024]/80 mt-1.5">
                   Remaining stock ready for counter/pickup
                 </p>
               </div>
             </SpotlightSurface>
 
             {/* Card 3: Dark Forest Surface */}
-            <SpotlightSurface className="rounded-[1.75rem] bg-[#1C1814] border border-[#F97316]/25 p-5 flex flex-col justify-between">
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#141417] border border-[#F97316]/25 p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                   Total Served
@@ -125,17 +125,17 @@ export default function KitchenDashboardPage() {
                 <CheckCircle2 className="w-5 h-5 text-[#F97316]" />
               </div>
               <div className="mt-3">
-                <p className="font-display text-4xl sm:text-5xl font-bold text-[#FAF6F0] leading-none">
+                <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
                   {totalServed}
                 </p>
-                <p className="text-xs text-[#B8AFA6] mt-1.5">
+                <p className="text-xs text-[#A1A1AA] mt-1.5">
                   Pre-order pickups + counter walk-ins
                 </p>
               </div>
             </SpotlightSurface>
 
             {/* Card 4: Waste & Surplus */}
-            <SpotlightSurface className="rounded-[1.75rem] bg-[#1C1814] border border-[#F97316]/25 p-5 flex flex-col justify-between">
+            <SpotlightSurface className="rounded-[1.75rem] bg-[#141417] border border-[#F97316]/25 p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
                   Waste Rate
@@ -143,10 +143,10 @@ export default function KitchenDashboardPage() {
                 <TrendingDown className="w-5 h-5 text-[#F97316]" />
               </div>
               <div className="mt-3">
-                <p className="font-display text-4xl sm:text-5xl font-bold text-[#FAF6F0] leading-none">
+                <p className="font-display text-4xl sm:text-5xl font-bold text-white leading-none">
                   {wasteRate}%
                 </p>
-                <p className="text-xs text-[#B8AFA6] mt-1.5">
+                <p className="text-xs text-[#A1A1AA] mt-1.5">
                   {totalWaste} wasted • {totalRedistributed} redistributed
                 </p>
               </div>
@@ -157,20 +157,20 @@ export default function KitchenDashboardPage() {
         {/* Main 12-Col Desktop Workspace */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Left 7 Cols: Current Demand & Prep Table */}
-          <div className="xl:col-span-7 rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
+          <div className="xl:col-span-7 rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                <h2 className="font-display text-2xl font-bold text-white">
                   Current Demand by Item & Portion
                 </h2>
-                <p className="text-xs text-[#B8AFA6]">
+                <p className="text-xs text-[#A1A1AA]">
                   Actual pre-orders grouped by Half / Regular / Large vs
                   prepared quantity
                 </p>
               </div>
               <Link
                 href="/production"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] px-4 py-2 text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#202024] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#09090B] px-4 py-2 text-xs font-bold transition-colors"
               >
                 <span>Update Prep</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export default function KitchenDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[540px]">
                 <thead>
-                  <tr className="border-b border-[#F97316]/15 text-[11px] uppercase tracking-wider text-[#B8AFA6]">
+                  <tr className="border-b border-[#F97316]/15 text-[11px] uppercase tracking-wider text-[#A1A1AA]">
                     <th className="py-2.5 pr-3">Menu Item</th>
                     <th className="py-2.5 px-2 text-center">H / R / L</th>
                     <th className="py-2.5 px-2 text-right">Pre-Orders</th>
@@ -193,7 +193,7 @@ export default function KitchenDashboardPage() {
                     const preTotal = getTotalPreorders(item);
                     const rem = getRemainingQty(item);
                     return (
-                      <tr key={item.id} className="hover:bg-[#29221B]/60">
+                      <tr key={item.id} className="hover:bg-[#202024]/60">
                         <td className="py-3 pr-3">
                           <div className="flex items-center gap-2.5">
                             <span
@@ -201,24 +201,24 @@ export default function KitchenDashboardPage() {
                               className="w-3 h-3 rounded-full shrink-0"
                             />
                             <div>
-                              <p className="font-semibold text-[#FAF6F0]">
+                              <p className="font-semibold text-white">
                                 {item.name}
                               </p>
-                              <p className="text-[11px] text-[#B8AFA6] capitalize">
+                              <p className="text-[11px] text-[#A1A1AA] capitalize">
                                 {item.mealPeriod} • Counter:{" "}
                                 {item.servedCounter}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center font-mono text-xs text-[#D6CFC7]">
+                        <td className="py-3 px-2 text-center font-mono text-xs text-[#E4E4E7]">
                           {item.preorderHalf} / {item.preorderRegular} /{" "}
                           {item.preorderLarge}
                         </td>
                         <td className="py-3 px-2 text-right font-display text-lg font-bold text-[#FDE68A]">
                           {preTotal}
                         </td>
-                        <td className="py-3 px-2 text-right font-semibold text-[#FAF6F0]">
+                        <td className="py-3 px-2 text-right font-semibold text-white">
                           {item.actualPreparedQty}
                         </td>
                         <td className="py-3 pl-2 text-right">
@@ -241,13 +241,13 @@ export default function KitchenDashboardPage() {
           </div>
 
           {/* Right 5 Cols: Instant Token Verification */}
-          <div className="xl:col-span-5 rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
+          <div className="xl:col-span-5 rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                <h2 className="font-display text-2xl font-bold text-white">
                   Quick Token Verify
                 </h2>
-                <p className="text-xs text-[#B8AFA6]">
+                <p className="text-xs text-[#A1A1AA]">
                   Validate QR token & redeem at counter
                 </p>
               </div>
@@ -259,14 +259,14 @@ export default function KitchenDashboardPage() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-2 rounded-full bg-[#120F0D] border border-[#F97316]/25 px-4 h-12">
+            <div className="flex items-center gap-2 rounded-full bg-[#0B0B0D] border border-[#F97316]/25 px-4 h-12">
               <Search className="w-4 h-4 text-[#F97316] shrink-0" />
               <input
                 type="text"
                 value={tokenQuery}
                 onChange={(e) => setTokenQuery(e.target.value)}
                 placeholder="Scan or type FWR-LCH-4829..."
-                className="flex-1 bg-transparent text-sm font-mono text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none"
+                className="flex-1 bg-transparent text-sm font-mono text-white placeholder:text-[#71717A] focus:outline-none"
               />
             </div>
 
@@ -279,8 +279,8 @@ export default function KitchenDashboardPage() {
                   onClick={() => setTokenQuery(t.tokenCode)}
                   className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-bold cursor-pointer ${
                     tokenQuery === t.tokenCode
-                      ? "bg-[#F97316] text-[#0F0D0B]"
-                      : "bg-[#120F0D] text-[#B8AFA6] hover:text-[#FAF6F0]"
+                      ? "bg-[#F97316] text-[#09090B]"
+                      : "bg-[#0B0B0D] text-[#A1A1AA] hover:text-white"
                   }`}
                 >
                   {t.tokenCode}
@@ -289,30 +289,30 @@ export default function KitchenDashboardPage() {
             </div>
 
             {matchedToken ? (
-              <div className="rounded-3xl bg-[#120F0D] border border-[#F97316]/30 p-4 space-y-3">
+              <div className="rounded-3xl bg-[#0B0B0D] border border-[#F97316]/30 p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="text-[11px] font-mono text-[#F97316] font-bold">
                       {matchedToken.tokenCode} • {matchedToken.counter}
                     </span>
-                    <h3 className="font-display text-xl font-bold text-[#FAF6F0] mt-0.5">
+                    <h3 className="font-display text-xl font-bold text-white mt-0.5">
                       {matchedToken.customerName}
                     </h3>
-                    <p className="text-xs text-[#B8AFA6] capitalize">
+                    <p className="text-xs text-[#A1A1AA] capitalize">
                       {matchedToken.customerRole} • {matchedToken.institutionalId}
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-[#FDE68A] text-[#0F0D0B]">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-[#FDE68A] text-[#09090B]">
                     {matchedToken.status}
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-[#1C1814] p-3 text-xs flex justify-between">
-                  <span className="text-[#FAF6F0] font-semibold">
+                <div className="rounded-2xl bg-[#141417] p-3 text-xs flex justify-between">
+                  <span className="text-white font-semibold">
                     {matchedToken.quantity}x {matchedToken.itemName} (
                     {matchedToken.portion})
                   </span>
-                  <span className="text-[#B8AFA6]">
+                  <span className="text-[#A1A1AA]">
                     {matchedToken.pickupSlot}
                   </span>
                 </div>
@@ -324,7 +324,7 @@ export default function KitchenDashboardPage() {
                     onClick={() =>
                       updateTokenStatus(matchedToken.id, "collected")
                     }
-                    className="h-10 rounded-full bg-white text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A] disabled:opacity-40 cursor-pointer"
+                    className="h-10 rounded-full bg-white text-[#09090B] font-bold text-xs hover:bg-[#FDE68A] disabled:opacity-40 cursor-pointer"
                   >
                     Redeem & Collect
                   </button>
@@ -342,7 +342,7 @@ export default function KitchenDashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-3xl bg-[#120F0D] p-6 text-center text-xs text-[#B8AFA6]">
+              <div className="rounded-3xl bg-[#0B0B0D] p-6 text-center text-xs text-[#A1A1AA]">
                 <QrCode className="w-7 h-7 text-[#F97316] mx-auto mb-2" />
                 Enter a token code above to verify student/faculty pickup.
               </div>
@@ -353,17 +353,17 @@ export default function KitchenDashboardPage() {
         {/* Bottom 2-Col Split: Active Counter Orders + Waste & Surplus Feed */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Active Counter Orders */}
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
+          <div className="rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-2xl bg-[#F97316] text-[#0F0D0B] flex items-center justify-center">
+                <span className="w-9 h-9 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center">
                   <ShoppingCart className="w-4 h-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-[#FAF6F0]">
+                  <h2 className="font-display text-xl font-bold text-white">
                     Live Counter Orders
                   </h2>
-                  <p className="text-xs text-[#B8AFA6]">
+                  <p className="text-xs text-[#A1A1AA]">
                     On-demand walk-in orders
                   </p>
                 </div>
@@ -380,18 +380,18 @@ export default function KitchenDashboardPage() {
               {counterOrders.slice(0, 3).map((order) => (
                 <div
                   key={order.id}
-                  className="rounded-2xl bg-[#120F0D] border border-[#F97316]/15 p-3.5 flex flex-wrap items-center justify-between gap-3"
+                  className="rounded-2xl bg-[#0B0B0D] border border-[#F97316]/15 p-3.5 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-bold text-[#FDE68A]">
                         {order.orderNumber}
                       </span>
-                      <span className="text-[11px] text-[#B8AFA6]">
+                      <span className="text-[11px] text-[#A1A1AA]">
                         {order.createdAt}
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-[#FAF6F0] mt-0.5">
+                    <p className="text-sm font-semibold text-white mt-0.5">
                       {order.items
                         .map((i) => `${i.quantity}x ${i.name}`)
                         .join(", ")}
@@ -406,7 +406,7 @@ export default function KitchenDashboardPage() {
                       <button
                         type="button"
                         onClick={() => advanceCounterOrder(order.id)}
-                        className="px-3.5 py-1.5 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] text-xs font-bold transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[#202024] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
                       >
                         {order.status === "preparing"
                           ? "Mark Ready"
@@ -424,17 +424,17 @@ export default function KitchenDashboardPage() {
           </div>
 
           {/* Waste & Redistribution Log */}
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
+          <div className="rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-2xl bg-[#FDE68A] text-[#0F0D0B] flex items-center justify-center">
+                <span className="w-9 h-9 rounded-2xl bg-[#FDE68A] text-[#09090B] flex items-center justify-center">
                   <Recycle className="w-4 h-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-[#FAF6F0]">
+                  <h2 className="font-display text-xl font-bold text-white">
                     Leftovers, Waste & Redistribution
                   </h2>
-                  <p className="text-xs text-[#B8AFA6]">
+                  <p className="text-xs text-[#A1A1AA]">
                     Tracked separately against remaining stock
                   </p>
                 </div>
@@ -451,13 +451,13 @@ export default function KitchenDashboardPage() {
               {wasteRecords.slice(0, 2).map((w) => (
                 <div
                   key={w.id}
-                  className="rounded-2xl bg-[#120F0D] border border-[#F43F5E]/20 p-3.5 flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-[#0B0B0D] border border-[#F43F5E]/20 p-3.5 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#FAF6F0]">
+                    <p className="text-sm font-semibold text-white">
                       {w.itemName}
                     </p>
-                    <p className="text-xs text-[#B8AFA6] capitalize">
+                    <p className="text-xs text-[#A1A1AA] capitalize">
                       Reason: {w.reason.replace("_", " ")} • {w.recordedAt}
                     </p>
                   </div>
@@ -469,13 +469,13 @@ export default function KitchenDashboardPage() {
               {redistributionRecords.slice(0, 1).map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-2xl bg-[#120F0D] border border-[#F97316]/25 p-3.5 flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 p-3.5 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#FAF6F0]">
+                    <p className="text-sm font-semibold text-white">
                       {r.itemName} → {r.destination}
                     </p>
-                    <p className="text-xs text-[#B8AFA6]">
+                    <p className="text-xs text-[#A1A1AA]">
                       Redistributed by {r.recordedBy}
                     </p>
                   </div>

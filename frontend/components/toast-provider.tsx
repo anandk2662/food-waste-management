@@ -87,10 +87,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               role="status"
               className={`pointer-events-auto rounded-3xl p-3.5 pr-3 backdrop-blur-xl shadow-2xl border flex items-start gap-3 animate-in fade-in slide-in-from-top-3 duration-200 ${
                 isError
-                  ? "bg-[#241315]/95 border-[#F43F5E]/45 text-[#FAF6F0]"
+                  ? "bg-[#1A0B0E]/95 border-[#F43F5E]/45 text-white"
                   : isSuccess
-                  ? "bg-[#1C1814]/95 border-[#F97316]/50 text-[#FAF6F0]"
-                  : "bg-[#1C1814]/95 border-[#F59E0B]/40 text-[#FAF6F0]"
+                  ? "bg-[#141417]/95 border-[#F97316]/50 text-white"
+                  : "bg-[#141417]/95 border-[#F59E0B]/40 text-white"
               }`}
             >
               <span
@@ -98,8 +98,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   isError
                     ? "bg-[#F43F5E] text-white"
                     : isSuccess
-                    ? "bg-[#F97316] text-[#0F0D0B]"
-                    : "bg-[#FDE68A] text-[#0F0D0B]"
+                    ? "bg-[#F97316] text-[#09090B]"
+                    : "bg-[#FDE68A] text-[#09090B]"
                 }`}
               >
                 {isError ? (
@@ -119,13 +119,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                         ? "text-[#FDA4AF]"
                         : isSuccess
                         ? "text-[#FDE68A]"
-                        : "text-[#FAF6F0]"
+                        : "text-white"
                     }`}
                   >
                     {toast.title}
                   </p>
                 )}
-                <p className="text-xs text-[#D6CFC7] leading-snug mt-0.5 break-words">
+                <p className="text-xs text-[#E4E4E7] leading-snug mt-0.5 break-words">
                   {toast.message}
                 </p>
               </div>
@@ -134,7 +134,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-[#B8AFA6] hover:text-white transition-colors shrink-0 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-[#A1A1AA] hover:text-white transition-colors shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

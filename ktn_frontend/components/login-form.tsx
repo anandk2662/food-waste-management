@@ -98,24 +98,24 @@ export function LoginForm({ className = "" }: { className?: string }) {
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
       <SpotlightSurface
-        className={`rounded-[2rem] bg-[#1C1814]/95 backdrop-blur-xl border border-[#FAF6F0]/12 p-6 sm:p-8 shadow-2xl ${className}`}
+        className={`rounded-[2rem] bg-[#141417]/95 backdrop-blur-xl border border-white/12 p-6 sm:p-8 shadow-2xl ${className}`}
       >
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#0F0D0B] flex items-center justify-center shadow-[0_8px_22px_rgba(249,115,22,0.3)]">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#09090B] flex items-center justify-center shadow-[0_8px_22px_rgba(249,115,22,0.3)]">
             <ChefHat className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FAF6F0] leading-none">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white leading-none">
               Saffron Ops Console
             </h1>
-            <p className="text-xs text-[#B8AFA6] mt-1">
+            <p className="text-xs text-[#A1A1AA] mt-1">
               Select your operational role &amp; sign in
             </p>
           </div>
         </div>
 
         {/* 3-Way Portal State Switcher (does not prefill credentials) */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#120F0D] border border-[#FAF6F0]/10 mb-6">
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#0B0B0D] border border-white/10 mb-6">
           {PORTAL_OPTIONS.map((opt) => {
             const Icon = opt.icon;
             const active = portalState === opt.id;
@@ -127,9 +127,9 @@ export function LoginForm({ className = "" }: { className?: string }) {
                 className={`h-10 rounded-full text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer px-2 ${
                   active
                     ? opt.id === "admin"
-                      ? "bg-[#FDE68A] text-[#0F0D0B] shadow"
-                      : "bg-[#F97316] text-[#0F0D0B] shadow"
-                    : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                      ? "bg-[#FDE68A] text-[#09090B] shadow"
+                      : "bg-[#F97316] text-[#09090B] shadow"
+                    : "text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -143,7 +143,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
           <div>
             <label
               htmlFor="staff-id"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#B8AFA6] mb-2"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-2"
             >
               Staff Institutional ID or Email
             </label>
@@ -155,7 +155,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
               onChange={(e) => setStaffId(e.target.value)}
               placeholder={activePortal.placeholder}
               required
-              className="w-full h-12 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 px-4 text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none focus:border-[#F97316]"
+              className="w-full h-12 rounded-2xl bg-[#0B0B0D] border border-white/12 px-4 text-sm text-white placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]"
             />
           </div>
 
@@ -163,7 +163,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
             <div className="flex items-center justify-between mb-2">
               <label
                 htmlFor="staff-password"
-                className="block text-xs font-semibold uppercase tracking-wider text-[#B8AFA6]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]"
               >
                 Password
               </label>
@@ -180,13 +180,13 @@ export function LoginForm({ className = "" }: { className?: string }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 required
-                className="w-full h-12 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 pl-4 pr-11 text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none focus:border-[#F97316]"
+                className="w-full h-12 rounded-2xl bg-[#0B0B0D] border border-white/12 pl-4 pr-11 text-sm text-white placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-2 w-8 h-8 rounded-full flex items-center justify-center text-[#B8AFA6] hover:text-[#FDE68A] hover:bg-[#29221B] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-2 w-8 h-8 rounded-full flex items-center justify-center text-[#A1A1AA] hover:text-[#FDE68A] hover:bg-[#202024] transition-colors cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -200,7 +200,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-13 mt-2 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#FDE68A] active:scale-[0.99] transition-all cursor-pointer shadow-lg disabled:opacity-60"
+            className="w-full h-13 mt-2 rounded-full bg-white text-[#09090B] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#FDE68A] active:scale-[0.99] transition-all cursor-pointer shadow-lg disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -216,7 +216,7 @@ export function LoginForm({ className = "" }: { className?: string }) {
           </button>
         </form>
 
-        <p className="mt-5 pt-4 border-t border-[#FAF6F0]/10 text-center text-[11px] text-[#B8AFA6]">
+        <p className="mt-5 pt-4 border-t border-white/10 text-center text-[11px] text-[#A1A1AA]">
           Staff &amp; counter accounts are provisioned by Canteen Admins in{" "}
           <span className="text-[#FDE68A] font-semibold">Users &amp; Staff</span>.
         </p>

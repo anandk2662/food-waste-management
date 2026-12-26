@@ -196,14 +196,14 @@ export default function StudentMenuPage() {
                 <UtensilsCrossed className="w-3.5 h-3.5" />
                 Live Kitchen Selection
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5 leading-none">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5 leading-none">
                 {activeDateLabel === "Today"
                   ? "Today's Fresh Menu"
                   : activeDateLabel === "Tomorrow"
                   ? "Tomorrow's Menu"
                   : activeDateLabel}
               </h2>
-              <p className="text-xs text-[#B8AFA6] mt-1.5">
+              <p className="text-xs text-[#A1A1AA] mt-1.5">
                 {filteredItems.length} in-stock dish
                 {filteredItems.length === 1 ? "" : "es"} ready for pre-paid pickup
               </p>
@@ -213,14 +213,14 @@ export default function StudentMenuPage() {
               <button
                 type="button"
                 onClick={() => void refreshLiveData()}
-                className="w-9 h-9 rounded-full bg-[#1C1814] border border-[#FAF6F0]/12 flex items-center justify-center text-[#F59E0B] hover:bg-[#29221B] cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full bg-[#141417] border border-white/12 flex items-center justify-center text-[#F59E0B] hover:bg-[#202024] cursor-pointer shrink-0"
                 title="Refresh menus"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${loadingData ? "animate-spin" : ""}`}
                 />
               </button>
-              <div className="inline-flex rounded-full bg-[#1C1814] border border-[#FAF6F0]/12 p-1 overflow-x-auto no-scrollbar max-w-full">
+              <div className="inline-flex rounded-full bg-[#141417] border border-white/12 p-1 overflow-x-auto no-scrollbar max-w-full">
                 {dateTabs.slice(0, 4).map((tab) => (
                   <button
                     key={tab.date}
@@ -228,8 +228,8 @@ export default function StudentMenuPage() {
                     onClick={() => setSelectedDate(tab.date)}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 ${
                       activeDate === tab.date
-                        ? "bg-[#FAF6F0] text-[#0F0D0B] shadow"
-                        : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                        ? "bg-white text-[#09090B] shadow"
+                        : "text-[#A1A1AA] hover:text-white"
                     }`}
                   >
                     <CalendarDays className="w-3 h-3" />
@@ -242,8 +242,8 @@ export default function StudentMenuPage() {
                     onClick={() => setSelectedDate("all")}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                       activeDate === "all"
-                        ? "bg-[#F97316] text-[#0F0D0B]"
-                        : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                        ? "bg-[#F97316] text-[#09090B]"
+                        : "text-[#A1A1AA] hover:text-white"
                     }`}
                   >
                     All ({dateTabs.length})
@@ -271,8 +271,8 @@ export default function StudentMenuPage() {
                   }
                   className={`shrink-0 min-w-[205px] sm:min-w-[230px] rounded-2xl p-3.5 text-left border transition-all cursor-pointer ${
                     selected
-                      ? "bg-[#29221B] border-[#F97316] shadow-lg"
-                      : "bg-[#1C1814] border-[#FAF6F0]/10 hover:border-[#F97316]/45"
+                      ? "bg-[#202024] border-[#F97316] shadow-lg"
+                      : "bg-[#141417] border-white/10 hover:border-[#F97316]/45"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -282,17 +282,17 @@ export default function StudentMenuPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         isClosing
-                          ? "bg-[#FDE68A] text-[#0F0D0B] animate-pulse"
+                          ? "bg-[#FDE68A] text-[#09090B] animate-pulse"
                           : "bg-[#F97316]/20 text-[#FDBA74]"
                       }`}
                     >
                       {isClosing ? "Closing Soon" : "Open"}
                     </span>
                   </div>
-                  <p className="text-sm font-display font-bold text-[#FAF6F0] truncate mt-1">
+                  <p className="text-sm font-display font-bold text-white truncate mt-1">
                     {m.title}
                   </p>
-                  <p className="text-[11px] text-[#B8AFA6] mt-1 flex items-center gap-1">
+                  <p className="text-[11px] text-[#A1A1AA] mt-1 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-[#F97316]" />
                     {m.cutoffRemaining}
                   </p>
@@ -305,14 +305,14 @@ export default function StudentMenuPage() {
         {/* Search + Dietary & Surplus Chips */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 flex items-center gap-2.5 rounded-full bg-[#1C1814] border border-[#FAF6F0]/12 px-4 h-11 focus-within:border-[#F97316]">
+            <div className="flex-1 flex items-center gap-2.5 rounded-full bg-[#141417] border border-white/12 px-4 h-11 focus-within:border-[#F97316]">
               <Search className="w-4 h-4 text-[#F97316] shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search dishes, bowls, brews, protein..."
-                className="flex-1 bg-transparent text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none min-w-0"
+                className="flex-1 bg-transparent text-sm text-white placeholder:text-[#71717A] focus:outline-none min-w-0"
               />
             </div>
 
@@ -325,8 +325,8 @@ export default function StudentMenuPage() {
                     onClick={() => setPeriod(tab.id)}
                     className={`shrink-0 h-11 px-4 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       period === tab.id
-                        ? "bg-[#FAF6F0] text-[#0F0D0B] shadow"
-                        : "bg-[#1C1814] text-[#B8AFA6] hover:bg-[#29221B] border border-[#FAF6F0]/10"
+                        ? "bg-white text-[#09090B] shadow"
+                        : "bg-[#141417] text-[#A1A1AA] hover:bg-[#202024] border border-white/10"
                     }`}
                   >
                     {tab.label}
@@ -364,9 +364,9 @@ export default function StudentMenuPage() {
                   className={`shrink-0 h-8 px-3.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border transition-colors cursor-pointer ${
                     active
                       ? chip.id === "surplus"
-                        ? "bg-[#FDE68A] text-[#0F0D0B] border-[#FDE68A]"
-                        : "bg-[#F97316] text-[#0F0D0B] border-[#F97316]"
-                      : "bg-[#1C1814] border-[#FAF6F0]/10 text-[#B8AFA6] hover:text-[#FAF6F0]"
+                        ? "bg-[#FDE68A] text-[#09090B] border-[#FDE68A]"
+                        : "bg-[#F97316] text-[#09090B] border-[#F97316]"
+                      : "bg-[#141417] border-white/10 text-[#A1A1AA] hover:text-white"
                   }`}
                 >
                   <Icon className="w-3 h-3" />
@@ -380,11 +380,11 @@ export default function StudentMenuPage() {
         {/* Available Dishes Grid */}
         {filteredItems.length === 0 ? (
           <FadeInView>
-            <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-10 text-center space-y-3">
-              <p className="font-display text-2xl font-bold text-[#FAF6F0]">
+            <div className="rounded-[2rem] bg-[#141417] border border-white/10 p-10 text-center space-y-3">
+              <p className="font-display text-2xl font-bold text-white">
                 No dishes currently open for pre-order
               </p>
-              <p className="text-xs text-[#B8AFA6] max-w-md mx-auto">
+              <p className="text-xs text-[#A1A1AA] max-w-md mx-auto">
                 Unavailable or sold-out items are automatically hidden. Switch to Tomorrow or check back when the next kitchen window opens.
               </p>
               {(period !== "all" ||
@@ -399,7 +399,7 @@ export default function StudentMenuPage() {
                     setQuery("");
                     if (dateTabs.length > 1) setSelectedDate("all");
                   }}
-                  className="mt-2 h-9 px-4 rounded-full bg-[#F97316] text-[#0F0D0B] text-xs font-bold cursor-pointer"
+                  className="mt-2 h-9 px-4 rounded-full bg-[#F97316] text-[#09090B] text-xs font-bold cursor-pointer"
                 >
                   Show All Upcoming Dates
                 </button>
@@ -427,10 +427,10 @@ export default function StudentMenuPage() {
                         setSelectedItem(item);
                       }
                     }}
-                    className="group rounded-[1.85rem] bg-[#1C1814] border border-[#FAF6F0]/10 hover:border-[#F97316]/60 p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 cursor-pointer shadow-lg h-full"
+                    className="group rounded-[1.85rem] bg-[#141417] border border-white/10 hover:border-[#F97316]/60 p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 cursor-pointer shadow-lg h-full"
                   >
                     <div className="space-y-3">
-                      <div className="relative h-36 rounded-2xl bg-[#FAF6F0] overflow-hidden flex items-center justify-center">
+                      <div className="relative h-36 rounded-2xl bg-white overflow-hidden flex items-center justify-center">
                         <DishArtwork
                           artwork={item.artwork}
                           imageUrl={item.imageUrl}
@@ -438,51 +438,51 @@ export default function StudentMenuPage() {
                           className="w-28 h-28 group-hover:scale-105 transition-transform duration-300 drop-shadow-md"
                         />
 
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#0F0D0B]/85 text-[#FDE68A] text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#09090B]/85 text-[#FDE68A] text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
                           {item.mealPeriod}
                           {parentMenu ? ` • ${parentMenu.dateLabel}` : ""}
                         </span>
 
                         {hasSurplus ? (
-                          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F97316] text-[#0F0D0B] text-[10px] font-black uppercase tracking-wider shadow">
+                          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F97316] text-[#09090B] text-[10px] font-black uppercase tracking-wider shadow">
                             Rescue -{item.surplusDiscountPct}%
                           </span>
                         ) : (
-                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C1814] text-[#FAF6F0] text-[11px] font-bold">
+                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#141417] text-white text-[11px] font-bold">
                             <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                             {item.rating}
                           </span>
                         )}
 
-                        <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#0F0D0B]/80 text-[#FAF6F0] text-[10px] font-semibold">
+                        <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#09090B]/80 text-white text-[10px] font-semibold">
                           {item.remainingPreorderQuota} left
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="font-display text-2xl font-bold text-[#FAF6F0] leading-tight truncate">
+                        <h3 className="font-display text-2xl font-bold text-white leading-tight truncate">
                           {item.name}
                         </h3>
-                        <p className="text-xs text-[#B8AFA6] mt-0.5 line-clamp-1">
+                        <p className="text-xs text-[#A1A1AA] mt-0.5 line-clamp-1">
                           {item.dietaryTag} • {item.calories} kcal •{" "}
                           {item.portions.join(" / ")}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-[#FAF6F0]/10 gap-2">
+                    <div className="flex items-center justify-between pt-3 border-t border-white/10 gap-2">
                       <div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="font-display text-2xl font-bold text-[#F97316]">
                             ₹{finalPrice}
                           </span>
                           {hasSurplus && (
-                            <span className="text-xs text-[#78716C] line-through">
+                            <span className="text-xs text-[#71717A] line-through">
                               ₹{item.price}
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-[#B8AFA6]">
+                        <p className="text-[10px] text-[#A1A1AA]">
                           Tap card for Half / Large
                         </p>
                       </div>
@@ -490,7 +490,7 @@ export default function StudentMenuPage() {
                       <button
                         type="button"
                         onClick={(e) => handleQuickAdd(e, item)}
-                        className="h-10 px-4 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A] active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shadow"
+                        className="h-10 px-4 rounded-full bg-white text-[#09090B] font-bold text-xs hover:bg-[#FDE68A] active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer shadow"
                       >
                         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         Add

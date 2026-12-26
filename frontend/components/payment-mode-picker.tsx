@@ -16,7 +16,7 @@ export function PaymentModePicker({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#B8AFA6]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
           Pre-Order Payment Mode
         </span>
         <span className="text-[11px] font-semibold text-[#F59E0B]">
@@ -30,8 +30,8 @@ export function PaymentModePicker({
           onClick={() => onChange("online")}
           className={`rounded-2xl p-3 text-left border transition-all cursor-pointer ${
             value === "online"
-              ? "bg-[#29221B] border-[#F97316] text-[#FAF6F0] shadow-md"
-              : "bg-[#161310] border-[#FAF6F0]/10 text-[#B8AFA6]"
+              ? "bg-[#202024] border-[#F97316] text-white shadow-md"
+              : "bg-[#111114] border-white/10 text-[#A1A1AA]"
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -40,22 +40,22 @@ export function PaymentModePicker({
               Online (UPI / Wallet)
             </span>
             {value === "online" && (
-              <span className="w-4 h-4 rounded-full bg-[#F97316] text-[#0F0D0B] flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center">
                 <Check className="w-3 h-3" />
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#D6CFC7] mt-1 leading-snug">
+          <p className="text-[11px] text-[#E4E4E7] mt-1 leading-snug">
             Instant ₹{totalAmount} pre-payment unlocks express QR rack pickup
           </p>
         </button>
 
         <div
           aria-disabled="true"
-          className="rounded-2xl p-3 text-left border border-[#F43F5E]/20 bg-[#14110E] text-[#78716C] opacity-75 cursor-not-allowed"
+          className="rounded-2xl p-3 text-left border border-[#F43F5E]/20 bg-[#14110E] text-[#71717A] opacity-75 cursor-not-allowed"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B8AFA6]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A1A1AA]">
               <Banknote className="w-4 h-4" />
               Pay at Counter
             </span>
@@ -64,7 +64,7 @@ export function PaymentModePicker({
               Walk-in Only
             </span>
           </div>
-          <p className="text-[11px] text-[#78716C] mt-1 leading-snug">
+          <p className="text-[11px] text-[#71717A] mt-1 leading-snug">
             Disabled on advance pre-orders to prevent fake / no-show bookings
           </p>
         </div>

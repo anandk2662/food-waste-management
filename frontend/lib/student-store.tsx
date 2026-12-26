@@ -494,14 +494,14 @@ async function fetchStudentData(): Promise<StudentData> {
         cardBg:
           (
             {
-              "#C9D89D": "#FAF6F0",
+              "#C9D89D": "#FFFFFF",
               "#E9F4A3": "#FDE68A",
               "#CFE1CE": "#FED7AA",
-              "#EADFC8": "#F5E6D3",
-              "#E7C8BA": "#E7D7C1",
+              "#EADFC8": "#F4F4F5",
+              "#E7C8BA": "#FFF7ED",
             } as Record<string, string>
           )[(it.card_bg || "").toUpperCase()] ??
-          (it.card_bg || "#FAF6F0"),
+          (it.card_bg || "#FFFFFF"),
         artwork: safeArtwork(it.artwork),
         imageUrl: it.image_url ?? "",
       }))

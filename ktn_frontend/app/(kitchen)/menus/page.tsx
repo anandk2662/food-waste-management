@@ -36,7 +36,7 @@ const ARTWORKS = [
   { id: "masala-chai", label: "Masala Chai" },
 ];
 
-const CARD_COLORS = ["#FAF6F0", "#E7D7C1", "#F5E6D3", "#FED7AA", "#FDE68A"];
+const CARD_COLORS = ["#FFFFFF", "#FFF7ED", "#F4F4F5", "#FED7AA", "#FDE68A"];
 const ALL_PORTIONS: PortionSize[] = ["Half", "Regular", "Large"];
 
 function toLocalIso(d: Date): string {
@@ -93,7 +93,7 @@ const EMPTY_DISH_FORM: DishFormState = {
   category: "Bowls & Thali",
   artwork: "thali",
   imageUrl: "",
-  cardBg: "#FAF6F0",
+  cardBg: "#FFFFFF",
   portions: ["Half", "Regular", "Large"],
   unit: "plate",
   price: "75",
@@ -497,7 +497,7 @@ export default function MenusManagementPage() {
               <UtensilsCrossed className="w-3.5 h-3.5" />
               Admin &amp; Kitchen Menu Controls
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
               Meal Periods, Dishes &amp; Pickup Slots
             </h2>
           </div>
@@ -506,7 +506,7 @@ export default function MenusManagementPage() {
             <button
               type="button"
               onClick={openScheduleModal}
-              className="h-11 px-4 rounded-full bg-[#29221B] border border-[#F97316]/35 text-[#FDE68A] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#F97316] hover:text-[#0F0D0B] transition-colors cursor-pointer"
+              className="h-11 px-4 rounded-full bg-[#202024] border border-[#F97316]/35 text-[#FDE68A] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#F97316] hover:text-[#09090B] transition-colors cursor-pointer"
             >
               <CalendarRange className="w-4 h-4" />
               Schedule Week / Month
@@ -514,7 +514,7 @@ export default function MenusManagementPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="h-11 px-5 rounded-full bg-white text-[#0F0D0B] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#FDE68A] cursor-pointer"
+              className="h-11 px-5 rounded-full bg-white text-[#09090B] font-bold text-xs inline-flex items-center gap-2 hover:bg-[#FDE68A] cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Create Meal Menu
@@ -529,8 +529,8 @@ export default function MenusManagementPage() {
             onClick={() => setDateFilter("all")}
             className={`shrink-0 h-9 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               dateFilter === "all"
-                ? "bg-[#F97316] text-[#0F0D0B]"
-                : "bg-[#1C1814] text-[#D6CFC7] hover:bg-[#29221B]"
+                ? "bg-[#F97316] text-[#09090B]"
+                : "bg-[#141417] text-[#E4E4E7] hover:bg-[#202024]"
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -545,8 +545,8 @@ export default function MenusManagementPage() {
                 onClick={() => setDateFilter(d)}
                 className={`shrink-0 h-9 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                   dateFilter === d
-                    ? "bg-[#FDE68A] text-[#0F0D0B]"
-                    : "bg-[#1C1814] text-[#D6CFC7] hover:bg-[#29221B]"
+                    ? "bg-[#FDE68A] text-[#09090B]"
+                    : "bg-[#141417] text-[#E4E4E7] hover:bg-[#202024]"
                 }`}
               >
                 {formatDateBadge(d)} ({count})
@@ -556,11 +556,11 @@ export default function MenusManagementPage() {
         </div>
 
         {visibleMenus.length === 0 ? (
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#F97316]/20 p-10 text-center space-y-3">
-            <p className="font-display text-2xl font-bold text-[#FAF6F0]">
+          <div className="rounded-[2rem] bg-[#141417] border border-[#F97316]/20 p-10 text-center space-y-3">
+            <p className="font-display text-2xl font-bold text-white">
               No menus found for this filter
             </p>
-            <p className="text-xs text-[#B8AFA6]">
+            <p className="text-xs text-[#A1A1AA]">
               Create a new meal menu to publish dishes and pickup slots.
             </p>
           </div>
@@ -569,19 +569,19 @@ export default function MenusManagementPage() {
             {visibleMenus.map((m) => {
               const statusPill =
                 m.status === "open"
-                  ? "bg-[#F97316] text-[#0F0D0B]"
+                  ? "bg-[#F97316] text-[#09090B]"
                   : m.status === "closing_soon"
-                  ? "bg-[#FDE68A] text-[#0F0D0B]"
+                  ? "bg-[#FDE68A] text-[#09090B]"
                   : "bg-[#F43F5E]/20 text-[#FDA4AF]";
 
               return (
                 <div
                   key={m.id}
-                  className="rounded-[1.75rem] bg-[#1C1814] border border-[#F97316]/20 p-5 space-y-4 flex flex-col justify-between"
+                  className="rounded-[1.75rem] bg-[#141417] border border-[#F97316]/20 p-5 space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-4">
                     {m.imageUrl && (
-                      <div className="relative h-32 w-full rounded-2xl overflow-hidden border border-[#F97316]/20 bg-[#120F0D]">
+                      <div className="relative h-32 w-full rounded-2xl overflow-hidden border border-[#F97316]/20 bg-[#0B0B0D]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={m.imageUrl}
@@ -599,10 +599,10 @@ export default function MenusManagementPage() {
                           <span>•</span>
                           <span>{m.mealType}</span>
                         </span>
-                        <h3 className="font-display text-2xl font-bold text-[#FAF6F0] mt-0.5 truncate">
+                        <h3 className="font-display text-2xl font-bold text-white mt-0.5 truncate">
                           {m.title}
                         </h3>
-                        <p className="text-xs text-[#B8AFA6] flex items-center gap-1.5 mt-1">
+                        <p className="text-xs text-[#A1A1AA] flex items-center gap-1.5 mt-1">
                           <Clock className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
                           Pre-order: {m.openTime} – {m.closeTime} ({m.items.length}{" "}
                           dishes)
@@ -614,7 +614,7 @@ export default function MenusManagementPage() {
                           type="button"
                           onClick={() => openEditMenu(m)}
                           title="Edit menu title, date or cutoff"
-                          className="w-8 h-8 rounded-full bg-[#120F0D] text-[#FDE68A] hover:bg-[#29221B] flex items-center justify-center cursor-pointer"
+                          className="w-8 h-8 rounded-full bg-[#0B0B0D] text-[#FDE68A] hover:bg-[#202024] flex items-center justify-center cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -622,7 +622,7 @@ export default function MenusManagementPage() {
                           type="button"
                           onClick={() => void handleDeleteMenu(m)}
                           title="Cancel/remove menu"
-                          className="w-8 h-8 rounded-full bg-[#120F0D] text-[#FDA4AF] hover:bg-[#F43F5E]/20 flex items-center justify-center cursor-pointer"
+                          className="w-8 h-8 rounded-full bg-[#0B0B0D] text-[#FDA4AF] hover:bg-[#F43F5E]/20 flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -640,13 +640,13 @@ export default function MenusManagementPage() {
                     {/* Dishes in Menu */}
                     <div className="space-y-2.5 pt-3 border-t border-[#F97316]/15">
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#B8AFA6]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
                           Dishes &amp; Food Items ({m.items.length})
                         </p>
                         <button
                           type="button"
                           onClick={() => openAddDish(m)}
-                          className="h-7 px-3 rounded-full bg-[#29221B] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#0F0D0B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="h-7 px-3 rounded-full bg-[#202024] hover:bg-[#F97316] text-[#FDE68A] hover:text-[#09090B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <Plus className="w-3 h-3" />
                           Add Food Item
@@ -654,8 +654,8 @@ export default function MenusManagementPage() {
                       </div>
 
                       {m.items.length === 0 ? (
-                        <div className="rounded-2xl bg-[#120F0D] border border-dashed border-[#F97316]/25 p-4 text-center">
-                          <p className="text-xs text-[#B8AFA6]">
+                        <div className="rounded-2xl bg-[#0B0B0D] border border-dashed border-[#F97316]/25 p-4 text-center">
+                          <p className="text-xs text-[#A1A1AA]">
                             No dishes in this menu yet. Add food items so students can pre-order.
                           </p>
                         </div>
@@ -664,7 +664,7 @@ export default function MenusManagementPage() {
                           {m.items.map((item) => (
                             <div
                               key={item.id}
-                              className={`rounded-2xl bg-[#120F0D] border p-3 space-y-2.5 ${
+                              className={`rounded-2xl bg-[#0B0B0D] border p-3 space-y-2.5 ${
                                 item.isAvailable
                                   ? "border-[#F97316]/15"
                                   : "border-[#F43F5E]/35 opacity-75"
@@ -687,7 +687,7 @@ export default function MenusManagementPage() {
                                   )}
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                      <p className="text-sm font-bold text-[#FAF6F0] truncate">
+                                      <p className="text-sm font-bold text-white truncate">
                                         {item.name}
                                       </p>
                                       {!item.isAvailable && (
@@ -696,12 +696,12 @@ export default function MenusManagementPage() {
                                         </span>
                                       )}
                                       {item.surplusDiscountPct > 0 && (
-                                        <span className="px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#0F0D0B] text-[9px] font-black uppercase">
+                                        <span className="px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#09090B] text-[9px] font-black uppercase">
                                           -{item.surplusDiscountPct}% Rescue
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-[11px] text-[#B8AFA6] truncate">
+                                    <p className="text-[11px] text-[#A1A1AA] truncate">
                                       ₹{item.price} pre-order • ₹{item.counterPrice} counter •{" "}
                                       {item.remainingPreorderQuota}/{item.preorderQuota} left •{" "}
                                       {item.portions.join("/")}
@@ -720,7 +720,7 @@ export default function MenusManagementPage() {
                                     }
                                     className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
                                       item.isAvailable
-                                        ? "bg-[#29221B] text-[#F97316] hover:bg-[#F97316] hover:text-[#0F0D0B]"
+                                        ? "bg-[#202024] text-[#F97316] hover:bg-[#F97316] hover:text-[#09090B]"
                                         : "bg-[#F43F5E]/20 text-[#FDA4AF] hover:bg-[#F43F5E]/35"
                                     }`}
                                   >
@@ -734,7 +734,7 @@ export default function MenusManagementPage() {
                                     type="button"
                                     onClick={() => openEditDish(m, item)}
                                     title={`Edit ${item.name}`}
-                                    className="w-8 h-8 rounded-full bg-[#1C1814] text-[#FDE68A] hover:bg-[#29221B] flex items-center justify-center cursor-pointer"
+                                    className="w-8 h-8 rounded-full bg-[#141417] text-[#FDE68A] hover:bg-[#202024] flex items-center justify-center cursor-pointer"
                                   >
                                     <Edit3 className="w-3.5 h-3.5" />
                                   </button>
@@ -742,7 +742,7 @@ export default function MenusManagementPage() {
                                     type="button"
                                     onClick={() => void handleDeleteDish(m.id, item)}
                                     title={`Remove ${item.name}`}
-                                    className="w-8 h-8 rounded-full bg-[#1C1814] text-[#FDA4AF] hover:bg-[#F43F5E]/20 flex items-center justify-center cursor-pointer"
+                                    className="w-8 h-8 rounded-full bg-[#141417] text-[#FDA4AF] hover:bg-[#F43F5E]/20 flex items-center justify-center cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -751,7 +751,7 @@ export default function MenusManagementPage() {
 
                               {/* Surplus Discount Quick Chips */}
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F97316]/10 text-[10px]">
-                                <span className="inline-flex items-center gap-1 text-[#B8AFA6] font-semibold">
+                                <span className="inline-flex items-center gap-1 text-[#A1A1AA] font-semibold">
                                   <Tag className="w-3 h-3 text-[#F97316]" />
                                   Surplus Rescue Discount:
                                 </span>
@@ -766,9 +766,9 @@ export default function MenusManagementPage() {
                                       className={`px-2 py-0.5 rounded-full font-bold cursor-pointer transition-colors ${
                                         item.surplusDiscountPct === pct
                                           ? pct === 0
-                                            ? "bg-[#29221B] text-[#FAF6F0]"
-                                            : "bg-[#FDE68A] text-[#0F0D0B]"
-                                          : "bg-[#1C1814] text-[#B8AFA6] hover:text-[#FAF6F0]"
+                                            ? "bg-[#202024] text-white"
+                                            : "bg-[#FDE68A] text-[#09090B]"
+                                          : "bg-[#141417] text-[#A1A1AA] hover:text-white"
                                       }`}
                                     >
                                       {pct === 0 ? "Normal" : `-${pct}%`}
@@ -785,13 +785,13 @@ export default function MenusManagementPage() {
                     {/* Pickup Slot Capacity Bars */}
                     <div className="space-y-2.5 pt-3 border-t border-[#F97316]/15">
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#B8AFA6]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
                           Pickup Windows Capacity ({m.slots.length})
                         </p>
                         <button
                           type="button"
                           onClick={() => setSlotModalMenu(m)}
-                          className="h-7 px-3 rounded-full bg-[#120F0D] hover:bg-[#29221B] text-[#FDE68A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors border border-[#F97316]/20"
+                          className="h-7 px-3 rounded-full bg-[#0B0B0D] hover:bg-[#202024] text-[#FDE68A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors border border-[#F97316]/20"
                         >
                           <Plus className="w-3 h-3" />
                           Add Slot
@@ -799,7 +799,7 @@ export default function MenusManagementPage() {
                       </div>
 
                       {m.slots.length === 0 ? (
-                        <p className="text-xs text-[#B8AFA6]">
+                        <p className="text-xs text-[#A1A1AA]">
                           No pickup slots configured yet.
                         </p>
                       ) : (
@@ -811,9 +811,9 @@ export default function MenusManagementPage() {
                           return (
                             <div key={slot.id} className="space-y-1">
                               <div className="flex items-center justify-between gap-2 text-xs">
-                                <span className="text-[#FAF6F0] font-semibold truncate">
+                                <span className="text-white font-semibold truncate">
                                   {slot.label}{" "}
-                                  <span className="text-[#B8AFA6] font-normal">
+                                  <span className="text-[#A1A1AA] font-normal">
                                     ({slot.counter})
                                   </span>
                                 </span>
@@ -826,14 +826,14 @@ export default function MenusManagementPage() {
                                       type="button"
                                       onClick={() => void handleDeleteSlot(m.id, slot.id)}
                                       title="Delete empty slot"
-                                      className="text-[#FDA4AF] hover:text-[#FAF6F0] cursor-pointer"
+                                      className="text-[#FDA4AF] hover:text-white cursor-pointer"
                                     >
                                       <Trash2 className="w-3 h-3" />
                                     </button>
                                   )}
                                 </div>
                               </div>
-                              <div className="h-2 rounded-full bg-[#120F0D] overflow-hidden">
+                              <div className="h-2 rounded-full bg-[#0B0B0D] overflow-hidden">
                                 <div
                                   className="h-full rounded-full bg-[#F97316]"
                                   style={{ width: `${pct}%` }}
@@ -856,16 +856,16 @@ export default function MenusManagementPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <form
               onSubmit={handleCreateMenu}
-              className="w-full max-w-md rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-md rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-6 space-y-4 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                <h3 className="font-display text-2xl font-bold text-white">
                   Create Meal Menu
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -873,7 +873,7 @@ export default function MenusManagementPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#B8AFA6]">
+                  <label className="text-xs font-semibold text-[#A1A1AA]">
                     Menu Date
                   </label>
                   <div className="flex gap-1.5">
@@ -883,8 +883,8 @@ export default function MenusManagementPage() {
                         onClick={() => setMenuDate(todayIso)}
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
                           menuDate === todayIso
-                            ? "bg-[#F97316] text-[#0F0D0B]"
-                            : "bg-[#120F0D] text-[#B8AFA6]"
+                            ? "bg-[#F97316] text-[#09090B]"
+                            : "bg-[#0B0B0D] text-[#A1A1AA]"
                         }`}
                       >
                         Today
@@ -896,8 +896,8 @@ export default function MenusManagementPage() {
                         onClick={() => setMenuDate(tomorrowIso)}
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
                           menuDate === tomorrowIso
-                            ? "bg-[#FDE68A] text-[#0F0D0B]"
-                            : "bg-[#120F0D] text-[#B8AFA6]"
+                            ? "bg-[#FDE68A] text-[#09090B]"
+                            : "bg-[#0B0B0D] text-[#A1A1AA]"
                         }`}
                       >
                         Tomorrow
@@ -911,12 +911,12 @@ export default function MenusManagementPage() {
                   min={todayIso || undefined}
                   onChange={(e) => setMenuDate(e.target.value)}
                   required
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-4 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-4 text-sm text-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Menu Title
                 </label>
                 <input
@@ -925,18 +925,18 @@ export default function MenusManagementPage() {
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Harvest Midday Special"
                   required
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-4 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-4 text-sm text-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Meal Period
                 </label>
                 <select
                   value={mealType}
                   onChange={(e) => setMealType(e.target.value as MealPeriod)}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white focus:outline-none"
                 >
                   <option value="breakfast">Breakfast</option>
                   <option value="lunch">Lunch</option>
@@ -947,7 +947,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Opens At
                   </label>
                   <input
@@ -955,11 +955,11 @@ export default function MenusManagementPage() {
                     value={openTime}
                     onChange={(e) => setOpenTime(e.target.value)}
                     placeholder="08:00 AM"
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Cutoff Time
                   </label>
                   <input
@@ -967,7 +967,7 @@ export default function MenusManagementPage() {
                     value={closeTime}
                     onChange={(e) => setCloseTime(e.target.value)}
                     placeholder="11:15 AM"
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
@@ -979,7 +979,7 @@ export default function MenusManagementPage() {
                 category="menus"
               />
 
-              <label className="flex items-center gap-2.5 text-xs text-[#FAF6F0] cursor-pointer">
+              <label className="flex items-center gap-2.5 text-xs text-white cursor-pointer">
                 <input
                   type="checkbox"
                   checked={copyFromLatest}
@@ -994,7 +994,7 @@ export default function MenusManagementPage() {
               <button
                 type="submit"
                 disabled={savingMenu}
-                className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
               >
                 {savingMenu ? "Publishing..." : "Publish Menu"}
               </button>
@@ -1007,23 +1007,23 @@ export default function MenusManagementPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <form
               onSubmit={handleEditMenu}
-              className="w-full max-w-md rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-6 space-y-4"
+              className="w-full max-w-md rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                <h3 className="font-display text-2xl font-bold text-white">
                   Edit Meal Menu
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingMenu(null)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Menu Title
                 </label>
                 <input
@@ -1031,30 +1031,30 @@ export default function MenusManagementPage() {
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   required
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-4 text-sm text-[#FAF6F0] focus:outline-none"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-4 text-sm text-white focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Date
                   </label>
                   <input
                     type="date"
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Meal Period
                   </label>
                   <select
                     value={editMealType}
                     onChange={(e) => setEditMealType(e.target.value as MealPeriod)}
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   >
                     <option value="breakfast">Breakfast</option>
                     <option value="lunch">Lunch</option>
@@ -1066,7 +1066,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Opens At (HH:MM)
                   </label>
                   <input
@@ -1074,11 +1074,11 @@ export default function MenusManagementPage() {
                     value={editOpenTime}
                     onChange={(e) => setEditOpenTime(e.target.value)}
                     placeholder="08:00"
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                     Cutoff At (HH:MM)
                   </label>
                   <input
@@ -1086,7 +1086,7 @@ export default function MenusManagementPage() {
                     value={editCloseTime}
                     onChange={(e) => setEditCloseTime(e.target.value)}
                     placeholder="20:30"
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
@@ -1101,7 +1101,7 @@ export default function MenusManagementPage() {
               <button
                 type="submit"
                 disabled={savingMenu}
-                className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
               >
                 {savingMenu ? "Saving..." : "Save Changes"}
               </button>
@@ -1114,21 +1114,21 @@ export default function MenusManagementPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <form
               onSubmit={handleSaveDish}
-              className="w-full max-w-lg rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-lg rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-6 space-y-4 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                     {dishModalTarget.menuTitle}
                   </p>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                  <h3 className="font-display text-2xl font-bold text-white">
                     {dishModalTarget.editingItem ? "Edit Food Item" : "Add Food Item"}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDishModalTarget(null)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1145,7 +1145,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Dish Name *
                   </label>
                   <input
@@ -1156,11 +1156,11 @@ export default function MenusManagementPage() {
                       setDishForm((f) => ({ ...f, name: e.target.value }))
                     }
                     placeholder="Garden Grain Thali"
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Category
                   </label>
                   <input
@@ -1170,14 +1170,14 @@ export default function MenusManagementPage() {
                       setDishForm((f) => ({ ...f, category: e.target.value }))
                     }
                     placeholder="Bowls & Thali"
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Pre-Order ₹
                   </label>
                   <input
@@ -1189,11 +1189,11 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, price: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Counter ₹
                   </label>
                   <input
@@ -1205,11 +1205,11 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, counterPrice: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Pre-Order Quota
                   </label>
                   <input
@@ -1219,11 +1219,11 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, preorderQuota: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Unit
                   </label>
                   <input
@@ -1233,14 +1233,14 @@ export default function MenusManagementPage() {
                       setDishForm((f) => ({ ...f, unit: e.target.value }))
                     }
                     placeholder="plate"
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Artwork Style
                   </label>
                   <select
@@ -1248,7 +1248,7 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, artwork: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   >
                     {ARTWORKS.map((art) => (
                       <option key={art.id} value={art.id}>
@@ -1259,7 +1259,7 @@ export default function MenusManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Card Accent Color
                   </label>
                   <div className="flex items-center gap-2 h-10">
@@ -1282,7 +1282,7 @@ export default function MenusManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
                   Portion Sizes Enabled
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1295,8 +1295,8 @@ export default function MenusManagementPage() {
                         onClick={() => togglePortion(portion)}
                         className={`h-8 px-4 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                           active
-                            ? "bg-[#F97316] text-[#0F0D0B]"
-                            : "bg-[#120F0D] text-[#B8AFA6]"
+                            ? "bg-[#F97316] text-[#09090B]"
+                            : "bg-[#0B0B0D] text-[#A1A1AA]"
                         }`}
                       >
                         {portion}
@@ -1308,7 +1308,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Dietary Tag
                   </label>
                   <input
@@ -1317,11 +1317,11 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, dietaryTag: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Badge Tag
                   </label>
                   <input
@@ -1330,11 +1330,11 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, prepTag: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Calories
                   </label>
                   <input
@@ -1344,13 +1344,13 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setDishForm((f) => ({ ...f, calories: e.target.value }))
                     }
-                    className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                   Short Subtitle
                 </label>
                 <input
@@ -1359,12 +1359,12 @@ export default function MenusManagementPage() {
                   onChange={(e) =>
                     setDishForm((f) => ({ ...f, subtitle: e.target.value }))
                   }
-                  className="w-full h-10 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                  className="w-full h-10 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                   Description
                 </label>
                 <textarea
@@ -1374,11 +1374,11 @@ export default function MenusManagementPage() {
                     setDishForm((f) => ({ ...f, description: e.target.value }))
                   }
                   placeholder="Ingredients and preparation details..."
-                  className="w-full rounded-2xl bg-[#120F0D] border border-[#F97316]/25 p-3 text-sm text-[#FAF6F0]"
+                  className="w-full rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 p-3 text-sm text-white"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#FAF6F0] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-white cursor-pointer">
                 <input
                   type="checkbox"
                   checked={dishForm.orderableInAdvance}
@@ -1396,7 +1396,7 @@ export default function MenusManagementPage() {
               <button
                 type="submit"
                 disabled={savingDish}
-                className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
               >
                 {savingDish
                   ? "Saving Dish..."
@@ -1413,21 +1413,21 @@ export default function MenusManagementPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <form
               onSubmit={handleAddSlot}
-              className="w-full max-w-md rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-6 space-y-4"
+              className="w-full max-w-md rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
                     {slotModalMenu.title} ({slotModalMenu.date})
                   </p>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                  <h3 className="font-display text-2xl font-bold text-white">
                     Add Pickup Window
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSlotModalMenu(null)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1435,7 +1435,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Start Time
                   </label>
                   <input
@@ -1444,11 +1444,11 @@ export default function MenusManagementPage() {
                     onChange={(e) => setSlotStart(e.target.value)}
                     placeholder="12:15 PM"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     End Time
                   </label>
                   <input
@@ -1457,14 +1457,14 @@ export default function MenusManagementPage() {
                     onChange={(e) => setSlotEnd(e.target.value)}
                     placeholder="12:30 PM"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Counter
                   </label>
                   <input
@@ -1473,11 +1473,11 @@ export default function MenusManagementPage() {
                     onChange={(e) => setSlotCounter(e.target.value)}
                     placeholder="Counter A"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Capacity
                   </label>
                   <input
@@ -1486,7 +1486,7 @@ export default function MenusManagementPage() {
                     value={slotCapacity}
                     onChange={(e) => setSlotCapacity(e.target.value)}
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   />
                 </div>
               </div>
@@ -1494,7 +1494,7 @@ export default function MenusManagementPage() {
               <button
                 type="submit"
                 disabled={savingSlot}
-                className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
               >
                 {savingSlot ? "Adding..." : "Add Pickup Window"}
               </button>
@@ -1507,28 +1507,28 @@ export default function MenusManagementPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
             <form
               onSubmit={handleScheduleSubmit}
-              className="w-full max-w-lg rounded-[2rem] bg-[#1C1814] border border-[#F97316]/30 p-6 space-y-4 my-auto shadow-2xl"
+              className="w-full max-w-lg rounded-[2rem] bg-[#141417] border border-[#F97316]/30 p-6 space-y-4 my-auto shadow-2xl"
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
                     Recurring Fixed Menu
                   </span>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0]">
+                  <h3 className="font-display text-2xl font-bold text-white">
                     Schedule Week / Month Menus
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowSchedule(false)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Cadence Switch */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#120F0D] border border-[#F97316]/20">
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#0B0B0D] border border-[#F97316]/20">
                 {(
                   [
                     { id: "week", label: "Week (7 Days)" },
@@ -1542,8 +1542,8 @@ export default function MenusManagementPage() {
                     onClick={() => setSchedMode(mode.id)}
                     className={`h-9 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                       schedMode === mode.id
-                        ? "bg-[#FDE68A] text-[#0F0D0B]"
-                        : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                        ? "bg-[#FDE68A] text-[#09090B]"
+                        : "text-[#A1A1AA] hover:text-white"
                     }`}
                   >
                     {mode.label}
@@ -1553,7 +1553,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Menu Title
                   </label>
                   <input
@@ -1562,11 +1562,11 @@ export default function MenusManagementPage() {
                     onChange={(e) => setSchedTitle(e.target.value)}
                     placeholder="Fixed Harvest Lunch"
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3.5 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3.5 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Meal Period
                   </label>
                   <select
@@ -1574,7 +1574,7 @@ export default function MenusManagementPage() {
                     onChange={(e) =>
                       setSchedMealType(e.target.value as MealPeriod)
                     }
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-sm text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-sm text-white"
                   >
                     <option value="breakfast">Breakfast</option>
                     <option value="lunch">Lunch</option>
@@ -1586,7 +1586,7 @@ export default function MenusManagementPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Start Date
                   </label>
                   <input
@@ -1595,22 +1595,22 @@ export default function MenusManagementPage() {
                     min={todayIso || undefined}
                     onChange={(e) => setSchedStartDate(e.target.value)}
                     required
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-xs text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-xs text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     Opens At
                   </label>
                   <input
                     type="text"
                     value={schedOpenTime}
                     onChange={(e) => setSchedOpenTime(e.target.value)}
-                    className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-xs text-[#FAF6F0]"
+                    className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-xs text-white"
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                     {schedMode === "custom" ? "Days / Cutoff" : "Cutoff Time"}
                   </label>
                   {schedMode === "custom" ? (
@@ -1621,13 +1621,13 @@ export default function MenusManagementPage() {
                         max={31}
                         value={schedDays}
                         onChange={(e) => setSchedDays(e.target.value)}
-                        className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-2.5 text-xs text-[#FAF6F0]"
+                        className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-2.5 text-xs text-white"
                       />
                       <input
                         type="text"
                         value={schedCloseTime}
                         onChange={(e) => setSchedCloseTime(e.target.value)}
-                        className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-2.5 text-xs text-[#FAF6F0]"
+                        className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-2.5 text-xs text-white"
                       />
                     </div>
                   ) : (
@@ -1635,7 +1635,7 @@ export default function MenusManagementPage() {
                       type="text"
                       value={schedCloseTime}
                       onChange={(e) => setSchedCloseTime(e.target.value)}
-                      className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-xs text-[#FAF6F0]"
+                      className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-xs text-white"
                     />
                   )}
                 </div>
@@ -1644,28 +1644,28 @@ export default function MenusManagementPage() {
               {/* Active Weekdays */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#B8AFA6]">
+                  <span className="font-semibold text-[#A1A1AA]">
                     Repeat On Weekdays
                   </span>
                   <div className="flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => setSchedWeekdays([0, 1, 2, 3, 4])}
-                      className="px-2 py-0.5 rounded-full bg-[#120F0D] text-[#FDE68A] text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded-full bg-[#0B0B0D] text-[#FDE68A] text-[10px] font-bold cursor-pointer"
                     >
                       Mon–Fri
                     </button>
                     <button
                       type="button"
                       onClick={() => setSchedWeekdays([0, 1, 2, 3, 4, 5])}
-                      className="px-2 py-0.5 rounded-full bg-[#120F0D] text-[#FDE68A] text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded-full bg-[#0B0B0D] text-[#FDE68A] text-[10px] font-bold cursor-pointer"
                     >
                       Mon–Sat
                     </button>
                     <button
                       type="button"
                       onClick={() => setSchedWeekdays([0, 1, 2, 3, 4, 5, 6])}
-                      className="px-2 py-0.5 rounded-full bg-[#120F0D] text-[#B8AFA6] text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded-full bg-[#0B0B0D] text-[#A1A1AA] text-[10px] font-bold cursor-pointer"
                     >
                       All
                     </button>
@@ -1682,8 +1682,8 @@ export default function MenusManagementPage() {
                           onClick={() => toggleSchedWeekday(idx)}
                           className={`h-9 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                             active
-                              ? "bg-[#F97316] text-[#0F0D0B]"
-                              : "bg-[#120F0D] text-[#78716C]"
+                              ? "bg-[#F97316] text-[#09090B]"
+                              : "bg-[#0B0B0D] text-[#71717A]"
                           }`}
                         >
                           {lbl}
@@ -1695,13 +1695,13 @@ export default function MenusManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#B8AFA6] mb-1">
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">
                   Clone Fixed Dishes &amp; Slots From
                 </label>
                 <select
                   value={schedSourceId}
                   onChange={(e) => setSchedSourceId(e.target.value)}
-                  className="w-full h-11 rounded-2xl bg-[#120F0D] border border-[#F97316]/25 px-3 text-xs text-[#FAF6F0]"
+                  className="w-full h-11 rounded-2xl bg-[#0B0B0D] border border-[#F97316]/25 px-3 text-xs text-white"
                 >
                   <option value="">
                     Latest {schedMealType} menu (automatic)
@@ -1716,7 +1716,7 @@ export default function MenusManagementPage() {
                 </select>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#FAF6F0] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-white cursor-pointer">
                 <input
                   type="checkbox"
                   checked={schedSkipExisting}
@@ -1729,7 +1729,7 @@ export default function MenusManagementPage() {
               <button
                 type="submit"
                 disabled={savingSchedule}
-                className="w-full h-12 rounded-full bg-white text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer shadow-xl"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer shadow-xl"
               >
                 {savingSchedule
                   ? "Publishing Schedule..."

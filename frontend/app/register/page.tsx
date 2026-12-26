@@ -17,7 +17,7 @@ export default function RegisterPage() {
   }, [isAuthenticated, isLoading, router]);
 
   return (
-    <AuroraBackdrop className="min-h-screen bg-[#0F0D0B]">
+    <AuroraBackdrop className="min-h-screen bg-[#09090B]">
       <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md">
           <RegisterForm />

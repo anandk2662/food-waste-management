@@ -410,15 +410,15 @@ const EMPTY_DATA: KitchenData = {
 };
 
 const LEGACY_BG_MAP: Record<string, string> = {
-  "#C9D89D": "#FAF6F0",
+  "#C9D89D": "#FFFFFF",
   "#E9F4A3": "#FDE68A",
   "#CFE1CE": "#FED7AA",
-  "#EADFC8": "#F5E6D3",
-  "#E7C8BA": "#E7D7C1",
+  "#EADFC8": "#F4F4F5",
+  "#E7C8BA": "#FFF7ED",
 };
 
 function normalizeCardBg(bg?: string): string {
-  if (!bg) return "#FAF6F0";
+  if (!bg) return "#FFFFFF";
   return LEGACY_BG_MAP[bg.toUpperCase()] ?? bg;
 }
 

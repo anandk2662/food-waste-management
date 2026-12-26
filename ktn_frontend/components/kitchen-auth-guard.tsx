@@ -23,11 +23,11 @@ export function KitchenAuthGuard({
   return (
     <>
       {blocked && (
-        <div className="fixed inset-0 z-50 bg-[#0F0D0B] text-[#FAF6F0] flex flex-col items-center justify-center gap-4 p-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#F97316] text-[#0F0D0B] flex items-center justify-center shadow-lg shadow-[#F97316]/25">
+        <div className="fixed inset-0 z-50 bg-[#09090B] text-white flex flex-col items-center justify-center gap-4 p-6">
+          <div className="w-14 h-14 rounded-2xl bg-[#F97316] text-[#09090B] flex items-center justify-center shadow-lg shadow-[#F97316]/25">
             <ChefHat className="w-7 h-7 stroke-[2.2]" />
           </div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#B8AFA6]">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#A1A1AA]">
             <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
             <span>
               {isLoading

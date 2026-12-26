@@ -17,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="min-h-full bg-[#0F0D0B] text-[#FAF6F0] font-sans flex flex-col">
+      <body className="min-h-full bg-[#09090B] text-white font-sans flex flex-col">
         <ToastProvider>
           <AuthProvider>
             <KitchenStoreProvider>{children}</KitchenStoreProvider>

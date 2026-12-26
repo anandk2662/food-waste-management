@@ -30,31 +30,31 @@ const CATEGORIES = [
     id: "all",
     label: "All Meals",
     icon: Utensils,
-    badgeBg: "bg-[#F97316] text-[#0F0D0B]",
+    badgeBg: "bg-[#F97316] text-[#09090B]",
   },
   {
     id: "lunch",
     label: "Lunch Bowls",
     icon: Flame,
-    badgeBg: "bg-[#FDE68A] text-[#0F0D0B]",
+    badgeBg: "bg-[#FDE68A] text-[#09090B]",
   },
   {
     id: "snacks",
     label: "Hot & Cold Brews",
     icon: Coffee,
-    badgeBg: "bg-[#FAF6F0] text-[#0F0D0B]",
+    badgeBg: "bg-white text-[#09090B]",
   },
   {
     id: "dinner",
     label: "Dinner",
     icon: Sun,
-    badgeBg: "bg-[#FDBA74] text-[#0F0D0B]",
+    badgeBg: "bg-[#FDBA74] text-[#09090B]",
   },
   {
     id: "breakfast",
     label: "Breakfast",
     icon: Sparkles,
-    badgeBg: "bg-[#FED7AA] text-[#0F0D0B]",
+    badgeBg: "bg-[#FED7AA] text-[#09090B]",
   },
 ];
 
@@ -110,22 +110,22 @@ export default function StudentDashboardPage() {
       <div className="space-y-6">
         {/* Search Bar + Smart Pick Pill */}
         <FadeInView>
-          <div className="flex items-center gap-2 rounded-full bg-[#1C1814] border border-[#FAF6F0]/12 p-1.5 pl-4 shadow-lg">
-            <Search className="w-4 h-4 text-[#B8AFA6] shrink-0" />
+          <div className="flex items-center gap-2 rounded-full bg-[#141417] border border-white/12 p-1.5 pl-4 shadow-lg">
+            <Search className="w-4 h-4 text-[#A1A1AA] shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search thali, wraps, coffee..."
-              className="flex-1 bg-transparent text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none min-w-0"
+              className="flex-1 bg-transparent text-sm text-white placeholder:text-[#71717A] focus:outline-none min-w-0"
             />
             <button
               type="button"
               onClick={() => setSmartPickOnly((prev) => !prev)}
               className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                 smartPickOnly
-                  ? "bg-[#FDE68A] text-[#0F0D0B] shadow"
-                  : "bg-[#F97316] text-[#0F0D0B] hover:bg-[#FB923C]"
+                  ? "bg-[#FDE68A] text-[#09090B] shadow"
+                  : "bg-[#F97316] text-[#09090B] hover:bg-[#FB923C]"
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -138,23 +138,23 @@ export default function StudentDashboardPage() {
         {activeBooking && (
           <FadeInView delay={0.04}>
             <Link href="/pickup" className="block">
-              <SpotlightSurface className="rounded-3xl bg-[#1C1814] border border-[#F97316]/35 p-4 hover:border-[#F59E0B]/65 transition-all shadow-lg">
+              <SpotlightSurface className="rounded-3xl bg-[#141417] border border-[#F97316]/35 p-4 hover:border-[#F59E0B]/65 transition-all shadow-lg">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#0F0D0B] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#F59E0B] text-[#09090B] flex items-center justify-center shrink-0">
                       <QrCode className="w-6 h-6" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#0F0D0B]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#0F0D0B] animate-pulse" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FDE68A] text-[#09090B]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#09090B] animate-pulse" />
                           {activeBooking.status}
                         </span>
                         <span className="text-xs font-mono text-[#F97316] font-semibold">
                           {activeBooking.tokenCode}
                         </span>
                       </div>
-                      <p className="font-display text-lg font-bold text-[#FAF6F0] leading-tight mt-0.5">
+                      <p className="font-display text-lg font-bold text-white leading-tight mt-0.5">
                         {activeBooking.itemName} ({activeBooking.portion})
                       </p>
                     </div>
@@ -162,15 +162,15 @@ export default function StudentDashboardPage() {
 
                   <div className="flex items-center gap-3 text-xs">
                     <div className="text-right">
-                      <p className="text-[#FAF6F0] font-semibold">
+                      <p className="text-white font-semibold">
                         {activeBooking.pickupSlotLabel}
                       </p>
-                      <p className="text-[#B8AFA6]">
+                      <p className="text-[#A1A1AA]">
                         {activeBooking.counter} • Est.{" "}
                         {activeBooking.estWaitMins ?? 2}m wait
                       </p>
                     </div>
-                    <span className="px-3.5 py-2 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-xs shadow">
+                    <span className="px-3.5 py-2 rounded-full bg-white text-[#09090B] font-bold text-xs shadow">
                       Show QR
                     </span>
                   </div>
@@ -185,7 +185,7 @@ export default function StudentDashboardPage() {
           <section>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6F0]">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
                   {surplusItems.length > 0
                     ? "Flash Surplus Rescue"
                     : "Pre-Order & Skip Queues"}
@@ -204,9 +204,9 @@ export default function StudentDashboardPage() {
               )}
             </div>
 
-            <div className="relative rounded-[1.85rem] bg-gradient-to-br from-[#FAF6F0] via-[#F5E6D3] to-[#FDBA74] text-[#0F0D0B] p-5 sm:p-7 overflow-hidden shadow-xl">
+            <div className="relative rounded-[1.85rem] bg-gradient-to-br from-[#FFFFFF] via-[#F4F4F5] to-[#FDBA74] text-[#09090B] p-5 sm:p-7 overflow-hidden shadow-xl">
               <div className="relative z-10 max-w-[66%] sm:max-w-md space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F0D0B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
                   {surplusItems.length > 0 ? (
                     <>
                       <Tag className="w-3 h-3 text-[#F97316]" />
@@ -216,7 +216,7 @@ export default function StudentDashboardPage() {
                     `${featuredMenu?.title ?? "Midday Harvest"} • Express Pickup`
                   )}
                 </span>
-                <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#0F0D0B]">
+                <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-[#09090B]">
                   {surplusItems.length > 0 && spotlightItem
                     ? `Rescue ${spotlightItem.name} at ₹${getPortionPrice(
                         spotlightItem.price,
@@ -230,14 +230,14 @@ export default function StudentDashboardPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedItem(spotlightItem)}
-                      className="rounded-full bg-[#F97316] text-[#0F0D0B] px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md hover:bg-[#0F0D0B] hover:text-[#FAF6F0] transition-colors cursor-pointer"
+                      className="rounded-full bg-[#F97316] text-[#09090B] px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md hover:bg-[#09090B] hover:text-white transition-colors cursor-pointer"
                     >
                       Pre-Order Now
                     </button>
                   )}
                   <Link
                     href="/menu"
-                    className="rounded-full bg-[#0F0D0B]/10 text-[#0F0D0B] px-4 py-2.5 text-xs font-bold hover:bg-[#0F0D0B]/20 transition-colors"
+                    className="rounded-full bg-[#09090B]/10 text-[#09090B] px-4 py-2.5 text-xs font-bold hover:bg-[#09090B]/20 transition-colors"
                   >
                     Today&apos;s Menu →
                   </Link>
@@ -269,8 +269,8 @@ export default function StudentDashboardPage() {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`shrink-0 flex items-center gap-2.5 rounded-full p-1.5 pr-4 border transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#29221B] border-[#F97316] text-[#FAF6F0] shadow-md"
-                      : "bg-[#1C1814] border-[#FAF6F0]/10 text-[#B8AFA6] hover:text-[#FAF6F0]"
+                      ? "bg-[#202024] border-[#F97316] text-white shadow-md"
+                      : "bg-[#141417] border-white/10 text-[#A1A1AA] hover:text-white"
                   }`}
                 >
                   <span
@@ -291,10 +291,10 @@ export default function StudentDashboardPage() {
         <section>
           <div className="flex items-center justify-between mb-3.5">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6F0]">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
                 Available Right Now
               </h2>
-              <p className="text-xs text-[#B8AFA6]">
+              <p className="text-xs text-[#A1A1AA]">
                 Tap any dish to pick portion size, pickup slot &amp; pre-pay
               </p>
             </div>
@@ -307,11 +307,11 @@ export default function StudentDashboardPage() {
           </div>
 
           {filteredItems.length === 0 ? (
-            <div className="rounded-[1.75rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-8 text-center space-y-2">
-              <p className="font-display text-xl font-bold text-[#FAF6F0]">
+            <div className="rounded-[1.75rem] bg-[#141417] border border-white/10 p-8 text-center space-y-2">
+              <p className="font-display text-xl font-bold text-white">
                 No available meals match your filter
               </p>
-              <p className="text-xs text-[#B8AFA6]">
+              <p className="text-xs text-[#A1A1AA]">
                 Sold-out or unavailable items are hidden automatically.
               </p>
             </div>
@@ -334,18 +334,18 @@ export default function StudentDashboardPage() {
                           setSelectedItem(item);
                         }
                       }}
-                      className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-[#FAF6F0] text-[#0F0D0B] flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-all hover:-translate-y-1 shadow-xl border border-white/60"
+                      className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-white text-[#09090B] flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-all hover:-translate-y-1 shadow-xl border border-white/60"
                     >
                       <div>
-                        <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-[#0F0D0B] line-clamp-1">
+                        <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-[#09090B] line-clamp-1">
                           {item.name}
                         </h3>
                         <div className="mt-1.5 flex items-center justify-between gap-1">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE7DB] px-2.5 py-0.5 text-[11px] font-bold text-[#0F0D0B]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE7DB] px-2.5 py-0.5 text-[11px] font-bold text-[#09090B]">
                             <Star className="w-3 h-3 fill-[#F97316] text-[#F97316]" />
                             {item.rating}
                           </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-[#9A3412]">
+                          <span className="text-[10px] font-bold uppercase tracking-wide text-[#EA580C]">
                             {item.surplusDiscountPct > 0
                               ? `-${item.surplusDiscountPct}% Rescue`
                               : `${item.remainingPreorderQuota} left`}
@@ -362,18 +362,18 @@ export default function StudentDashboardPage() {
                         />
                       </div>
 
-                      <div className="rounded-full bg-[#1C1814] text-[#FAF6F0] pl-3.5 pr-1 py-1 flex items-center justify-between shadow-md">
+                      <div className="rounded-full bg-[#141417] text-white pl-3.5 pr-1 py-1 flex items-center justify-between shadow-md">
                         <div className="flex items-baseline gap-1.5">
                           <span className="font-display text-base sm:text-lg font-bold text-[#FDE68A]">
                             ₹{discounted}
                           </span>
                           {item.surplusDiscountPct > 0 && (
-                            <span className="text-[10px] text-[#B8AFA6] line-through">
+                            <span className="text-[10px] text-[#A1A1AA] line-through">
                               ₹{item.price}
                             </span>
                           )}
                         </div>
-                        <span className="w-8 h-8 rounded-full bg-[#F97316] text-[#0F0D0B] flex items-center justify-center group-hover:bg-[#FB923C] transition-colors">
+                        <span className="w-8 h-8 rounded-full bg-[#F97316] text-[#09090B] flex items-center justify-center group-hover:bg-[#FB923C] transition-colors">
                           <ShoppingBag className="w-3.5 h-3.5" />
                         </span>
                       </div>

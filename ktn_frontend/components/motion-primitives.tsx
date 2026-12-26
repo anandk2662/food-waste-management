@@ -16,9 +16,9 @@ export function AuroraBackdrop({
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        <div className="absolute -top-40 -left-32 w-[440px] h-[440px] rounded-full bg-[#F97316]/12 blur-[125px]" />
-        <div className="absolute top-1/3 -right-40 w-[390px] h-[390px] rounded-full bg-[#F59E0B]/10 blur-[130px]" />
-        <div className="absolute -bottom-36 left-1/4 w-[360px] h-[360px] rounded-full bg-[#EA580C]/10 blur-[120px]" />
+        <div className="absolute -top-40 -left-32 w-[440px] h-[440px] rounded-full bg-[#F97316]/[0.08] blur-[130px]" />
+        <div className="absolute top-1/3 -right-40 w-[390px] h-[390px] rounded-full bg-white/[0.04] blur-[140px]" />
+        <div className="absolute -bottom-36 left-1/4 w-[360px] h-[360px] rounded-full bg-[#F59E0B]/[0.06] blur-[130px]" />
       </div>
       <div className="relative z-10">{children}</div>
     </div>

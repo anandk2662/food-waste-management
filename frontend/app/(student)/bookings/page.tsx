@@ -121,19 +121,19 @@ export default function BookingsPage() {
               <CalendarCheck2 className="w-3.5 h-3.5" />
               Pre-Orders &amp; Past Order History
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6F0] mt-0.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-0.5">
               My Meal Bookings
             </h2>
           </div>
 
-          <div className="inline-flex rounded-full bg-[#1C1814] border border-[#FAF6F0]/10 p-1 self-start">
+          <div className="inline-flex rounded-full bg-[#141417] border border-white/10 p-1 self-start">
             <button
               type="button"
               onClick={() => setTab("active")}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 tab === "active"
-                  ? "bg-[#F97316] text-[#0F0D0B]"
-                  : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                  ? "bg-[#F97316] text-[#09090B]"
+                  : "text-[#A1A1AA] hover:text-white"
               }`}
             >
               Active ({activeBookings.length})
@@ -143,8 +143,8 @@ export default function BookingsPage() {
               onClick={() => setTab("history")}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 tab === "history"
-                  ? "bg-[#FAF6F0] text-[#0F0D0B]"
-                  : "text-[#B8AFA6] hover:text-[#FAF6F0]"
+                  ? "bg-white text-[#09090B]"
+                  : "text-[#A1A1AA] hover:text-white"
               }`}
             >
               Past Orders ({pastBookings.length})
@@ -153,16 +153,16 @@ export default function BookingsPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-8 text-center space-y-3">
-            <p className="font-display text-2xl font-bold text-[#FAF6F0]">
+          <div className="rounded-[2rem] bg-[#141417] border border-white/10 p-8 text-center space-y-3">
+            <p className="font-display text-2xl font-bold text-white">
               No {tab === "active" ? "active" : "past"} orders yet
             </p>
-            <p className="text-sm text-[#B8AFA6]">
+            <p className="text-sm text-[#A1A1AA]">
               Pre-order from today&apos;s menu to reserve your meal before cutoff.
             </p>
             <Link
               href="/menu"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-xs hover:bg-[#FDE68A]"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-white text-[#09090B] font-bold text-xs hover:bg-[#FDE68A]"
             >
               Explore Menu
             </Link>
@@ -172,7 +172,7 @@ export default function BookingsPage() {
             {filtered.map((b) => {
               const statusPill =
                 b.status === "ready"
-                  ? "bg-[#FDE68A] text-[#0F0D0B]"
+                  ? "bg-[#FDE68A] text-[#09090B]"
                   : b.status === "collected"
                   ? "bg-[#38BDF8]/15 text-[#7DD3FC]"
                   : b.status === "cancelled"
@@ -185,11 +185,11 @@ export default function BookingsPage() {
               return (
                 <div
                   key={b.id}
-                  className="rounded-[1.75rem] bg-[#1C1814] border border-[#FAF6F0]/10 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg"
+                  className="rounded-[1.75rem] bg-[#141417] border border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-16 h-16 rounded-2xl bg-[#FAF6F0] flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shrink-0 overflow-hidden">
                         <DishArtwork
                           artwork={b.artwork}
                           imageUrl={itemPhoto}
@@ -208,10 +208,10 @@ export default function BookingsPage() {
                             {b.tokenCode}
                           </span>
                         </div>
-                        <h3 className="font-display text-xl font-bold text-[#FAF6F0] mt-1 truncate">
+                        <h3 className="font-display text-xl font-bold text-white mt-1 truncate">
                           {b.itemName}
                         </h3>
-                        <p className="text-xs text-[#B8AFA6]">
+                        <p className="text-xs text-[#A1A1AA]">
                           {b.portion} • Qty {b.quantity} • ₹{b.totalPrice}
                         </p>
                       </div>
@@ -233,12 +233,12 @@ export default function BookingsPage() {
                     )}
                   </div>
 
-                  <div className="rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/10 p-3 text-xs text-[#D6CFC7] flex flex-wrap items-center justify-between gap-2">
+                  <div className="rounded-2xl bg-[#0B0B0D] border border-white/10 p-3 text-xs text-[#E4E4E7] flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#F97316]" />
                       {b.dateLabel} • {b.pickupSlotLabel}
                     </span>
-                    <span className="font-semibold text-[#FAF6F0]">
+                    <span className="font-semibold text-white">
                       {b.counter}
                       {b.rackSlot && b.rackSlot !== "Unassigned"
                         ? ` • ${b.rackSlot}`
@@ -247,7 +247,7 @@ export default function BookingsPage() {
                   </div>
 
                   {existingReview && (
-                    <div className="rounded-2xl bg-[#120F0D] border border-[#F59E0B]/20 px-3 py-2 text-[11px] text-[#D6CFC7] flex items-center justify-between gap-2">
+                    <div className="rounded-2xl bg-[#0B0B0D] border border-[#F59E0B]/20 px-3 py-2 text-[11px] text-[#E4E4E7] flex items-center justify-between gap-2">
                       <span className="truncate">&ldquo;{existingReview.comment}&rdquo;</span>
                       <span className="inline-flex items-center gap-1 font-bold text-[#FDE68A] shrink-0">
                         <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
@@ -263,7 +263,7 @@ export default function BookingsPage() {
                       <>
                         <Link
                           href="/pickup"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F0] text-[#0F0D0B] px-4 py-2 text-xs font-bold hover:bg-[#FDE68A]"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#09090B] px-4 py-2 text-xs font-bold hover:bg-[#FDE68A]"
                         >
                           <QrCode className="w-3.5 h-3.5" />
                           View QR Pass
@@ -293,7 +293,7 @@ export default function BookingsPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenFeedback(b)}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-[#F97316] text-[#0F0D0B] px-4 py-2 text-xs font-bold hover:bg-[#F59E0B] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#F97316] text-[#09090B] px-4 py-2 text-xs font-bold hover:bg-[#F59E0B] cursor-pointer"
                             >
                               <MessageSquareHeart className="w-3.5 h-3.5" />
                               Give Feedback
@@ -309,7 +309,7 @@ export default function BookingsPage() {
                         <button
                           type="button"
                           onClick={() => handleReorder(b)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#29221B] text-[#FAF6F0] hover:bg-[#F97316] hover:text-[#0F0D0B] px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#202024] text-white hover:bg-[#F97316] hover:text-[#09090B] px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           Order Again
@@ -328,28 +328,28 @@ export default function BookingsPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <form
               onSubmit={handleFeedbackSubmit}
-              className="w-full max-w-md rounded-[2rem] bg-[#1C1814] border border-[#FAF6F0]/15 p-6 space-y-5 shadow-2xl"
+              className="w-full max-w-md rounded-[2rem] bg-[#141417] border border-white/15 p-6 space-y-5 shadow-2xl"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-mono font-bold text-[#F59E0B]">
                     {feedbackBooking.tokenCode} • {feedbackBooking.portion} Portion
                   </span>
-                  <h3 className="font-display text-2xl font-bold text-[#FAF6F0] mt-0.5">
+                  <h3 className="font-display text-2xl font-bold text-white mt-0.5">
                     Rate {feedbackBooking.itemName}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFeedbackBooking(null)}
-                  className="w-9 h-9 rounded-full bg-[#120F0D] flex items-center justify-center text-[#FAF6F0] cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#0B0B0D] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#B8AFA6] mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-2">
                   Meal Rating
                 </label>
                 <div className="flex items-center gap-2">
@@ -358,13 +358,13 @@ export default function BookingsPage() {
                       key={star}
                       type="button"
                       onClick={() => setFbRating(star)}
-                      className="w-11 h-11 rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/10 flex items-center justify-center cursor-pointer hover:border-[#F97316]"
+                      className="w-11 h-11 rounded-2xl bg-[#0B0B0D] border border-white/10 flex items-center justify-center cursor-pointer hover:border-[#F97316]"
                     >
                       <Star
                         className={`w-5 h-5 ${
                           star <= fbRating
                             ? "fill-[#F59E0B] text-[#F59E0B]"
-                            : "text-[#57534E]"
+                            : "text-[#52525B]"
                         }`}
                       />
                     </button>
@@ -373,7 +373,7 @@ export default function BookingsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#B8AFA6] mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-2">
                   Portion Size Fit
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -384,8 +384,8 @@ export default function BookingsPage() {
                       onClick={() => setFbPortionFit(fit)}
                       className={`h-10 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                         fbPortionFit === fit
-                          ? "bg-[#F97316] text-[#0F0D0B]"
-                          : "bg-[#120F0D] text-[#D6CFC7] hover:bg-[#29221B]"
+                          ? "bg-[#F97316] text-[#09090B]"
+                          : "bg-[#0B0B0D] text-[#E4E4E7] hover:bg-[#202024]"
                       }`}
                     >
                       {fit}
@@ -395,7 +395,7 @@ export default function BookingsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#B8AFA6] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
                   Review Comment
                 </label>
                 <textarea
@@ -403,14 +403,14 @@ export default function BookingsPage() {
                   value={fbComment}
                   onChange={(e) => setFbComment(e.target.value)}
                   placeholder="Share taste, temperature, or portion feedback..."
-                  className="w-full rounded-2xl bg-[#120F0D] border border-[#FAF6F0]/12 p-3 text-sm text-[#FAF6F0] placeholder:text-[#78716C] focus:outline-none focus:border-[#F97316]"
+                  className="w-full rounded-2xl bg-[#0B0B0D] border border-white/12 p-3 text-sm text-white placeholder:text-[#71717A] focus:outline-none focus:border-[#F97316]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submittingFb}
-                className="w-full h-12 rounded-full bg-[#FAF6F0] text-[#0F0D0B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
+                className="w-full h-12 rounded-full bg-white text-[#09090B] font-bold text-sm hover:bg-[#FDE68A] disabled:opacity-60 cursor-pointer"
               >
                 {submittingFb ? "Submitting..." : "Submit Meal Feedback"}
               </button>
