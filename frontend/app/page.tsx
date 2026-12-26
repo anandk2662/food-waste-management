@@ -147,16 +147,16 @@ export default function LandingPage() {
     <AuroraBackdrop className="min-h-screen bg-canvas text-ink flex flex-col">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-line bg-shell">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-cta text-cta-ink flex items-center justify-center">
-              <Flame className="w-5 h-5" />
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cta text-cta-ink flex items-center justify-center shrink-0">
+              <Flame className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <p className="font-display text-xl sm:text-2xl font-bold tracking-wide text-ink leading-none">
+            <div className="min-w-0">
+              <p className="font-display text-lg sm:text-2xl font-bold tracking-wide text-ink leading-none">
                 SAFFRON
               </p>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-accent font-semibold">
+              <p className="hidden sm:block text-[10px] uppercase tracking-[0.18em] text-accent font-semibold">
                 Demand-Aware Campus Dining
               </p>
             </div>
@@ -177,20 +177,21 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle className="h-8 sm:h-10 px-2.5 sm:px-3" />
             <Link
               href="/login"
-              className="h-9 sm:h-10 px-4 rounded-full bg-elevated border border-line text-xs font-bold text-ink inline-flex items-center hover:bg-hover transition-colors"
+              className="h-8 sm:h-10 px-3 sm:px-4 rounded-full bg-elevated border border-line text-[11px] sm:text-xs font-bold text-ink inline-flex items-center hover:bg-hover transition-colors whitespace-nowrap"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="h-9 sm:h-10 px-4 rounded-full bg-cta text-cta-ink text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition-colors"
+              className="h-8 sm:h-10 px-3 sm:px-4 rounded-full bg-cta text-cta-ink text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 hover:opacity-90 transition-colors whitespace-nowrap"
             >
-              <span>Get Started</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Get </span>
+              <span>Start</span>
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </Link>
           </div>
         </div>
@@ -234,28 +235,28 @@ export default function LandingPage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 pt-2">
-                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-accent">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5 pt-2">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-2.5 sm:p-3.5">
+                  <p className="font-display text-xl sm:text-3xl font-bold text-accent">
                     -38%
                   </p>
-                  <p className="text-[11px] text-muted-ink mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-muted-ink mt-0.5 leading-tight">
                     Surplus cooked waste
                   </p>
                 </SpotlightSurface>
-                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-accent">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-2.5 sm:p-3.5">
+                  <p className="font-display text-xl sm:text-3xl font-bold text-accent">
                     &lt; 25s
                   </p>
-                  <p className="text-[11px] text-muted-ink mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-muted-ink mt-0.5 leading-tight">
                     QR rack pickup time
                   </p>
                 </SpotlightSurface>
-                <SpotlightSurface className="rounded-2xl bg-card border border-line p-3.5">
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                <SpotlightSurface className="rounded-2xl bg-card border border-line p-2.5 sm:p-3.5">
+                  <p className="font-display text-xl sm:text-3xl font-bold text-ink">
                     100%
                   </p>
-                  <p className="text-[11px] text-muted-ink mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-muted-ink mt-0.5 leading-tight">
                     Verified pre-paid tokens
                   </p>
                 </SpotlightSurface>
@@ -376,7 +377,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {FEATURED_PLATES.map((item) => (
               <div
                 key={item.name}

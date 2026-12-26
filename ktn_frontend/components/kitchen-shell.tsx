@@ -180,16 +180,16 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-8 relative z-10">
         {/* Top Ops Header */}
-        <header className="sticky top-0 z-20 bg-shell border-b border-line px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden w-9 h-9 rounded-full bg-cta text-cta-ink flex items-center justify-center shrink-0">
+        <header className="sticky top-0 z-20 bg-shell border-b border-line px-3 sm:px-6 lg:px-8 h-14 sm:h-18 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-cta text-cta-ink flex items-center justify-center shrink-0">
               <ChefHat className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-wider text-accent font-bold">
+              <p className="hidden sm:block text-[11px] uppercase tracking-wider text-accent font-bold">
                 Campus Dining Operations
               </p>
-              <h1 className="font-display text-lg sm:text-xl font-bold text-ink leading-none truncate">
+              <h1 className="font-display text-sm sm:text-xl font-bold text-ink leading-none truncate">
                 {activeMenu ? (
                   <>
                     {activeMenu.title} ({activeMenu.date})
@@ -201,9 +201,9 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-elevated border border-line px-3.5 py-1.5 text-xs text-muted-ink">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle className="h-8 sm:h-9 px-2.5 sm:px-3" />
+            <div className="hidden md:flex items-center gap-2 rounded-full bg-elevated border border-line px-3.5 py-1.5 text-xs text-muted-ink">
               <Clock className="w-3.5 h-3.5 text-accent" />
               {activeMenu ? (
                 <span>
@@ -215,17 +215,17 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
             </div>
             <Link
               href="/tokens"
-              className="rounded-full bg-cta text-cta-ink px-3.5 py-1.5 text-xs font-bold hover:opacity-90 transition-colors"
+              className="rounded-full bg-cta text-cta-ink px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold hover:opacity-90 transition-colors whitespace-nowrap"
             >
-              Verify QR ({pendingTokens})
+              <span className="hidden sm:inline">Verify </span>QR ({pendingTokens})
             </Link>
             <button
               type="button"
               onClick={() => void handleLogout()}
               title="Sign Out"
-              className="lg:hidden w-9 h-9 rounded-full bg-elevated border border-line text-[#F43F5E] flex items-center justify-center cursor-pointer"
+              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-elevated border border-line text-[#F43F5E] flex items-center justify-center cursor-pointer shrink-0"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </header>
@@ -235,14 +235,14 @@ export function KitchenShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6"
+          className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6"
         >
           {children}
         </motion.main>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-3 inset-x-3 z-40 rounded-full bg-card border border-line px-2 py-2 flex items-center justify-between overflow-x-auto no-scrollbar">
+      <nav className="lg:hidden fixed bottom-2.5 inset-x-2.5 z-40 rounded-full bg-card border border-line px-1.5 py-1.5 flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar">
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;

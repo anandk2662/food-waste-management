@@ -75,7 +75,7 @@ export default function KitchenDashboardPage() {
  <div className="space-y-6">
  {/* KPI Bento Grid */}
  <FadeInView>
- <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+ <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
  {/* Card 1: Pale Lime Hero Card */}
  <SpotlightSurface className="rounded-[1.75rem] bg-card border border-line text-ink p-5 flex flex-col justify-between ">
  <div className="flex items-center justify-between">

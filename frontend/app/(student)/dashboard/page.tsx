@@ -204,9 +204,9 @@ export default function StudentDashboardPage() {
  )}
  </div>
 
- <div className="relative rounded-[1.85rem] bg-card border border-line-strong text-ink p-5 sm:p-7 overflow-hidden ">
- <div className="relative z-10 max-w-[66%] sm:max-w-md space-y-3">
- <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+ <div className="rounded-[1.6rem] sm:rounded-[1.85rem] bg-card border border-line-strong text-ink p-4 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+ <div className="flex-1 min-w-0 space-y-2.5 sm:space-y-3">
+ <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-accent">
  {surplusItems.length > 0 ? (
  <>
  <Tag className="w-3 h-3 text-accent" />
@@ -216,7 +216,7 @@ export default function StudentDashboardPage() {
  `${featuredMenu?.title ?? "Midday Harvest"} • Express Pickup`
  )}
  </span>
- <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.02] tracking-tight text-ink">
+ <h3 className="font-display text-2xl sm:text-4xl font-bold leading-[1.06] tracking-tight text-ink">
  {surplusItems.length > 0 && spotlightItem
  ? `Rescue ${spotlightItem.name} at ₹${getPortionPrice(
  spotlightItem.price,
@@ -225,31 +225,31 @@ export default function StudentDashboardPage() {
  )} before counter closes`
  : "Reserve your hot campus meal with zero queue wait"}
  </h3>
- <div className="pt-1 flex flex-wrap items-center gap-2.5">
+ <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
  {spotlightItem && (
  <button
  type="button"
  onClick={() => setSelectedItem(spotlightItem)}
- className="rounded-full bg-cta text-cta-ink px-5 py-2.5 text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
+ className="rounded-full bg-cta text-cta-ink px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
  >
  Pre-Order Now
  </button>
  )}
  <Link
  href="/menu"
- className="rounded-full bg-elevated border border-line text-ink px-4 py-2.5 text-xs font-bold hover:bg-hover transition-colors"
+ className="rounded-full bg-elevated border border-line text-ink px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-bold hover:bg-hover transition-colors"
  >
  Today&apos;s Menu →
  </Link>
  </div>
  </div>
 
- <div className="absolute -right-4 sm:right-6 bottom-0 sm:top-1/2 sm:-translate-y-1/2 pointer-events-none">
+ <div className="flex justify-center sm:justify-end shrink-0">
  <DishArtwork
  artwork={spotlightItem?.artwork ?? "thali"}
  imageUrl={featuredMenu?.imageUrl || spotlightItem?.imageUrl}
  alt={spotlightItem?.name ?? "Featured campus meal"}
- className="w-36 h-36 sm:w-48 sm:h-48 "
+ className="w-28 h-28 sm:w-44 sm:h-44"
  />
  </div>
  </div>
@@ -316,7 +316,7 @@ export default function StudentDashboardPage() {
  </p>
  </div>
  ) : (
- <StaggerGrid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+ <StaggerGrid className="grid grid-cols-1 min-[390px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
  {filteredItems.map((item) => {
  const discounted = getPortionPrice(
  item.price,
@@ -334,10 +334,10 @@ export default function StudentDashboardPage() {
  setSelectedItem(item);
  }
  }}
- className="group relative rounded-[1.6rem] p-3.5 sm:p-4 bg-card text-ink flex flex-col justify-between min-h-[244px] sm:min-h-[268px] cursor-pointer transition-colors hover:border-line-strong border border-line"
+ className="group relative rounded-[1.4rem] sm:rounded-[1.6rem] p-3 sm:p-4 bg-card text-ink flex flex-col justify-between min-h-[214px] sm:min-h-[268px] cursor-pointer transition-colors hover:border-line-strong border border-line"
  >
  <div>
- <h3 className="font-display text-lg sm:text-xl font-bold leading-tight text-ink line-clamp-1">
+ <h3 className="font-display text-base sm:text-xl font-bold leading-tight text-ink line-clamp-1">
  {item.name}
  </h3>
  <div className="mt-1.5 flex items-center justify-between gap-1">
@@ -358,7 +358,7 @@ export default function StudentDashboardPage() {
  artwork={item.artwork}
  imageUrl={item.imageUrl}
  alt={item.name}
- className="w-24 h-24 sm:w-28 sm:h-28 group-hover:scale-105 transition-transform "
+ className="w-20 h-20 sm:w-28 sm:h-28 group-hover:scale-105 transition-transform"
  />
  </div>
 

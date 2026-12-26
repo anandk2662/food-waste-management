@@ -119,7 +119,7 @@ export default function AnalyticsPage() {
  </div>
 
  {/* Operations Efficiency KPI Cards */}
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
  <div className="rounded-3xl bg-card border border-line text-ink p-5 ">
  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
  Pre-Order Collection

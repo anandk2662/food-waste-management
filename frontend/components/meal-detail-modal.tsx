@@ -129,9 +129,9 @@ export function MealDetailModal() {
 
  return (
  <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-4">
- <div className="w-full max-w-md sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] bg-card border border-line overflow-hidden flex flex-col">
+ <div className="w-full max-w-md sm:max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-[1.75rem] sm:rounded-[2rem] bg-card border border-line flex flex-col">
  {/* Top Hero Backdrop */}
- <div className="relative bg-elevated border-b border-line pt-5 pb-6 px-5 flex flex-col items-center justify-center overflow-hidden min-h-[240px] sm:min-h-[260px]">
+ <div className="relative bg-elevated border-b border-line pt-4 pb-4 sm:pt-5 sm:pb-6 px-4 sm:px-5 flex flex-col items-center justify-center overflow-hidden min-h-[175px] sm:min-h-[245px]">
  <div
  aria-hidden
  className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center overflow-hidden opacity-15"
@@ -161,12 +161,12 @@ export function MealDetailModal() {
  </span>
  </div>
 
- <div className="relative z-10 my-1 -[0_18px_28px_rgba(0,0,0,0.45)]">
+ <div className="relative z-10 my-1">
  <DishArtwork
  artwork={selectedItem.artwork}
  imageUrl={selectedItem.imageUrl}
  alt={selectedItem.name}
- className="w-44 h-44 sm:w-48 sm:h-48"
+ className="w-32 h-32 sm:w-44 sm:h-44"
  />
  </div>
  </div>

@@ -102,14 +102,14 @@ html[data-theme="light"] {
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans scroll-smooth;
+    @apply font-sans scroll-smooth overflow-x-clip;
     background-color: var(--bg-canvas);
     color: var(--text-main);
   }
   body {
     background-color: var(--bg-canvas);
     color: var(--text-main);
-    @apply antialiased selection:bg-[#F59E0B] selection:text-[#09090B];
+    @apply overflow-x-clip antialiased selection:bg-[#F59E0B] selection:text-[#09090B];
   }
 }
 
