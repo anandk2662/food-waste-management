@@ -15,6 +15,7 @@ import {
   Recycle,
   ShieldCheck,
   ShoppingCart,
+  Tv,
   Users,
   UtensilsCrossed,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const NAV_GROUPS = [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard, adminOnly: false },
       { href: "/tokens", label: "Pickup Queue", icon: QrCode, adminOnly: false },
       { href: "/counter-orders", label: "Counter POS", icon: ShoppingCart, adminOnly: false },
+      { href: "/display", label: "Pickup TV Board", icon: Tv, adminOnly: false },
     ],
   },
   {

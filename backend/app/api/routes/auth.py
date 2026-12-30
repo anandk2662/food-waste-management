@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
 from core.config import settings
 from core.dependencies import cookie_name_for, get_current_user
+from core.rate_limit import check_rate_limit
 from core.security import create_access_token
 from schemas.auth import (
     LoginRequest,
@@ -49,8 +50,10 @@ def _set_auth_cookie(response: Response, user: dict) -> None:
 @router.post("/login", response_model=LoginResponse)
 def login(
     data: LoginRequest,
+    request: Request,
     response: Response,
 ):
+    check_rate_limit(request, "auth_login", settings.auth_rate_limit_per_minute)
     user = authenticate_user(
         identifier=data.identifier,
         password=data.password,
@@ -63,8 +66,10 @@ def login(
 @router.post("/register", response_model=LoginResponse, status_code=status.HTTP_201_CREATED)
 def register(
     data: RegisterRequest,
+    request: Request,
     response: Response,
 ):
+    check_rate_limit(request, "auth_register", settings.auth_rate_limit_per_minute)
     user = register_portal_user(data)
     _set_auth_cookie(response, user)
     return LoginResponse(user=_serialize_user(user))

@@ -22,8 +22,12 @@ COUNTER_ORDER_SELECT = """
     SELECT
         co.id,
         'CNT-' || co.order_no AS order_number,
+        COALESCE(co.pickup_token, 'WLK-' || co.order_no) AS pickup_token,
         co.status,
         co.total_amount::float8 AS total_amount,
+        COALESCE(NULLIF(co.total_amount_paise, 0), ROUND(co.total_amount * 100)::int) AS total_amount_paise,
+        COALESCE(co.payment_method, 'CASH') AS payment_method,
+        COALESCE(co.payment_status, 'paid') AS payment_status,
         co.created_at,
         COALESCE(u.name, '') AS created_by,
         COALESCE(
@@ -66,7 +70,13 @@ def _get_counter_order(cur, order_id: str) -> dict:
     return cur.fetchone() or {}
 
 
-def create_counter_order(lines: list[tuple[str, int]], actor_id: str) -> dict:
+def create_counter_order(
+    lines: list[tuple[str, int]],
+    actor_id: str,
+    payment_method: str = "CASH",
+    payment_confirmed: bool = True,
+    idempotency_key: str | None = None,
+) -> dict:
     # Merge duplicate lines; lock in a stable order to avoid deadlocks.
     merged: dict[str, int] = {}
     for item_id, qty in lines:
@@ -74,22 +84,57 @@ def create_counter_order(lines: list[tuple[str, int]], actor_id: str) -> dict:
 
     with get_transaction() as conn:
         with conn.cursor() as cur:
+            if idempotency_key:
+                cur.execute(
+                    "SELECT id FROM counter_orders WHERE idempotency_key = %s LIMIT 1;",
+                    (idempotency_key,),
+                )
+                existing = cur.fetchone()
+                if existing:
+                    return _get_counter_order(cur, existing["id"])
+
             priced: list[tuple[str, int, float]] = []
             for item_id in sorted(merged):
                 stock = lock_item_stock(cur, item_id)
                 _ensure_stock(stock, merged[item_id], "sell")
                 priced.append((item_id, merged[item_id], stock["price"]))
 
-            total = sum(qty * price for _, qty, price in priced)
+            total_paise = sum(qty * round(price * 100) for _, qty, price in priced)
+            total = total_paise / 100.0
+            pay_status = "paid" if payment_confirmed else "pending"
             cur.execute(
                 """
-                INSERT INTO counter_orders (status, total_amount, created_by)
-                VALUES ('preparing', %s, %s)
-                RETURNING id;
+                INSERT INTO counter_orders (
+                    status, total_amount, total_amount_paise,
+                    payment_method, payment_status, payment_confirmed_by,
+                    paid_at, created_by, idempotency_key
+                )
+                VALUES (
+                    'preparing', %s, %s,
+                    %s, %s, CASE WHEN %s THEN %s::uuid ELSE NULL END,
+                    CASE WHEN %s THEN NOW() ELSE NULL END, %s, %s
+                )
+                RETURNING id, order_no;
                 """,
-                (total, actor_id),
+                (
+                    total,
+                    total_paise,
+                    payment_method,
+                    pay_status,
+                    payment_confirmed,
+                    actor_id,
+                    payment_confirmed,
+                    actor_id,
+                    idempotency_key or None,
+                ),
             )
-            order_id = cur.fetchone()["id"]
+            inserted = cur.fetchone()
+            order_id = inserted["id"]
+            pickup_token = f"WLK-{inserted['order_no']}"
+            cur.execute(
+                "UPDATE counter_orders SET pickup_token = %s WHERE id = %s;",
+                (pickup_token, order_id),
+            )
             for item_id, qty, price in priced:
                 cur.execute(
                     """

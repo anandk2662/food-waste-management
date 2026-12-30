@@ -41,7 +41,13 @@ def get_counter_orders(_staff: dict = Depends(staff_only)):
 @router.post("/counter-orders", response_model=CounterOrderOut, status_code=status.HTTP_201_CREATED)
 def post_counter_order(data: CounterOrderCreateRequest, staff: dict = Depends(staff_only)):
     lines = [(str(line.meal_item_id), line.quantity) for line in data.items]
-    return create_counter_order_service(lines, str(staff["id"]))
+    return create_counter_order_service(
+        lines,
+        str(staff["id"]),
+        payment_method=data.payment_method,
+        payment_confirmed=data.payment_confirmed,
+        idempotency_key=data.idempotency_key,
+    )
 
 
 @router.patch("/counter-orders/{order_id}", response_model=CounterOrderOut)

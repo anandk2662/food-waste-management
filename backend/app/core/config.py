@@ -36,6 +36,23 @@ class Settings(BaseSettings):
     cloudinary_url: str = ""
     cloudinary_folder: str = "verdant-canteen"
 
+    # Razorpay payment gateway (starts in Test Mode; switch credentials for owner live account)
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    payment_mode: Literal["test", "live"] = "test"
+
+    # Configurable canteen policies (pending owner approval)
+    cancellation_window_minutes: int = Field(default=60, ge=0, le=1440)
+    pickup_grace_minutes: int = Field(default=30, ge=0, le=360)
+    online_preorder_discount_pct: int = Field(default=0, ge=0, le=50)
+    max_active_portions_per_meal: int = Field(default=6, ge=1, le=25)
+    auto_refund_on_cancel: bool = False
+
+    # Lightweight per-IP rate limits (requests per minute)
+    auth_rate_limit_per_minute: int = Field(default=30, ge=5, le=300)
+    qr_rate_limit_per_minute: int = Field(default=120, ge=10, le=600)
+
     model_config = SettingsConfigDict(
         env_file=_ENV_FILES if _ENV_FILES else ".env",
         env_file_encoding="utf-8",
@@ -60,6 +77,10 @@ class Settings(BaseSettings):
         if self.cookie_samesite is not None:
             return self.cookie_samesite
         return "none" if self.cookie_secure else "lax"
+
+    @property
+    def razorpay_configured(self) -> bool:
+        return bool(self.razorpay_key_id.strip() and self.razorpay_key_secret.strip())
 
     @property
     def cloudinary_credentials(self) -> tuple[str, str, str] | None:

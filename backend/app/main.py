@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import asyncio
 import logging
 import threading
 
@@ -16,16 +17,20 @@ from api.routes import (
     menu,
     notifications,
     operations,
+    payments,
     users,
+    ws,
 )
 from core.config import settings
 from db.connection import ensure_schema, pool, warm_pool
+from services.events import event_hub
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    event_hub.set_loop(asyncio.get_running_loop())
     pool.open()
     try:
         ensure_schema()
@@ -38,7 +43,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Demand-Aware Food Service & Waste Management API",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -49,6 +54,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(self), geolocation=(), microphone=()")
+    return response
 
 
 @app.exception_handler(Exception)
@@ -63,6 +78,7 @@ async def unhandled_exception_handler(_request: Request, exc: Exception):
 app.include_router(auth.router)
 app.include_router(menu.router)
 app.include_router(bookings.router)
+app.include_router(payments.router)
 app.include_router(users.router)
 app.include_router(kitchen.router)
 app.include_router(operations.router)
@@ -70,6 +86,7 @@ app.include_router(feedback.router)
 app.include_router(notifications.router)
 app.include_router(analytics.router)
 app.include_router(media.router)
+app.include_router(ws.router)
 
 
 @app.get("/health")
@@ -86,4 +103,6 @@ def database_health():
         "database": result,
         "pooled": "-pooler" in settings.database_url,
         "branch": settings.neon_branch or None,
+        "payment_mode": settings.payment_mode,
+        "razorpay_configured": settings.razorpay_configured,
     }

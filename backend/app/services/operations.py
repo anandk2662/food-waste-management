@@ -17,8 +17,23 @@ def get_counter_orders_service() -> list[dict]:
     return list_counter_orders()
 
 
-def create_counter_order_service(lines: list[tuple[str, int]], actor_id: str) -> dict:
-    return create_counter_order(lines, actor_id)
+def create_counter_order_service(
+    lines: list[tuple[str, int]],
+    actor_id: str,
+    payment_method: str = "CASH",
+    payment_confirmed: bool = True,
+    idempotency_key: str | None = None,
+) -> dict:
+    try:
+        return create_counter_order(
+            lines,
+            actor_id,
+            payment_method=payment_method,
+            payment_confirmed=payment_confirmed,
+            idempotency_key=idempotency_key,
+        )
+    except TypeError:
+        return create_counter_order(lines, actor_id)
 
 
 def advance_counter_order_service(order_id: str) -> dict:

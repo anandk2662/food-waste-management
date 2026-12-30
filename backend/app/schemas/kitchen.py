@@ -102,6 +102,9 @@ class CounterOrderLineIn(BaseModel):
 
 class CounterOrderCreateRequest(BaseModel):
     items: list[CounterOrderLineIn] = Field(min_length=1, max_length=30)
+    payment_method: Literal["CASH", "COUNTER_UPI"] = "CASH"
+    payment_confirmed: bool = True
+    idempotency_key: str | None = Field(default=None, max_length=128)
 
 
 class CounterOrderStatusRequest(BaseModel):
@@ -118,8 +121,12 @@ class CounterOrderLineOut(BaseModel):
 class CounterOrderOut(BaseModel):
     id: UUID
     order_number: str
+    pickup_token: str = ""
     items: list[CounterOrderLineOut]
     total_amount: float
+    total_amount_paise: int = 0
+    payment_method: Literal["CASH", "COUNTER_UPI"] = "CASH"
+    payment_status: Literal["pending", "paid"] = "paid"
     status: CounterStatus
     created_at: datetime
     created_by: str

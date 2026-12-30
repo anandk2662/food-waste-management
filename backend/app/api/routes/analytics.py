@@ -1,6 +1,9 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, Query
 
 from core.dependencies import STAFF_ROLES, require_roles
+from repository.analytics import get_revenue_report_raw
 from schemas.analytics import (
     AnalyticsDemandOut,
     AnalyticsOperationsOut,
@@ -38,3 +41,12 @@ def analytics_demand(_staff: dict = Depends(require_roles(*STAFF_ROLES))):
 @router.get("/operations", response_model=AnalyticsOperationsOut)
 def analytics_operations(_staff: dict = Depends(require_roles(*STAFF_ROLES))):
     return get_analytics_operations()
+
+
+@router.get("/revenue")
+def analytics_revenue(
+    start_date: date | None = Query(default=None),
+    end_date: date | None = Query(default=None),
+    _admin: dict = Depends(require_roles("admin")),
+):
+    return get_revenue_report_raw(start_date=start_date, end_date=end_date)

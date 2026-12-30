@@ -1,8 +1,10 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 
+from core.config import settings
 from core.dependencies import get_current_user, require_roles
+from core.rate_limit import check_rate_limit
 from schemas.booking import (
     BookingCreateRequest,
     BookingOut,
@@ -49,8 +51,10 @@ def checkout_cart(
 @router.post("/verify-qr", response_model=QrVerifyOut)
 def verify_booking_qr(
     data: QrVerifyRequest,
+    request: Request,
     current_user: dict = Depends(require_roles("kitchen", "counter", "admin")),
 ):
+    check_rate_limit(request, "qr_verify", settings.qr_rate_limit_per_minute)
     if data.preview_only or not data.confirm_payment:
         return verify_qr(
             data.qr_payload,
